@@ -3,8 +3,9 @@
 # Training jobs are submitted with --dependency=afterok on it, so they start only if every check passes:
 # - the shipped commit, clean, and the test suite on this CUDA node;
 # - each arm trains for 10% of one epoch exactly as train.sbatch does;
-# - its train and val loaders rotate (several angles in one batch, all within ±15°), every slice of a batch has the same
-#   k-space support (the angle-independent fixed region), and the train loader's time per batch with 14 workers;
+# - its train and val loaders rotate (several angles in one batch, all within ±15°), the same slice pinned to several
+#   angles keeps one k-space support (the fixed region depends on the volume's acquired box, not on the angle; volumes
+#   differ in width, so a mixed batch holds several supports), and the train loader's time per batch with 14 workers;
 # - each smoke run is scored with --limit 120 on the rotated dev half: realised fraction, no draw outside the acquired
 #   region, the twin's swap null, F reading its data, and the scores record the rotation;
 # - every run recorded the shipped commit.
@@ -63,6 +64,31 @@ from omegaconf import OmegaConf
 from activemri.training.builders import build_dataloaders
 
 
+PINNED_ANGLES = (-15.0, -6.0, 0.0, 9.0, 15.0)
+SLICES_PER_DATASET = 6
+
+
+def support(item):
+    return torch.view_as_complex(item['kspace'].contiguous()).abs().sum(0) > 0
+
+
+def slices_whose_support_moves_with_the_angle(datasets):
+    """The fixed region depends on each volume's acquired box (volumes differ in width), never on the angle: the same
+    slice pinned to every angle in PINNED_ANGLES must have one support."""
+    moved, checked = [], 0
+    for position, dataset in enumerate(datasets):
+        for index in torch.linspace(0, len(dataset) - 1, SLICES_PER_DATASET).long().tolist():
+            supports = []
+            for angle in PINNED_ANGLES:
+                dataset.rotation_angle_deg = angle
+                supports.append(support(dataset[index]))
+            dataset.rotation_angle_deg = None
+            checked += 1
+            if not all(torch.equal(s, supports[0]) for s in supports):
+                moved.append((position, index))
+    return moved, checked
+
+
 def main(run_dir):
     cfg = OmegaConf.load(Path(run_dir) / '.hydra' / 'config.yaml')
     train_loader, val_loader = build_dataloaders(cfg)
@@ -70,11 +96,13 @@ def main(run_dir):
     for name, loader in (('train', train_loader), ('val', val_loader)):
         batch = next(iter(loader))
         angles = batch['rotation_deg'].tolist() if 'rotation_deg' in batch else []
-        support = torch.view_as_complex(batch['kspace'].contiguous()).abs().sum(1) > 0
-        same_support = bool((support == support[:1]).all())
+        batch_supports = torch.view_as_complex(batch['kspace'].contiguous()).abs().sum(1) > 0
+        distinct = len({tuple(s.flatten().nonzero().flatten().tolist()) for s in batch_supports})
+        moved, checked = slices_whose_support_moves_with_the_angle(loader.dataset.datasets)
         print(name, 'rotation_max_deg', cfg.datasets.rotation_max_deg, 'angles', [round(a, 2) for a in angles],
-              'same k-space support in the batch', same_support)
-        if len(set(angles)) < 3 or any(abs(a) > 15 for a in angles) or not same_support:
+              f'| distinct supports in the batch (one per acquired box): {distinct}',
+              f'| slices pinned to {PINNED_ANGLES}: {checked}, support moved with the angle: {moved}')
+        if len(set(angles)) < 3 or any(abs(a) > 15 for a in angles) or moved or not checked:
             problems.append(name)
     started, batches = time.time(), 0
     for batch in train_loader:
