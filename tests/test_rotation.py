@@ -162,3 +162,26 @@ def test_rotated_in_corners_are_noise_not_zero():
     inner = ~outside_field_of_view(N, 15.0) & ~outside_field_of_view(N, -15.0)
     assert 0.5 < images[:, corners].abs().std() / images[:, inner].abs().std() < 1.5
     assert torch.equal(rotate_kspace(kspace, 15.0, 15.0, seed=3), rotate_kspace(kspace, 15.0, 15.0, seed=3))
+
+
+@pytest.mark.parametrize('angle', [-15.0, 9.0])
+def test_rotate_map_turns_kspace_maps_like_rotate_kspace(angle):
+    from activemri.utils.rotation import rotate_map
+    images = smooth_blob_images(coils=2) * gaussian_bump(-6.0, 4.0, 0.15 * N)
+    kspace = fft_2d_img(images).to(torch.complex64)
+    region = fixed_region((N, N), acquired_box(kspace), 15.0)
+    magnitude = kspace.abs().sum(0)
+    turned = rotate_kspace(kspace, angle, 15.0).abs().sum(0)
+    mapped = rotate_map(magnitude, angle) * region
+    other_way = rotate_map(magnitude, -angle) * region
+    correlation = lambda a, b: float(torch.corrcoef(torch.stack([a.flatten(), b.flatten()]))[0, 1])
+    assert correlation(turned, mapped) > 0.99
+    assert correlation(turned, mapped) > correlation(turned, other_way) + 0.01
+
+
+def test_rotate_map_quarter_turn_and_identity():
+    from activemri.utils.rotation import rotate_map
+    x = torch.rand(2, N, N)
+    assert torch.allclose(rotate_map(x, 0.0), x, atol=1e-5)
+    exact = torch.roll(torch.rot90(x, 1, dims=(-2, -1)), 1, dims=-2)
+    assert torch.allclose(rotate_map(x, 90.0, mode='nearest')[:, 1:-1, 1:-1], exact[:, 1:-1, 1:-1], atol=1e-5)

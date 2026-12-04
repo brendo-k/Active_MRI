@@ -153,3 +153,20 @@ def rotate_kspace(kspace: torch.Tensor, angle_deg: float, max_deg: float, seed: 
         images[:, corners] = noise
         kspace = fft_2d_img(images)
     return kspace * region.to(kspace.dtype)
+
+
+def rotate_map(x: torch.Tensor, angle_deg: float, mode: str = 'bilinear', padding_mode: str = 'zeros') -> torch.Tensor:
+    """A real map x [..., H, W] (a sampling density, a mask, draw thresholds) turned about (H // 2, W // 2) by
+    `angle_deg`, counter-clockwise as displayed, by interpolation (`torch.nn.functional.grid_sample`).
+
+    Rotating the coil images by an angle rotates their centred k-space by the same angle in the same sense, so this is
+    the map-domain counterpart of `rotate_kspace` for anything defined on the k-space grid."""
+    height, width = x.shape[-2:]
+    rows, cols = _centred_coordinates(height, width)
+    source_r, source_c = _turned(rows, cols, -angle_deg)
+    grid = torch.stack([(source_c + width // 2) / (width - 1) * 2 - 1,
+                        (source_r + height // 2) / (height - 1) * 2 - 1], dim=-1).to(x.device, torch.float32)
+    flat = x.reshape(-1, 1, height, width).float()
+    turned = torch.nn.functional.grid_sample(flat, grid.expand(flat.shape[0], -1, -1, -1), mode=mode,
+                                             padding_mode=padding_mode, align_corners=True)
+    return turned.reshape(x.shape).to(x.dtype)
