@@ -1,0 +1,320 @@
+{
+  "name": "Kc_sym_s43",
+  "run": "/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kc_sym_s43",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": {
+    "commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+    "branch": "exp/loss_domain__loupe_sense_phase_knee_r8",
+    "dirty_tracked_files": [],
+    "started_at": "2026-12-05T06:09:10+00:00",
+    "argv": [
+      "train.py",
+      "sampler.sampler_type=loupe_2d",
+      "hydra.job.name=train_sequential",
+      "recon=varnet",
+      "datasets=fastmri_local_v1_knee",
+      "training.batch_size=16",
+      "training.seed=43",
+      "sampler.accelerations=[8.0]",
+      "misc.resolution=[320,320]",
+      "sampler.budget_over=acquired",
+      "datasets.limit_volumes=1",
+      "datasets.train_tier=S",
+      "datasets.val_half=dev",
+      "training.num_step=1",
+      "training.num_epochs=100",
+      "training.lr_step_size=90",
+      "recon.num_cascades=6",
+      "recon.chans=18",
+      "recon.checkpoint_cascades=true",
+      "sampler.preselect_num=10",
+      "sampler.anatomy_conditioning=false",
+      "loss.loss_type=coil_l1",
+      "sampler.sens_phase_reference=none",
+      "sampler.loupe_point_symmetric=true",
+      "output.run_name=Kc_sym_s43",
+      "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+      "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+      "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kc_sym_s43"
+    ]
+  },
+  "eval_code": {
+    "commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+    "branch": "exp/loss_domain__loupe_sense_phase_knee_r8",
+    "dirty_tracked_files": []
+  },
+  "options": {
+    "sampler_type": "loupe_2d",
+    "num_step": 1,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 43,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "coil_l1"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 669,
+    "hash": "720f599c38af12f00691a47082e0c035d1d4eb33"
+  },
+  "means": {
+    "psnr": {
+      "knee-PD": 34.72838204267824,
+      "knee-PDFS": 28.077276476894518,
+      "all": 31.427683914367037
+    },
+    "ssim": {
+      "knee-PD": 0.9128275229577119,
+      "knee-PDFS": 0.7706464006124952,
+      "all": 0.8422682813753323
+    },
+    "nmse": {
+      "knee-PD": 0.0035868950020791325,
+      "knee-PDFS": 0.03146989316874498,
+      "all": 0.017424197530230195
+    },
+    "realised_fraction": {
+      "knee-PD": 0.12499966686840228,
+      "knee-PDFS": 0.12501341291894036,
+      "all": 0.12500648852576945
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "knee-PD": [
+        12699.96587537092
+      ],
+      "knee-PDFS": [
+        12701.373493975903
+      ],
+      "all": [
+        12700.6644245142
+      ]
+    },
+    "step_budget": {
+      "knee-PD": [
+        12700.0
+      ],
+      "knee-PDFS": [
+        12700.0
+      ],
+      "all": [
+        12700.0
+      ]
+    }
+  },
+  "donors": {
+    "matched": 669,
+    "unmatched": {
+      "knee-PD": 0,
+      "knee-PDFS": 0
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.8422682813753323,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": [
+      {
+        "volume": "file1000114.h5",
+        "slice_id": 2,
+        "condition": "knee-PDFS",
+        "psnr": 19.192415237426758
+      },
+      {
+        "volume": "file1000114.h5",
+        "slice_id": 4,
+        "condition": "knee-PDFS",
+        "psnr": 17.947108268737793
+      },
+      {
+        "volume": "file1000114.h5",
+        "slice_id": 5,
+        "condition": "knee-PDFS",
+        "psnr": 19.020933151245117
+      },
+      {
+        "volume": "file1000114.h5",
+        "slice_id": 6,
+        "condition": "knee-PDFS",
+        "psnr": 17.508480072021484
+      },
+      {
+        "volume": "file1000114.h5",
+        "slice_id": 7,
+        "condition": "knee-PDFS",
+        "psnr": 18.84083843231201
+      },
+      {
+        "volume": "file1000114.h5",
+        "slice_id": 8,
+        "condition": "knee-PDFS",
+        "psnr": 19.854663848876953
+      },
+      {
+        "volume": "file1000114.h5",
+        "slice_id": 13,
+        "condition": "knee-PDFS",
+        "psnr": 18.84125518798828
+      },
+      {
+        "volume": "file1001159.h5",
+        "slice_id": 3,
+        "condition": "knee-PDFS",
+        "psnr": 17.09067153930664
+      },
+      {
+        "volume": "file1001159.h5",
+        "slice_id": 4,
+        "condition": "knee-PDFS",
+        "psnr": 18.085548400878906
+      },
+      {
+        "volume": "file1001159.h5",
+        "slice_id": 5,
+        "condition": "knee-PDFS",
+        "psnr": 16.132535934448242
+      },
+      {
+        "volume": "file1001159.h5",
+        "slice_id": 6,
+        "condition": "knee-PDFS",
+        "psnr": 19.192340850830078
+      },
+      {
+        "volume": "file1001159.h5",
+        "slice_id": 7,
+        "condition": "knee-PDFS",
+        "psnr": 19.552401542663574
+      },
+      {
+        "volume": "file1001159.h5",
+        "slice_id": 11,
+        "condition": "knee-PDFS",
+        "psnr": 19.703968048095703
+      },
+      {
+        "volume": "file1002377.h5",
+        "slice_id": 4,
+        "condition": "knee-PDFS",
+        "psnr": 19.254032135009766
+      }
+    ]
+  },
+  "swap_cost": {
+    "psnr": {
+      "knee-PD": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 337,
+        "n_volumes": 10,
+        "n_left_out": 0
+      },
+      "knee-PDFS": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 332,
+        "n_volumes": 10,
+        "n_left_out": 0
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 669,
+        "n_volumes": 20,
+        "n_left_out": 0
+      }
+    },
+    "ssim": {
+      "knee-PD": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 337,
+        "n_volumes": 10,
+        "n_left_out": 0
+      },
+      "knee-PDFS": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 332,
+        "n_volumes": 10,
+        "n_left_out": 0
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 669,
+        "n_volumes": 20,
+        "n_left_out": 0
+      }
+    },
+    "nmse": {
+      "knee-PD": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 337,
+        "n_volumes": 10,
+        "n_left_out": 0
+      },
+      "knee-PDFS": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 332,
+        "n_volumes": 10,
+        "n_left_out": 0
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 669,
+        "n_volumes": 20,
+        "n_left_out": 0
+      }
+    }
+  },
+  "swap_null": {
+    "donor_final_mask_equals_own": 1.0,
+    "must_be_1_for_a_data_blind_twin": false
+  }
+}

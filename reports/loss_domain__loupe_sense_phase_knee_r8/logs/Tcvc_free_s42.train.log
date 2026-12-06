@@ -1,0 +1,538 @@
+[2026-12-05 05:22:01,526][activemri.training.trainer][INFO] - TrainConfig(model='SequentialSampling', num_step=1, batch_size=16, num_epochs=100, lr=0.001, lr_step_size=90, lr_gamma=0.1, lr_scheduler='step', lr_warmup_epochs=2, weight_decay=0.0, optimizer='muon', muon_lr=None, muon_momentum=0.95, grad_clip_norm=1.0, limit_batches=1.0, loss_type='coil_l1', uncertainty_loss=False, uncertainty_weight=0.0, anatomy_weight=0.0, anatomy_classes=['brain'], condition_classes=['brain'], train_anatomies=[], anatomy_conditioning=False, device='cuda', data_parallel=False, compile_unets=True, channels_last_unets='sens', cudnn_benchmark=True, train_masked_metrics_every=1, train_metrics_every=10, val_every=1, early_stop_patience=0, fused_adam=True, ema_decay=0.0, visualize_every=10, out_dir=[PosixPath('/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tcvc_free_s42')], run_name='Tcvc_free_s42', visualization_dir=None, checkpoint=None, pretrained_recon=None, accelerations=[8.0], sampler_type='loupe_2d', slope=10, mask_grad_floor=0.0, ste_grad_floor=0.0, mask_draws=1, selection='bernoulli', dcm_vd_power=4.0, dcm_tau=5.0, logit_limit=6.0, logit_leak=0.01, flat_mask_fraction=0.0, flat_mask_decay_epochs=None, adapt_grid=16, adapt_hidden=64, bank_size=8, gate_temperature=1.0, gate_lr=None, gate_logit_limit=0.0, init_mask_checkpoint=None, loupe_vd_init_power=0.0, loupe_same_start=False, loupe_point_symmetric=False, sampler_lr=None, adapt_head_lr=0.0001, sampler_chans=64, sampler_depth=4, sampler_head='none', sampler_head_mlp_lr=0.0001, sampler_image_input=False, caipi_keep_fraction=1.0, caipi_accel_y=2, caipi_accel_z=2, preselect_num=10, mask_train_mode='straight_through', reinforce_weight=1.0, reinforce_entropy_weight=0.0, reinforce_normalize_advantages=False, reinforce_group_size=0, reinforce_vd_power=0.0, reinforce_eval='sample', reinforce_lr=None, autosamp_init='uniform', autosamp_lr=0.01, autosamp_kernel_sigma_start=0.0, autosamp_kernel_sigma_end=1.0, autosamp_anneal_fraction=0.8, ppo_policy=None, fixed_mask_path=None, mnet_accept='q_check', mnet_compare_random=True, mnet_rollback=True, mnet_degeneracy_fallback=True, mnet_label_binarize='threshold', mnet_random_retry=False, mnet_label_steps=20, mnet_sampler_steps=40, mnet_sparsity_weight=2e-05, mnet_consistency_weight=0.05, mnet_init_margin=0.1, mnet_label_lr=0.02, freeze_recon=False, fixed_mask_checkpoints=None, budget_over='acquired', sampler_coil_combine='sense', data_blind=False, residual_chans=16, residual_depth=4, residual_limit=6.0, residual_lr=0.0001, residual_checkpoint=True, sampler_input='measured', input_recon_checkpoint=None, recon_steps=[6, 9, 12, 14], virtual_coils=4, seqmri_union_route=False, seqmri_step_bias=False, seqmri_input_scale='raw', data_channels=['image', 'kspace'], save_epochs=[], sense_mask_method=None, with_recon=False, with_gfactor=False, gfactor_replicas=16, sens_upsample_method='conv', sens_conv_after_upsample=False, sens_resolution=None, sens_precision='bf16', sens_phase_reference='virtual_coil', sens_norm='layer', uncertainty_mode='none', min_energy_fraction=0.2, pseudo_target=False, ssdu=False, recon=VarNetReconConfig(recon_type='varnet', num_cascades=6, chans=18, pools=4, anatomy_conditioning=False, film_conditioning=False, prompt_conditioning=False, label_blind=False, dc_mode='where', dc_weight_map=False, adaptive_input=False, momentum_history=0, checkpoint_cascades=True, checkpoint_sense=True, backbone='unet', csme=False, unet_precision='bf16', restrict_to_extent=False, norm='layer', fused_coil_ops=True), resolution=[320, 320], random_rotate=False, phase_scramble_std=0.0, phase_scramble_band=[6.0, 16.0], fixed_input=False, seed=42)
+[2026-12-05 05:22:01,527][activemri.training.trainer][INFO] - SequentialSampling(
+  (reconstructor): VarNet(
+    (cascades): ModuleList(
+      (0-5): 6 x VarNetBlock(
+        (model): NormUnet(
+          (unet): FastMRIUnet(
+            (down_sample_layers): ModuleList(
+              (0): ConvBlock(
+                (layers): Sequential(
+                  (0): Conv2d(2, 18, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (1): GroupNorm(1, 18, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                  (3): Dropout2d(p=0.0, inplace=False)
+                  (4): Conv2d(18, 18, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (5): GroupNorm(1, 18, eps=1e-05, affine=True)
+                  (6): LeakyReLU(negative_slope=0.2)
+                  (7): Dropout2d(p=0.0, inplace=False)
+                )
+              )
+              (1): ConvBlock(
+                (layers): Sequential(
+                  (0): Conv2d(18, 36, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (1): GroupNorm(1, 36, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                  (3): Dropout2d(p=0.0, inplace=False)
+                  (4): Conv2d(36, 36, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (5): GroupNorm(1, 36, eps=1e-05, affine=True)
+                  (6): LeakyReLU(negative_slope=0.2)
+                  (7): Dropout2d(p=0.0, inplace=False)
+                )
+              )
+              (2): ConvBlock(
+                (layers): Sequential(
+                  (0): Conv2d(36, 72, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (1): GroupNorm(1, 72, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                  (3): Dropout2d(p=0.0, inplace=False)
+                  (4): Conv2d(72, 72, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (5): GroupNorm(1, 72, eps=1e-05, affine=True)
+                  (6): LeakyReLU(negative_slope=0.2)
+                  (7): Dropout2d(p=0.0, inplace=False)
+                )
+              )
+              (3): ConvBlock(
+                (layers): Sequential(
+                  (0): Conv2d(72, 144, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (1): GroupNorm(1, 144, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                  (3): Dropout2d(p=0.0, inplace=False)
+                  (4): Conv2d(144, 144, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (5): GroupNorm(1, 144, eps=1e-05, affine=True)
+                  (6): LeakyReLU(negative_slope=0.2)
+                  (7): Dropout2d(p=0.0, inplace=False)
+                )
+              )
+            )
+            (conv): ConvBlock(
+              (layers): Sequential(
+                (0): Conv2d(144, 288, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                (1): GroupNorm(1, 288, eps=1e-05, affine=True)
+                (2): LeakyReLU(negative_slope=0.2)
+                (3): Dropout2d(p=0.0, inplace=False)
+                (4): Conv2d(288, 288, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                (5): GroupNorm(1, 288, eps=1e-05, affine=True)
+                (6): LeakyReLU(negative_slope=0.2)
+                (7): Dropout2d(p=0.0, inplace=False)
+              )
+            )
+            (up_conv): ModuleList(
+              (0): ConvBlock(
+                (layers): Sequential(
+                  (0): Conv2d(288, 144, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (1): GroupNorm(1, 144, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                  (3): Dropout2d(p=0.0, inplace=False)
+                  (4): Conv2d(144, 144, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (5): GroupNorm(1, 144, eps=1e-05, affine=True)
+                  (6): LeakyReLU(negative_slope=0.2)
+                  (7): Dropout2d(p=0.0, inplace=False)
+                )
+              )
+              (1): ConvBlock(
+                (layers): Sequential(
+                  (0): Conv2d(144, 72, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (1): GroupNorm(1, 72, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                  (3): Dropout2d(p=0.0, inplace=False)
+                  (4): Conv2d(72, 72, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (5): GroupNorm(1, 72, eps=1e-05, affine=True)
+                  (6): LeakyReLU(negative_slope=0.2)
+                  (7): Dropout2d(p=0.0, inplace=False)
+                )
+              )
+              (2): ConvBlock(
+                (layers): Sequential(
+                  (0): Conv2d(72, 36, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (1): GroupNorm(1, 36, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                  (3): Dropout2d(p=0.0, inplace=False)
+                  (4): Conv2d(36, 36, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                  (5): GroupNorm(1, 36, eps=1e-05, affine=True)
+                  (6): LeakyReLU(negative_slope=0.2)
+                  (7): Dropout2d(p=0.0, inplace=False)
+                )
+              )
+              (3): Sequential(
+                (0): ConvBlock(
+                  (layers): Sequential(
+                    (0): Conv2d(36, 18, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                    (1): GroupNorm(1, 18, eps=1e-05, affine=True)
+                    (2): LeakyReLU(negative_slope=0.2)
+                    (3): Dropout2d(p=0.0, inplace=False)
+                    (4): Conv2d(18, 18, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+                    (5): GroupNorm(1, 18, eps=1e-05, affine=True)
+                    (6): LeakyReLU(negative_slope=0.2)
+                    (7): Dropout2d(p=0.0, inplace=False)
+                  )
+                )
+                (1): Conv2d(18, 2, kernel_size=(1, 1), stride=(1, 1))
+              )
+            )
+            (up_transpose_conv): ModuleList(
+              (0): TransposeConvBlock(
+                (layers): Sequential(
+                  (0): ConvTranspose2d(288, 144, kernel_size=(2, 2), stride=(2, 2), bias=False)
+                  (1): GroupNorm(1, 144, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                )
+              )
+              (1): TransposeConvBlock(
+                (layers): Sequential(
+                  (0): ConvTranspose2d(144, 72, kernel_size=(2, 2), stride=(2, 2), bias=False)
+                  (1): GroupNorm(1, 72, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                )
+              )
+              (2): TransposeConvBlock(
+                (layers): Sequential(
+                  (0): ConvTranspose2d(72, 36, kernel_size=(2, 2), stride=(2, 2), bias=False)
+                  (1): GroupNorm(1, 36, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                )
+              )
+              (3): TransposeConvBlock(
+                (layers): Sequential(
+                  (0): ConvTranspose2d(36, 18, kernel_size=(2, 2), stride=(2, 2), bias=False)
+                  (1): GroupNorm(1, 18, eps=1e-05, affine=True)
+                  (2): LeakyReLU(negative_slope=0.2)
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (sensetivity_net): SensetivityModel_mc(
+    (model): Unet(
+      (down_sample_layers): ModuleList(
+        (0): double_conv(
+          (layers): Sequential(
+            (0): Conv2d(2, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+            (1): GroupNorm(1, 8, eps=1e-05, affine=True)
+            (2): LeakyReLU(negative_slope=0.2)
+            (3): Dropout2d(p=0.0, inplace=False)
+            (4): Conv2d(8, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+            (5): GroupNorm(1, 8, eps=1e-05, affine=True)
+            (6): LeakyReLU(negative_slope=0.2)
+            (7): Dropout2d(p=0.0, inplace=False)
+          )
+        )
+        (1): Unet_down(
+          (down): down(
+            (max_pool): AvgPool2d(kernel_size=2, stride=(2, 2), padding=0)
+          )
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(8, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 16, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 16, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+        (2): Unet_down(
+          (down): down(
+            (max_pool): AvgPool2d(kernel_size=2, stride=(2, 2), padding=0)
+          )
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 32, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 32, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+        (3): Unet_down(
+          (down): down(
+            (max_pool): AvgPool2d(kernel_size=2, stride=(2, 2), padding=0)
+          )
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 64, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 64, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+        (4): Unet_down(
+          (down): down(
+            (max_pool): AvgPool2d(kernel_size=2, stride=(2, 2), padding=0)
+          )
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 128, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 128, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+      )
+      (up_sample_layers): ModuleList(
+        (0): Unet_up(
+          (up): up(
+            (layers): Sequential(
+              (0): ConvTranspose2d(128, 64, kernel_size=(2, 2), stride=(2, 2), bias=False)
+              (1): GroupNorm(1, 64, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+            )
+          )
+          (concat): concat()
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(128, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 64, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 64, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+        (1): Unet_up(
+          (up): up(
+            (layers): Sequential(
+              (0): ConvTranspose2d(64, 32, kernel_size=(2, 2), stride=(2, 2), bias=False)
+              (1): GroupNorm(1, 32, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+            )
+          )
+          (concat): concat()
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(64, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 32, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 32, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+        (2): Unet_up(
+          (up): up(
+            (layers): Sequential(
+              (0): ConvTranspose2d(32, 16, kernel_size=(2, 2), stride=(2, 2), bias=False)
+              (1): GroupNorm(1, 16, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+            )
+          )
+          (concat): concat()
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(32, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 16, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 16, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+        (3): Unet_up(
+          (up): up(
+            (layers): Sequential(
+              (0): ConvTranspose2d(16, 8, kernel_size=(2, 2), stride=(2, 2), bias=False)
+              (1): GroupNorm(1, 8, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+            )
+          )
+          (concat): concat()
+          (conv): double_conv(
+            (layers): Sequential(
+              (0): Conv2d(16, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (1): GroupNorm(1, 8, eps=1e-05, affine=True)
+              (2): LeakyReLU(negative_slope=0.2)
+              (3): Dropout2d(p=0.0, inplace=False)
+              (4): Conv2d(8, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+              (5): GroupNorm(1, 8, eps=1e-05, affine=True)
+              (6): LeakyReLU(negative_slope=0.2)
+              (7): Dropout2d(p=0.0, inplace=False)
+            )
+          )
+        )
+      )
+      (conv1d): Conv2d(8, 2, kernel_size=(1, 1), stride=(1, 1), bias=False)
+    )
+  )
+  (sampler): Sampler(
+    (mask_net): ProbMask()
+  )
+)
+[2026-12-05 05:27:36,757][activemri.training.trainer][INFO] - [brain] MSE=0.02622 NMSE=0.139 PSNR=25.28 SSIM=0.8447 Sparsity=0.125 (n=304)
+[2026-12-05 05:27:38,039][activemri.training.trainer][INFO] - Epoch = [   1/ 100] TrainLoss = 0.02697 ValLoss = 0.02384 MeanSparsity = 0.125 TrainTime = 295.3160s ValTime = 39.8392s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:31:01,274][activemri.training.trainer][INFO] - [brain] MSE=0.005006 NMSE=0.02734 PSNR=32.48 SSIM=0.9341 Sparsity=0.125 (n=304)
+[2026-12-05 05:31:02,307][activemri.training.trainer][INFO] - Epoch = [   2/ 100] TrainLoss = 0.01953 ValLoss = 0.01837 MeanSparsity = 0.125 TrainTime = 184.6894s ValTime = 18.5022s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:34:22,313][activemri.training.trainer][INFO] - [brain] MSE=0.002641 NMSE=0.01458 PSNR=35.25 SSIM=0.9568 Sparsity=0.125 (n=304)
+[2026-12-05 05:34:23,402][activemri.training.trainer][INFO] - Epoch = [   3/ 100] TrainLoss = 0.01659 ValLoss = 0.01707 MeanSparsity = 0.125 TrainTime = 180.6558s ValTime = 19.2405s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:37:43,568][activemri.training.trainer][INFO] - [brain] MSE=0.00172 NMSE=0.009676 PSNR=37.12 SSIM=0.9671 Sparsity=0.1251 (n=304)
+[2026-12-05 05:37:44,564][activemri.training.trainer][INFO] - Epoch = [   4/ 100] TrainLoss = 0.01566 ValLoss = 0.01633 MeanSparsity = 0.1251 TrainTime = 180.9226s ValTime = 19.1786s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:41:06,881][activemri.training.trainer][INFO] - [brain] MSE=0.001395 NMSE=0.007986 PSNR=38.03 SSIM=0.9713 Sparsity=0.125 (n=304)
+[2026-12-05 05:41:07,855][activemri.training.trainer][INFO] - Epoch = [   5/ 100] TrainLoss = 0.0151 ValLoss = 0.01615 MeanSparsity = 0.125 TrainTime = 184.1519s ValTime = 18.1021s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:44:18,333][activemri.training.trainer][INFO] - [brain] MSE=0.001095 NMSE=0.006331 PSNR=39.08 SSIM=0.9752 Sparsity=0.125 (n=304)
+[2026-12-05 05:44:19,258][activemri.training.trainer][INFO] - Epoch = [   6/ 100] TrainLoss = 0.01486 ValLoss = 0.01576 MeanSparsity = 0.125 TrainTime = 170.6875s ValTime = 19.6847s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:47:37,882][activemri.training.trainer][INFO] - [brain] MSE=0.0009633 NMSE=0.005606 PSNR=39.63 SSIM=0.977 Sparsity=0.125 (n=304)
+[2026-12-05 05:47:38,827][activemri.training.trainer][INFO] - Epoch = [   7/ 100] TrainLoss = 0.01468 ValLoss = 0.01565 MeanSparsity = 0.125 TrainTime = 179.6068s ValTime = 18.9362s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:51:03,044][activemri.training.trainer][INFO] - [brain] MSE=0.0008838 NMSE=0.005159 PSNR=40.01 SSIM=0.9783 Sparsity=0.1251 (n=304)
+[2026-12-05 05:51:04,000][activemri.training.trainer][INFO] - Epoch = [   8/ 100] TrainLoss = 0.01455 ValLoss = 0.01557 MeanSparsity = 0.1251 TrainTime = 186.2858s ValTime = 17.8434s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:54:13,338][activemri.training.trainer][INFO] - [brain] MSE=0.0008711 NMSE=0.005074 PSNR=40.07 SSIM=0.9789 Sparsity=0.125 (n=304)
+[2026-12-05 05:54:13,983][activemri.training.trainer][INFO] - Epoch = [   9/ 100] TrainLoss = 0.01446 ValLoss = 0.01561 MeanSparsity = 0.125 TrainTime = 170.3373s ValTime = 18.9047s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 05:57:41,995][activemri.training.trainer][INFO] - [brain] MSE=0.0008067 NMSE=0.004767 PSNR=40.4 SSIM=0.9795 Sparsity=0.125 (n=304)
+[2026-12-05 05:57:42,889][activemri.training.trainer][INFO] - Epoch = [  10/ 100] TrainLoss = 0.01448 ValLoss = 0.0155 MeanSparsity = 0.125 TrainTime = 184.5863s ValTime = 23.3358s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:01:02,096][activemri.training.trainer][INFO] - [brain] MSE=0.0008042 NMSE=0.00473 PSNR=40.42 SSIM=0.98 Sparsity=0.1251 (n=304)
+[2026-12-05 06:01:03,085][activemri.training.trainer][INFO] - Epoch = [  11/ 100] TrainLoss = 0.01441 ValLoss = 0.01545 MeanSparsity = 0.1251 TrainTime = 180.5958s ValTime = 18.5846s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:04:07,713][activemri.training.trainer][INFO] - [brain] MSE=0.0007715 NMSE=0.004553 PSNR=40.6 SSIM=0.9803 Sparsity=0.125 (n=304)
+[2026-12-05 06:04:08,643][activemri.training.trainer][INFO] - Epoch = [  12/ 100] TrainLoss = 0.0144 ValLoss = 0.01542 MeanSparsity = 0.125 TrainTime = 165.6055s ValTime = 18.9539s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:07:27,546][activemri.training.trainer][INFO] - [brain] MSE=0.0007782 NMSE=0.004598 PSNR=40.56 SSIM=0.9805 Sparsity=0.1249 (n=304)
+[2026-12-05 06:07:28,544][activemri.training.trainer][INFO] - Epoch = [  13/ 100] TrainLoss = 0.01434 ValLoss = 0.0154 MeanSparsity = 0.1249 TrainTime = 179.8061s ValTime = 19.0305s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:10:47,273][activemri.training.trainer][INFO] - [brain] MSE=0.0007636 NMSE=0.004509 PSNR=40.64 SSIM=0.9808 Sparsity=0.125 (n=304)
+[2026-12-05 06:10:47,878][activemri.training.trainer][INFO] - Epoch = [  14/ 100] TrainLoss = 0.01434 ValLoss = 0.01541 MeanSparsity = 0.125 TrainTime = 179.4217s ValTime = 19.2025s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:13:54,676][activemri.training.trainer][INFO] - [brain] MSE=0.000718 NMSE=0.004238 PSNR=40.91 SSIM=0.9811 Sparsity=0.125 (n=304)
+[2026-12-05 06:13:55,650][activemri.training.trainer][INFO] - Epoch = [  15/ 100] TrainLoss = 0.01433 ValLoss = 0.01537 MeanSparsity = 0.125 TrainTime = 167.4182s ValTime = 19.3153s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:17:14,108][activemri.training.trainer][INFO] - [brain] MSE=0.0007278 NMSE=0.004312 PSNR=40.85 SSIM=0.9811 Sparsity=0.125 (n=304)
+[2026-12-05 06:17:15,151][activemri.training.trainer][INFO] - Epoch = [  16/ 100] TrainLoss = 0.01429 ValLoss = 0.01535 MeanSparsity = 0.125 TrainTime = 179.3294s ValTime = 19.0727s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:20:33,247][activemri.training.trainer][INFO] - [brain] MSE=0.0007159 NMSE=0.004236 PSNR=40.92 SSIM=0.9814 Sparsity=0.1249 (n=304)
+[2026-12-05 06:20:34,237][activemri.training.trainer][INFO] - Epoch = [  17/ 100] TrainLoss = 0.01428 ValLoss = 0.01533 MeanSparsity = 0.1249 TrainTime = 178.6958s ValTime = 19.3404s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:23:42,182][activemri.training.trainer][INFO] - [brain] MSE=0.0007146 NMSE=0.004238 PSNR=40.93 SSIM=0.9815 Sparsity=0.1249 (n=304)
+[2026-12-05 06:23:42,838][activemri.training.trainer][INFO] - Epoch = [  18/ 100] TrainLoss = 0.01424 ValLoss = 0.01534 MeanSparsity = 0.1249 TrainTime = 170.1399s ValTime = 17.6984s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:27:01,358][activemri.training.trainer][INFO] - [brain] MSE=0.0007189 NMSE=0.004267 PSNR=40.9 SSIM=0.9817 Sparsity=0.125 (n=304)
+[2026-12-05 06:27:02,418][activemri.training.trainer][INFO] - Epoch = [  19/ 100] TrainLoss = 0.0143 ValLoss = 0.01531 MeanSparsity = 0.125 TrainTime = 179.4121s ValTime = 19.0471s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:30:23,720][activemri.training.trainer][INFO] - [brain] MSE=0.0006955 NMSE=0.004129 PSNR=41.05 SSIM=0.9819 Sparsity=0.1249 (n=304)
+[2026-12-05 06:30:24,815][activemri.training.trainer][INFO] - Epoch = [  20/ 100] TrainLoss = 0.01424 ValLoss = 0.0153 MeanSparsity = 0.1249 TrainTime = 180.2541s ValTime = 20.9676s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:33:35,507][activemri.training.trainer][INFO] - [brain] MSE=0.0006806 NMSE=0.00404 PSNR=41.14 SSIM=0.982 Sparsity=0.125 (n=304)
+[2026-12-05 06:33:36,532][activemri.training.trainer][INFO] - Epoch = [  21/ 100] TrainLoss = 0.01424 ValLoss = 0.01527 MeanSparsity = 0.125 TrainTime = 172.6308s ValTime = 17.9779s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:36:48,514][activemri.training.trainer][INFO] - [brain] MSE=0.0006689 NMSE=0.003984 PSNR=41.22 SSIM=0.9823 Sparsity=0.125 (n=304)
+[2026-12-05 06:36:49,487][activemri.training.trainer][INFO] - Epoch = [  22/ 100] TrainLoss = 0.01422 ValLoss = 0.01527 MeanSparsity = 0.125 TrainTime = 173.0452s ValTime = 18.8621s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:40:08,245][activemri.training.trainer][INFO] - [brain] MSE=0.0006796 NMSE=0.004044 PSNR=41.15 SSIM=0.9822 Sparsity=0.125 (n=304)
+[2026-12-05 06:40:09,267][activemri.training.trainer][INFO] - Epoch = [  23/ 100] TrainLoss = 0.0142 ValLoss = 0.01526 MeanSparsity = 0.125 TrainTime = 179.4323s ValTime = 19.2489s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:43:22,626][activemri.training.trainer][INFO] - [brain] MSE=0.0006673 NMSE=0.003977 PSNR=41.23 SSIM=0.9824 Sparsity=0.125 (n=304)
+[2026-12-05 06:43:23,579][activemri.training.trainer][INFO] - Epoch = [  24/ 100] TrainLoss = 0.01415 ValLoss = 0.01525 MeanSparsity = 0.125 TrainTime = 175.6362s ValTime = 17.6157s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:46:30,970][activemri.training.trainer][INFO] - [brain] MSE=0.0006569 NMSE=0.003918 PSNR=41.3 SSIM=0.9826 Sparsity=0.125 (n=304)
+[2026-12-05 06:46:31,973][activemri.training.trainer][INFO] - Epoch = [  25/ 100] TrainLoss = 0.0142 ValLoss = 0.01524 MeanSparsity = 0.125 TrainTime = 168.1437s ValTime = 19.1593s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:49:50,418][activemri.training.trainer][INFO] - [brain] MSE=0.0006708 NMSE=0.003995 PSNR=41.2 SSIM=0.9826 Sparsity=0.125 (n=304)
+[2026-12-05 06:49:51,084][activemri.training.trainer][INFO] - Epoch = [  26/ 100] TrainLoss = 0.01423 ValLoss = 0.01525 MeanSparsity = 0.125 TrainTime = 178.9026s ValTime = 19.4673s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:53:07,777][activemri.training.trainer][INFO] - [brain] MSE=0.0006741 NMSE=0.004017 PSNR=41.18 SSIM=0.9826 Sparsity=0.125 (n=304)
+[2026-12-05 06:53:08,427][activemri.training.trainer][INFO] - Epoch = [  27/ 100] TrainLoss = 0.01413 ValLoss = 0.01525 MeanSparsity = 0.125 TrainTime = 179.0243s ValTime = 17.5982s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:56:14,036][activemri.training.trainer][INFO] - [brain] MSE=0.0006421 NMSE=0.00382 PSNR=41.39 SSIM=0.9828 Sparsity=0.125 (n=304)
+[2026-12-05 06:56:15,355][activemri.training.trainer][INFO] - Epoch = [  28/ 100] TrainLoss = 0.01418 ValLoss = 0.01521 MeanSparsity = 0.125 TrainTime = 165.9837s ValTime = 19.5513s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 06:59:34,076][activemri.training.trainer][INFO] - [brain] MSE=0.0006383 NMSE=0.003814 PSNR=41.42 SSIM=0.9829 Sparsity=0.125 (n=304)
+[2026-12-05 06:59:35,104][activemri.training.trainer][INFO] - Epoch = [  29/ 100] TrainLoss = 0.01417 ValLoss = 0.01521 MeanSparsity = 0.125 TrainTime = 178.9901s ValTime = 19.6760s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:02:56,869][activemri.training.trainer][INFO] - [brain] MSE=0.0006386 NMSE=0.003805 PSNR=41.42 SSIM=0.9831 Sparsity=0.125 (n=304)
+[2026-12-05 07:02:57,874][activemri.training.trainer][INFO] - Epoch = [  30/ 100] TrainLoss = 0.0141 ValLoss = 0.01521 MeanSparsity = 0.125 TrainTime = 181.0525s ValTime = 20.6870s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:06:02,588][activemri.training.trainer][INFO] - [brain] MSE=0.0006184 NMSE=0.003723 PSNR=41.56 SSIM=0.9832 Sparsity=0.125 (n=304)
+[2026-12-05 07:06:03,582][activemri.training.trainer][INFO] - Epoch = [  31/ 100] TrainLoss = 0.01423 ValLoss = 0.0152 MeanSparsity = 0.125 TrainTime = 164.6812s ValTime = 20.0088s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:09:21,961][activemri.training.trainer][INFO] - [brain] MSE=0.0006044 NMSE=0.003633 PSNR=41.66 SSIM=0.9833 Sparsity=0.1251 (n=304)
+[2026-12-05 07:09:22,972][activemri.training.trainer][INFO] - Epoch = [  32/ 100] TrainLoss = 0.01411 ValLoss = 0.01519 MeanSparsity = 0.1251 TrainTime = 178.7774s ValTime = 19.4944s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:12:42,549][activemri.training.trainer][INFO] - [brain] MSE=0.0006249 NMSE=0.003733 PSNR=41.51 SSIM=0.9832 Sparsity=0.125 (n=304)
+[2026-12-05 07:12:43,695][activemri.training.trainer][INFO] - Epoch = [  33/ 100] TrainLoss = 0.01412 ValLoss = 0.01519 MeanSparsity = 0.125 TrainTime = 179.5196s ValTime = 19.9507s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:15:49,466][activemri.training.trainer][INFO] - [brain] MSE=0.0006202 NMSE=0.003713 PSNR=41.54 SSIM=0.9834 Sparsity=0.125 (n=304)
+[2026-12-05 07:15:50,479][activemri.training.trainer][INFO] - Epoch = [  34/ 100] TrainLoss = 0.01411 ValLoss = 0.01518 MeanSparsity = 0.125 TrainTime = 167.2115s ValTime = 18.4797s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:19:06,342][activemri.training.trainer][INFO] - [brain] MSE=0.0005996 NMSE=0.003603 PSNR=41.69 SSIM=0.9835 Sparsity=0.125 (n=304)
+[2026-12-05 07:19:07,463][activemri.training.trainer][INFO] - Epoch = [  35/ 100] TrainLoss = 0.01408 ValLoss = 0.01518 MeanSparsity = 0.125 TrainTime = 176.7135s ValTime = 19.1039s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:22:26,685][activemri.training.trainer][INFO] - [brain] MSE=0.0006176 NMSE=0.003699 PSNR=41.56 SSIM=0.9835 Sparsity=0.125 (n=304)
+[2026-12-05 07:22:27,835][activemri.training.trainer][INFO] - Epoch = [  36/ 100] TrainLoss = 0.01411 ValLoss = 0.01517 MeanSparsity = 0.125 TrainTime = 179.9890s ValTime = 19.1370s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:25:36,343][activemri.training.trainer][INFO] - [brain] MSE=0.0005988 NMSE=0.003593 PSNR=41.7 SSIM=0.9835 Sparsity=0.125 (n=304)
+[2026-12-05 07:25:37,403][activemri.training.trainer][INFO] - Epoch = [  37/ 100] TrainLoss = 0.0141 ValLoss = 0.01516 MeanSparsity = 0.125 TrainTime = 170.7013s ValTime = 17.7206s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:28:51,138][activemri.training.trainer][INFO] - [brain] MSE=0.0005945 NMSE=0.003581 PSNR=41.73 SSIM=0.9837 Sparsity=0.125 (n=304)
+[2026-12-05 07:28:52,113][activemri.training.trainer][INFO] - Epoch = [  38/ 100] TrainLoss = 0.01407 ValLoss = 0.01515 MeanSparsity = 0.125 TrainTime = 174.6431s ValTime = 18.9895s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:32:09,212][activemri.training.trainer][INFO] - [brain] MSE=0.0005993 NMSE=0.00359 PSNR=41.69 SSIM=0.9836 Sparsity=0.1249 (n=304)
+[2026-12-05 07:32:09,862][activemri.training.trainer][INFO] - Epoch = [  39/ 100] TrainLoss = 0.01406 ValLoss = 0.01516 MeanSparsity = 0.1249 TrainTime = 178.0030s ValTime = 18.9891s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:35:24,256][activemri.training.trainer][INFO] - [brain] MSE=0.0006038 NMSE=0.003618 PSNR=41.66 SSIM=0.9837 Sparsity=0.125 (n=304)
+[2026-12-05 07:35:24,843][activemri.training.trainer][INFO] - Epoch = [  40/ 100] TrainLoss = 0.0141 ValLoss = 0.01515 MeanSparsity = 0.125 TrainTime = 174.9642s ValTime = 19.3899s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:38:36,221][activemri.training.trainer][INFO] - [brain] MSE=0.0005928 NMSE=0.003566 PSNR=41.74 SSIM=0.9839 Sparsity=0.1249 (n=304)
+[2026-12-05 07:38:37,258][activemri.training.trainer][INFO] - Epoch = [  41/ 100] TrainLoss = 0.01408 ValLoss = 0.01515 MeanSparsity = 0.1249 TrainTime = 172.2623s ValTime = 19.0919s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:41:55,029][activemri.training.trainer][INFO] - [brain] MSE=0.0005959 NMSE=0.003589 PSNR=41.72 SSIM=0.9839 Sparsity=0.125 (n=304)
+[2026-12-05 07:41:56,002][activemri.training.trainer][INFO] - Epoch = [  42/ 100] TrainLoss = 0.0141 ValLoss = 0.01514 MeanSparsity = 0.125 TrainTime = 178.6534s ValTime = 19.0096s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:45:09,913][activemri.training.trainer][INFO] - [brain] MSE=0.0005956 NMSE=0.003576 PSNR=41.72 SSIM=0.9839 Sparsity=0.125 (n=304)
+[2026-12-05 07:45:10,910][activemri.training.trainer][INFO] - Epoch = [  43/ 100] TrainLoss = 0.01408 ValLoss = 0.01514 MeanSparsity = 0.125 TrainTime = 176.2260s ValTime = 17.5964s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:48:17,570][activemri.training.trainer][INFO] - [brain] MSE=0.0005824 NMSE=0.003497 PSNR=41.82 SSIM=0.9841 Sparsity=0.1251 (n=304)
+[2026-12-05 07:48:18,605][activemri.training.trainer][INFO] - Epoch = [  44/ 100] TrainLoss = 0.01404 ValLoss = 0.01512 MeanSparsity = 0.1251 TrainTime = 166.5414s ValTime = 20.0197s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:51:36,673][activemri.training.trainer][INFO] - [brain] MSE=0.0005788 NMSE=0.003486 PSNR=41.85 SSIM=0.984 Sparsity=0.125 (n=304)
+[2026-12-05 07:51:37,348][activemri.training.trainer][INFO] - Epoch = [  45/ 100] TrainLoss = 0.01408 ValLoss = 0.01514 MeanSparsity = 0.125 TrainTime = 178.3899s ValTime = 19.5841s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:54:53,882][activemri.training.trainer][INFO] - [brain] MSE=0.0005615 NMSE=0.003393 PSNR=41.98 SSIM=0.9842 Sparsity=0.125 (n=304)
+[2026-12-05 07:54:54,957][activemri.training.trainer][INFO] - Epoch = [  46/ 100] TrainLoss = 0.01405 ValLoss = 0.01512 MeanSparsity = 0.125 TrainTime = 177.7660s ValTime = 18.6607s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 07:57:57,680][activemri.training.trainer][INFO] - [brain] MSE=0.0005644 NMSE=0.003408 PSNR=41.95 SSIM=0.9841 Sparsity=0.125 (n=304)
+[2026-12-05 07:57:58,369][activemri.training.trainer][INFO] - Epoch = [  47/ 100] TrainLoss = 0.01405 ValLoss = 0.01513 MeanSparsity = 0.125 TrainTime = 163.5718s ValTime = 19.0819s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:01:15,430][activemri.training.trainer][INFO] - [brain] MSE=0.0005683 NMSE=0.003414 PSNR=41.92 SSIM=0.9842 Sparsity=0.125 (n=304)
+[2026-12-05 08:01:16,127][activemri.training.trainer][INFO] - Epoch = [  48/ 100] TrainLoss = 0.01404 ValLoss = 0.01513 MeanSparsity = 0.125 TrainTime = 177.9956s ValTime = 19.0009s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:04:32,978][activemri.training.trainer][INFO] - [brain] MSE=0.000576 NMSE=0.003467 PSNR=41.87 SSIM=0.9841 Sparsity=0.125 (n=304)
+[2026-12-05 08:04:34,076][activemri.training.trainer][INFO] - Epoch = [  49/ 100] TrainLoss = 0.01407 ValLoss = 0.01512 MeanSparsity = 0.125 TrainTime = 177.8463s ValTime = 18.9921s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:07:42,028][activemri.training.trainer][INFO] - [brain] MSE=0.0005587 NMSE=0.003371 PSNR=42 SSIM=0.9844 Sparsity=0.125 (n=304)
+[2026-12-05 08:07:43,048][activemri.training.trainer][INFO] - Epoch = [  50/ 100] TrainLoss = 0.01404 ValLoss = 0.01512 MeanSparsity = 0.125 TrainTime = 168.1407s ValTime = 19.7032s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:11:01,275][activemri.training.trainer][INFO] - [brain] MSE=0.0005695 NMSE=0.003425 PSNR=41.91 SSIM=0.9843 Sparsity=0.125 (n=304)
+[2026-12-05 08:11:01,936][activemri.training.trainer][INFO] - Epoch = [  51/ 100] TrainLoss = 0.01405 ValLoss = 0.01512 MeanSparsity = 0.125 TrainTime = 178.7516s ValTime = 19.4368s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:14:18,702][activemri.training.trainer][INFO] - [brain] MSE=0.0005622 NMSE=0.003394 PSNR=41.97 SSIM=0.9844 Sparsity=0.125 (n=304)
+[2026-12-05 08:14:19,751][activemri.training.trainer][INFO] - Epoch = [  52/ 100] TrainLoss = 0.01403 ValLoss = 0.01511 MeanSparsity = 0.125 TrainTime = 176.9574s ValTime = 19.7497s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:17:27,549][activemri.training.trainer][INFO] - [brain] MSE=0.0005699 NMSE=0.003425 PSNR=41.91 SSIM=0.9843 Sparsity=0.125 (n=304)
+[2026-12-05 08:17:28,486][activemri.training.trainer][INFO] - Epoch = [  53/ 100] TrainLoss = 0.01402 ValLoss = 0.0151 MeanSparsity = 0.125 TrainTime = 169.3925s ValTime = 18.3127s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:20:40,969][activemri.training.trainer][INFO] - [brain] MSE=0.0005588 NMSE=0.003364 PSNR=42 SSIM=0.9844 Sparsity=0.1251 (n=304)
+[2026-12-05 08:20:42,024][activemri.training.trainer][INFO] - Epoch = [  54/ 100] TrainLoss = 0.01404 ValLoss = 0.0151 MeanSparsity = 0.1251 TrainTime = 172.5750s ValTime = 19.8195s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:23:59,184][activemri.training.trainer][INFO] - [brain] MSE=0.0005489 NMSE=0.003315 PSNR=42.07 SSIM=0.9845 Sparsity=0.125 (n=304)
+[2026-12-05 08:24:00,197][activemri.training.trainer][INFO] - Epoch = [  55/ 100] TrainLoss = 0.01404 ValLoss = 0.01509 MeanSparsity = 0.125 TrainTime = 177.9375s ValTime = 19.1325s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:27:11,910][activemri.training.trainer][INFO] - [brain] MSE=0.0005538 NMSE=0.003351 PSNR=42.04 SSIM=0.9846 Sparsity=0.125 (n=304)
+[2026-12-05 08:27:12,627][activemri.training.trainer][INFO] - Epoch = [  56/ 100] TrainLoss = 0.01403 ValLoss = 0.01513 MeanSparsity = 0.125 TrainTime = 173.8740s ValTime = 17.7462s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:30:19,674][activemri.training.trainer][INFO] - [brain] MSE=0.0005574 NMSE=0.003366 PSNR=42.01 SSIM=0.9845 Sparsity=0.1249 (n=304)
+[2026-12-05 08:30:20,345][activemri.training.trainer][INFO] - Epoch = [  57/ 100] TrainLoss = 0.01407 ValLoss = 0.0151 MeanSparsity = 0.1249 TrainTime = 168.2822s ValTime = 18.6836s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:33:37,073][activemri.training.trainer][INFO] - [brain] MSE=0.0005459 NMSE=0.003297 PSNR=42.1 SSIM=0.9846 Sparsity=0.125 (n=304)
+[2026-12-05 08:33:38,133][activemri.training.trainer][INFO] - Epoch = [  58/ 100] TrainLoss = 0.01398 ValLoss = 0.01509 MeanSparsity = 0.125 TrainTime = 177.1639s ValTime = 19.4964s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:36:53,218][activemri.training.trainer][INFO] - [brain] MSE=0.0005482 NMSE=0.003302 PSNR=42.08 SSIM=0.9846 Sparsity=0.125 (n=304)
+[2026-12-05 08:36:53,933][activemri.training.trainer][INFO] - Epoch = [  59/ 100] TrainLoss = 0.01407 ValLoss = 0.01509 MeanSparsity = 0.125 TrainTime = 177.1881s ValTime = 17.8353s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:40:02,358][activemri.training.trainer][INFO] - [brain] MSE=0.0005463 NMSE=0.003296 PSNR=42.1 SSIM=0.9846 Sparsity=0.125 (n=304)
+[2026-12-05 08:40:03,523][activemri.training.trainer][INFO] - Epoch = [  60/ 100] TrainLoss = 0.01401 ValLoss = 0.01508 MeanSparsity = 0.125 TrainTime = 167.5602s ValTime = 20.8123s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:43:20,269][activemri.training.trainer][INFO] - [brain] MSE=0.0005604 NMSE=0.00338 PSNR=41.98 SSIM=0.9846 Sparsity=0.1251 (n=304)
+[2026-12-05 08:43:20,969][activemri.training.trainer][INFO] - Epoch = [  61/ 100] TrainLoss = 0.01401 ValLoss = 0.01508 MeanSparsity = 0.1251 TrainTime = 177.7244s ValTime = 18.9111s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:46:38,293][activemri.training.trainer][INFO] - [brain] MSE=0.0005405 NMSE=0.003262 PSNR=42.14 SSIM=0.9847 Sparsity=0.1249 (n=304)
+[2026-12-05 08:46:39,371][activemri.training.trainer][INFO] - Epoch = [  62/ 100] TrainLoss = 0.01402 ValLoss = 0.01508 MeanSparsity = 0.1249 TrainTime = 178.3715s ValTime = 18.8458s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:49:37,232][activemri.training.trainer][INFO] - [brain] MSE=0.0005466 NMSE=0.003293 PSNR=42.09 SSIM=0.9847 Sparsity=0.125 (n=304)
+[2026-12-05 08:49:38,274][activemri.training.trainer][INFO] - Epoch = [  63/ 100] TrainLoss = 0.01403 ValLoss = 0.01508 MeanSparsity = 0.125 TrainTime = 165.3825s ValTime = 12.3764s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:51:18,338][activemri.training.trainer][INFO] - [brain] MSE=0.0005427 NMSE=0.003272 PSNR=42.12 SSIM=0.9848 Sparsity=0.125 (n=304)
+[2026-12-05 08:51:19,063][activemri.training.trainer][INFO] - Epoch = [  64/ 100] TrainLoss = 0.01403 ValLoss = 0.01509 MeanSparsity = 0.125 TrainTime = 87.2077s ValTime = 12.8467s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:52:57,614][activemri.training.trainer][INFO] - [brain] MSE=0.0005405 NMSE=0.003269 PSNR=42.14 SSIM=0.9847 Sparsity=0.125 (n=304)
+[2026-12-05 08:52:58,316][activemri.training.trainer][INFO] - Epoch = [  65/ 100] TrainLoss = 0.01404 ValLoss = 0.01508 MeanSparsity = 0.125 TrainTime = 86.3835s ValTime = 12.1591s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:54:36,334][activemri.training.trainer][INFO] - [brain] MSE=0.0005365 NMSE=0.003244 PSNR=42.17 SSIM=0.9848 Sparsity=0.125 (n=304)
+[2026-12-05 08:54:37,237][activemri.training.trainer][INFO] - Epoch = [  66/ 100] TrainLoss = 0.014 ValLoss = 0.01507 MeanSparsity = 0.125 TrainTime = 86.6010s ValTime = 11.4073s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:56:15,659][activemri.training.trainer][INFO] - [brain] MSE=0.0005373 NMSE=0.003247 PSNR=42.17 SSIM=0.9848 Sparsity=0.125 (n=304)
+[2026-12-05 08:56:16,274][activemri.training.trainer][INFO] - Epoch = [  67/ 100] TrainLoss = 0.01395 ValLoss = 0.01508 MeanSparsity = 0.125 TrainTime = 86.4658s ValTime = 11.9474s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:57:54,653][activemri.training.trainer][INFO] - [brain] MSE=0.000532 NMSE=0.003222 PSNR=42.21 SSIM=0.9849 Sparsity=0.1251 (n=304)
+[2026-12-05 08:57:55,713][activemri.training.trainer][INFO] - Epoch = [  68/ 100] TrainLoss = 0.014 ValLoss = 0.01507 MeanSparsity = 0.1251 TrainTime = 86.9640s ValTime = 11.4059s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 08:59:34,031][activemri.training.trainer][INFO] - [brain] MSE=0.0005231 NMSE=0.003171 PSNR=42.28 SSIM=0.9849 Sparsity=0.1249 (n=304)
+[2026-12-05 08:59:34,751][activemri.training.trainer][INFO] - Epoch = [  69/ 100] TrainLoss = 0.014 ValLoss = 0.01507 MeanSparsity = 0.1249 TrainTime = 85.9719s ValTime = 12.3382s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:01:15,772][activemri.training.trainer][INFO] - [brain] MSE=0.000538 NMSE=0.003249 PSNR=42.16 SSIM=0.9848 Sparsity=0.1249 (n=304)
+[2026-12-05 09:01:16,866][activemri.training.trainer][INFO] - Epoch = [  70/ 100] TrainLoss = 0.01399 ValLoss = 0.01506 MeanSparsity = 0.1249 TrainTime = 88.0886s ValTime = 12.9227s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:02:56,409][activemri.training.trainer][INFO] - [brain] MSE=0.0005332 NMSE=0.003221 PSNR=42.2 SSIM=0.9849 Sparsity=0.125 (n=304)
+[2026-12-05 09:02:57,056][activemri.training.trainer][INFO] - Epoch = [  71/ 100] TrainLoss = 0.01393 ValLoss = 0.01506 MeanSparsity = 0.125 TrainTime = 87.6066s ValTime = 11.9285s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:04:35,152][activemri.training.trainer][INFO] - [brain] MSE=0.000535 NMSE=0.003233 PSNR=42.19 SSIM=0.9848 Sparsity=0.1249 (n=304)
+[2026-12-05 09:04:35,859][activemri.training.trainer][INFO] - Epoch = [  72/ 100] TrainLoss = 0.01394 ValLoss = 0.01506 MeanSparsity = 0.1249 TrainTime = 86.6671s ValTime = 11.4199s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:06:14,346][activemri.training.trainer][INFO] - [brain] MSE=0.0005332 NMSE=0.003219 PSNR=42.2 SSIM=0.9849 Sparsity=0.125 (n=304)
+[2026-12-05 09:06:15,038][activemri.training.trainer][INFO] - Epoch = [  73/ 100] TrainLoss = 0.01404 ValLoss = 0.01506 MeanSparsity = 0.125 TrainTime = 86.4314s ValTime = 12.0470s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:07:53,488][activemri.training.trainer][INFO] - [brain] MSE=0.0005275 NMSE=0.003194 PSNR=42.25 SSIM=0.9849 Sparsity=0.125 (n=304)
+[2026-12-05 09:07:54,155][activemri.training.trainer][INFO] - Epoch = [  74/ 100] TrainLoss = 0.01395 ValLoss = 0.01507 MeanSparsity = 0.125 TrainTime = 86.4322s ValTime = 12.0094s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:09:32,212][activemri.training.trainer][INFO] - [brain] MSE=0.0005257 NMSE=0.003183 PSNR=42.26 SSIM=0.985 Sparsity=0.125 (n=304)
+[2026-12-05 09:09:32,928][activemri.training.trainer][INFO] - Epoch = [  75/ 100] TrainLoss = 0.01397 ValLoss = 0.01507 MeanSparsity = 0.125 TrainTime = 86.5962s ValTime = 11.4518s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:11:11,411][activemri.training.trainer][INFO] - [brain] MSE=0.0005272 NMSE=0.003194 PSNR=42.25 SSIM=0.985 Sparsity=0.1249 (n=304)
+[2026-12-05 09:11:12,436][activemri.training.trainer][INFO] - Epoch = [  76/ 100] TrainLoss = 0.01401 ValLoss = 0.01505 MeanSparsity = 0.1249 TrainTime = 86.8217s ValTime = 11.6512s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:12:51,301][activemri.training.trainer][INFO] - [brain] MSE=0.0005339 NMSE=0.00323 PSNR=42.2 SSIM=0.9848 Sparsity=0.125 (n=304)
+[2026-12-05 09:12:51,926][activemri.training.trainer][INFO] - Epoch = [  77/ 100] TrainLoss = 0.01395 ValLoss = 0.01506 MeanSparsity = 0.125 TrainTime = 86.8436s ValTime = 12.0121s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:14:30,023][activemri.training.trainer][INFO] - [brain] MSE=0.0005268 NMSE=0.003184 PSNR=42.25 SSIM=0.985 Sparsity=0.1251 (n=304)
+[2026-12-05 09:14:30,696][activemri.training.trainer][INFO] - Epoch = [  78/ 100] TrainLoss = 0.01396 ValLoss = 0.01505 MeanSparsity = 0.1251 TrainTime = 86.2355s ValTime = 11.8533s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:16:09,713][activemri.training.trainer][INFO] - [brain] MSE=0.0005267 NMSE=0.003176 PSNR=42.25 SSIM=0.985 Sparsity=0.125 (n=304)
+[2026-12-05 09:16:10,421][activemri.training.trainer][INFO] - Epoch = [  79/ 100] TrainLoss = 0.01404 ValLoss = 0.01505 MeanSparsity = 0.125 TrainTime = 86.3156s ValTime = 12.6918s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:17:51,408][activemri.training.trainer][INFO] - [brain] MSE=0.0005239 NMSE=0.003175 PSNR=42.28 SSIM=0.985 Sparsity=0.1249 (n=304)
+[2026-12-05 09:17:52,471][activemri.training.trainer][INFO] - Epoch = [  80/ 100] TrainLoss = 0.01398 ValLoss = 0.01505 MeanSparsity = 0.1249 TrainTime = 88.1654s ValTime = 12.8115s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:19:30,744][activemri.training.trainer][INFO] - [brain] MSE=0.0005233 NMSE=0.003161 PSNR=42.28 SSIM=0.985 Sparsity=0.125 (n=304)
+[2026-12-05 09:19:31,430][activemri.training.trainer][INFO] - Epoch = [  81/ 100] TrainLoss = 0.01393 ValLoss = 0.01506 MeanSparsity = 0.125 TrainTime = 86.8616s ValTime = 11.4005s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:21:10,064][activemri.training.trainer][INFO] - [brain] MSE=0.0005198 NMSE=0.003145 PSNR=42.31 SSIM=0.9851 Sparsity=0.125 (n=304)
+[2026-12-05 09:21:11,043][activemri.training.trainer][INFO] - Epoch = [  82/ 100] TrainLoss = 0.01394 ValLoss = 0.01504 MeanSparsity = 0.125 TrainTime = 86.3998s ValTime = 12.2253s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:22:48,964][activemri.training.trainer][INFO] - [brain] MSE=0.0005253 NMSE=0.003174 PSNR=42.27 SSIM=0.9851 Sparsity=0.125 (n=304)
+[2026-12-05 09:22:50,037][activemri.training.trainer][INFO] - Epoch = [  83/ 100] TrainLoss = 0.01396 ValLoss = 0.01504 MeanSparsity = 0.125 TrainTime = 86.4637s ValTime = 11.4471s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:24:27,964][activemri.training.trainer][INFO] - [brain] MSE=0.0005247 NMSE=0.003171 PSNR=42.27 SSIM=0.985 Sparsity=0.125 (n=304)
+[2026-12-05 09:24:28,628][activemri.training.trainer][INFO] - Epoch = [  84/ 100] TrainLoss = 0.01392 ValLoss = 0.01506 MeanSparsity = 0.125 TrainTime = 86.2846s ValTime = 11.6329s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:26:07,131][activemri.training.trainer][INFO] - [brain] MSE=0.000527 NMSE=0.003183 PSNR=42.25 SSIM=0.9851 Sparsity=0.125 (n=304)
+[2026-12-05 09:26:07,781][activemri.training.trainer][INFO] - Epoch = [  85/ 100] TrainLoss = 0.01397 ValLoss = 0.01504 MeanSparsity = 0.125 TrainTime = 86.2601s ValTime = 12.2340s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:27:46,477][activemri.training.trainer][INFO] - [brain] MSE=0.0005219 NMSE=0.003162 PSNR=42.29 SSIM=0.985 Sparsity=0.1249 (n=304)
+[2026-12-05 09:27:47,195][activemri.training.trainer][INFO] - Epoch = [  86/ 100] TrainLoss = 0.01399 ValLoss = 0.01504 MeanSparsity = 0.1249 TrainTime = 86.7924s ValTime = 11.8957s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:29:25,540][activemri.training.trainer][INFO] - [brain] MSE=0.0005183 NMSE=0.003141 PSNR=42.32 SSIM=0.9851 Sparsity=0.1249 (n=304)
+[2026-12-05 09:29:26,565][activemri.training.trainer][INFO] - Epoch = [  87/ 100] TrainLoss = 0.01395 ValLoss = 0.01504 MeanSparsity = 0.1249 TrainTime = 86.4237s ValTime = 11.9118s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:31:05,077][activemri.training.trainer][INFO] - [brain] MSE=0.0005143 NMSE=0.00312 PSNR=42.36 SSIM=0.9852 Sparsity=0.125 (n=304)
+[2026-12-05 09:31:05,781][activemri.training.trainer][INFO] - Epoch = [  88/ 100] TrainLoss = 0.01392 ValLoss = 0.01504 MeanSparsity = 0.125 TrainTime = 86.4106s ValTime = 12.0930s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:32:44,497][activemri.training.trainer][INFO] - [brain] MSE=0.0005221 NMSE=0.003154 PSNR=42.29 SSIM=0.9851 Sparsity=0.125 (n=304)
+[2026-12-05 09:32:45,149][activemri.training.trainer][INFO] - Epoch = [  89/ 100] TrainLoss = 0.01393 ValLoss = 0.01504 MeanSparsity = 0.125 TrainTime = 86.6384s ValTime = 12.0665s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:34:26,747][activemri.training.trainer][INFO] - [brain] MSE=0.0005175 NMSE=0.00313 PSNR=42.33 SSIM=0.9851 Sparsity=0.1249 (n=304)
+[2026-12-05 09:34:27,721][activemri.training.trainer][INFO] - Epoch = [  90/ 100] TrainLoss = 0.01396 ValLoss = 0.01504 MeanSparsity = 0.1249 TrainTime = 88.2953s ValTime = 13.2932s PeakMemory = 38.38GiB LR = 0.001,0.001
+[2026-12-05 09:36:06,030][activemri.training.trainer][INFO] - [brain] MSE=0.0005116 NMSE=0.003095 PSNR=42.38 SSIM=0.9852 Sparsity=0.125 (n=304)
+[2026-12-05 09:36:07,065][activemri.training.trainer][INFO] - Epoch = [  91/ 100] TrainLoss = 0.01391 ValLoss = 0.01502 MeanSparsity = 0.125 TrainTime = 86.6956s ValTime = 11.6043s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:37:45,864][activemri.training.trainer][INFO] - [brain] MSE=0.0005114 NMSE=0.003093 PSNR=42.38 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:37:46,841][activemri.training.trainer][INFO] - Epoch = [  92/ 100] TrainLoss = 0.01391 ValLoss = 0.01502 MeanSparsity = 0.125 TrainTime = 86.8387s ValTime = 11.9505s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:39:25,415][activemri.training.trainer][INFO] - [brain] MSE=0.0005091 NMSE=0.003078 PSNR=42.4 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:39:26,430][activemri.training.trainer][INFO] - Epoch = [  93/ 100] TrainLoss = 0.01393 ValLoss = 0.01501 MeanSparsity = 0.125 TrainTime = 86.5267s ValTime = 12.0386s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:41:04,826][activemri.training.trainer][INFO] - [brain] MSE=0.00051 NMSE=0.003086 PSNR=42.39 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:41:05,484][activemri.training.trainer][INFO] - Epoch = [  94/ 100] TrainLoss = 0.01388 ValLoss = 0.01501 MeanSparsity = 0.125 TrainTime = 86.6827s ValTime = 11.7043s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:42:44,015][activemri.training.trainer][INFO] - [brain] MSE=0.000509 NMSE=0.003081 PSNR=42.4 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:42:45,022][activemri.training.trainer][INFO] - Epoch = [  95/ 100] TrainLoss = 0.01386 ValLoss = 0.01501 MeanSparsity = 0.125 TrainTime = 86.7501s ValTime = 11.7727s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:44:23,821][activemri.training.trainer][INFO] - [brain] MSE=0.0005096 NMSE=0.003086 PSNR=42.4 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:44:24,604][activemri.training.trainer][INFO] - Epoch = [  96/ 100] TrainLoss = 0.01394 ValLoss = 0.01502 MeanSparsity = 0.125 TrainTime = 86.7555s ValTime = 12.0304s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:46:02,595][activemri.training.trainer][INFO] - [brain] MSE=0.0005094 NMSE=0.003085 PSNR=42.4 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:46:03,318][activemri.training.trainer][INFO] - Epoch = [  97/ 100] TrainLoss = 0.01393 ValLoss = 0.01501 MeanSparsity = 0.125 TrainTime = 86.3433s ValTime = 11.6356s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:47:41,074][activemri.training.trainer][INFO] - [brain] MSE=0.0005093 NMSE=0.00308 PSNR=42.4 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:47:41,753][activemri.training.trainer][INFO] - Epoch = [  98/ 100] TrainLoss = 0.0139 ValLoss = 0.01501 MeanSparsity = 0.125 TrainTime = 86.1729s ValTime = 11.5751s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:49:19,467][activemri.training.trainer][INFO] - [brain] MSE=0.0005092 NMSE=0.003075 PSNR=42.4 SSIM=0.9853 Sparsity=0.125 (n=304)
+[2026-12-05 09:49:20,095][activemri.training.trainer][INFO] - Epoch = [  99/ 100] TrainLoss = 0.01395 ValLoss = 0.01501 MeanSparsity = 0.125 TrainTime = 86.2522s ValTime = 11.4525s PeakMemory = 38.38GiB LR = 0.0001,0.0001
+[2026-12-05 09:51:00,454][activemri.training.trainer][INFO] - [brain] MSE=0.0005081 NMSE=0.003074 PSNR=42.41 SSIM=0.9853 Sparsity=0.1251 (n=304)
+[2026-12-05 09:51:01,413][activemri.training.trainer][INFO] - Epoch = [ 100/ 100] TrainLoss = 0.01391 ValLoss = 0.01501 MeanSparsity = 0.1251 TrainTime = 87.9441s ValTime = 12.4062s PeakMemory = 38.38GiB LR = 0.0001,0.0001

@@ -1,0 +1,954 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-06T18:00:11+00:00",
+  "code": {
+    "produced_at": "e735d86dc66a76400160caf56f006e0cc061bb8f",
+    "produced_at_subject": "loss_domain__loupe_sense_phase_knee_r8: analysis scripts (map layout, image realness, summarise)",
+    "head": "e735d86dc66a76400160caf56f006e0cc061bb8f",
+    "branch": "exp/loss_domain__loupe_sense_phase_knee_r8",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "scripts/diagnostics/loupe_map_asymmetry.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/diagnostics/sense_map_realness.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/loss_domain__loupe_sense_phase_knee_r8/analysis/summarise.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/eval/eval_multistep_adaptivity.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/fastmri_local_v1/manifest.csv",
+      "roots": {
+        "local_batch2": "/export/scratch/bkadota/fastmri_raw/knee",
+        "hpc": "/export/scratch/bkadota/fastmri_raw/{anatomy}"
+      },
+      "train_tier": "S",
+      "limit_volumes": 1,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": null,
+      "val_half": "dev",
+      "train_slice_stride": 1,
+      "condition_classes": [
+        "knee-PD",
+        "knee-PDFS"
+      ],
+      "classes": [
+        "knee"
+      ],
+      "anatomy": [
+        "knee"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "knee PD+PDFS fastmri_local_v1_knee tier S train (80 volumes, 2,718 slices); dev half of val: 669 knee slices from 20 volumes; T2 fastmri_local_v1_t2 tier S train (80 volumes, 1,222 slices), dev half 304 slices from 20 volumes; 320 x 320, R = 8 over acquired k-space, 10 x 10 centre"
+  },
+  "runs": [
+    {
+      "name": "Kc_free_s42",
+      "path": "checkpoints/Kc_free_s42",
+      "config_sha256": "6ae44e4bf7f9eb69",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=none",
+        "sampler.loupe_point_symmetric=false",
+        "output.run_name=Kc_free_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kc_free_s42"
+      ],
+      "wandb_run_id": "7b7rz3to",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T04:08:40+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T04:39:24+00:00"
+        }
+      }
+    },
+    {
+      "name": "Kc_free_s43",
+      "path": "checkpoints/Kc_free_s43",
+      "config_sha256": "5a6264d56cc4a48f",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=none",
+        "sampler.loupe_point_symmetric=false",
+        "output.run_name=Kc_free_s43",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kc_free_s43"
+      ],
+      "wandb_run_id": "37l10rlt",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T12:21:44+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T13:16:00+00:00"
+        }
+      }
+    },
+    {
+      "name": "Kc_sym_s42",
+      "path": "checkpoints/Kc_sym_s42",
+      "config_sha256": "f4d2bbfca86c44f9",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=none",
+        "sampler.loupe_point_symmetric=true",
+        "output.run_name=Kc_sym_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kc_sym_s42"
+      ],
+      "wandb_run_id": "33nkdt76",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T04:51:05+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T05:21:58+00:00"
+        }
+      }
+    },
+    {
+      "name": "Kc_sym_s43",
+      "path": "checkpoints/Kc_sym_s43",
+      "config_sha256": "3f51ecef682ff1a4",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=none",
+        "sampler.loupe_point_symmetric=true",
+        "output.run_name=Kc_sym_s43",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kc_sym_s43"
+      ],
+      "wandb_run_id": "jg8dsice",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T11:27:56+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T11:59:10+00:00"
+        }
+      }
+    },
+    {
+      "name": "Kcvc_free_s42",
+      "path": "checkpoints/Kcvc_free_s42",
+      "config_sha256": "68f2cbdf4ee10f27",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=virtual_coil",
+        "sampler.loupe_point_symmetric=false",
+        "output.run_name=Kcvc_free_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kcvc_free_s42"
+      ],
+      "wandb_run_id": "x6v9kjzf",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795084,
+          "modified": "2026-12-05T04:34:33+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795084,
+          "modified": "2026-12-05T04:45:06+00:00"
+        }
+      }
+    },
+    {
+      "name": "Kcvc_free_s43",
+      "path": "checkpoints/Kcvc_free_s43",
+      "config_sha256": "eb7ee677e784557c",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=virtual_coil",
+        "sampler.loupe_point_symmetric=false",
+        "output.run_name=Kcvc_free_s43",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kcvc_free_s43"
+      ],
+      "wandb_run_id": "s91t3418",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795084,
+          "modified": "2026-12-05T11:06:32+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795084,
+          "modified": "2026-12-05T11:16:53+00:00"
+        }
+      }
+    },
+    {
+      "name": "Kcvc_sym_s42",
+      "path": "checkpoints/Kcvc_sym_s42",
+      "config_sha256": "aabe34933af4f5b7",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=virtual_coil",
+        "sampler.loupe_point_symmetric=true",
+        "output.run_name=Kcvc_sym_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kcvc_sym_s42"
+      ],
+      "wandb_run_id": "o5g3n21l",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T12:37:11+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T13:18:34+00:00"
+        }
+      }
+    },
+    {
+      "name": "Kcvc_sym_s43",
+      "path": "checkpoints/Kcvc_sym_s43",
+      "config_sha256": "43dd4d3a0ed88fe0",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=virtual_coil",
+        "sampler.loupe_point_symmetric=true",
+        "output.run_name=Kcvc_sym_s43",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kcvc_sym_s43"
+      ],
+      "wandb_run_id": "v5aohp9a",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T16:44:47+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T17:08:47+00:00"
+        }
+      }
+    },
+    {
+      "name": "Tc_free_s42",
+      "path": "checkpoints/Tc_free_s42",
+      "config_sha256": "d0fab31dadf7a832",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_t2",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=none",
+        "sampler.loupe_point_symmetric=false",
+        "output.run_name=Tc_free_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tc_free_s42"
+      ],
+      "wandb_run_id": "syiz79pj",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T14:37:49+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T14:52:38+00:00"
+        }
+      }
+    },
+    {
+      "name": "Tc_sym_s42",
+      "path": "checkpoints/Tc_sym_s42",
+      "config_sha256": "127344e6d961fd55",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_t2",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=none",
+        "sampler.loupe_point_symmetric=true",
+        "output.run_name=Tc_sym_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tc_sym_s42"
+      ],
+      "wandb_run_id": "719goxmu",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T17:37:12+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T17:51:56+00:00"
+        }
+      }
+    },
+    {
+      "name": "Tcvc_free_s42",
+      "path": "checkpoints/Tcvc_free_s42",
+      "config_sha256": "bc056eefd88e78c4",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_t2",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=virtual_coil",
+        "sampler.loupe_point_symmetric=false",
+        "output.run_name=Tcvc_free_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tcvc_free_s42"
+      ],
+      "wandb_run_id": "8sv7z4nv",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T17:51:01+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T17:51:00+00:00"
+        }
+      }
+    },
+    {
+      "name": "Tcvc_sym_s42",
+      "path": "checkpoints/Tcvc_sym_s42",
+      "config_sha256": "0a16f208a0d941a9",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_t2",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.train_tier=S",
+        "datasets.val_half=dev",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "loss.loss_type=coil_l1",
+        "sampler.sens_phase_reference=virtual_coil",
+        "sampler.loupe_point_symmetric=true",
+        "output.run_name=Tcvc_sym_s42",
+        "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tcvc_sym_s42"
+      ],
+      "wandb_run_id": "3gvk7t6t",
+      "trained_at_commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T17:30:05+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123795020,
+          "modified": "2026-12-05T17:45:02+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "python scripts/diagnostics/loupe_map_asymmetry.py $RUN_PATHS --out reports/loss_domain__loupe_sense_phase_knee_r8/analysis/layout.json",
+    "python scripts/diagnostics/sense_map_realness.py $RUN_PATHS --slices 32 --out reports/loss_domain__loupe_sense_phase_knee_r8/analysis/realness.json",
+    "python reports/loss_domain__loupe_sense_phase_knee_r8/analysis/summarise.py maps recons --runs-dir $RUNS_DIR",
+    "python reports/loss_domain__loupe_sense_phase_knee_r8/analysis/summarise.py tables curves figures"
+  ],
+  "results": [
+    {
+      "path": "analysis/layout.json",
+      "bytes": 5763,
+      "sha256": "40affc930f1479d2"
+    },
+    {
+      "path": "analysis/maps.npz",
+      "bytes": 4406152,
+      "sha256": "8c585caa50f39b69"
+    },
+    {
+      "path": "analysis/realness.json",
+      "bytes": 23920,
+      "sha256": "a48763ad51a95d61"
+    },
+    {
+      "path": "analysis/recons.npz",
+      "bytes": 5667188,
+      "sha256": "72b0ba2571bd4af3"
+    },
+    {
+      "path": "analysis/summarise.py",
+      "bytes": 16844,
+      "sha256": "844693a674985178"
+    },
+    {
+      "path": "curves.json",
+      "bytes": 30451,
+      "sha256": "f651efb18e206372"
+    },
+    {
+      "path": "figures/column_profiles.png",
+      "bytes": 206640,
+      "sha256": "620df22ca8a94ac6"
+    },
+    {
+      "path": "figures/curves.png",
+      "bytes": 173466,
+      "sha256": "1ad3414c3fdcce44"
+    },
+    {
+      "path": "figures/loupe_maps.png",
+      "bytes": 1782196,
+      "sha256": "338ffc5bcbaf6cb2"
+    },
+    {
+      "path": "figures/recons_T2.png",
+      "bytes": 901048,
+      "sha256": "e6b530eb43e7c4a2"
+    },
+    {
+      "path": "figures/recons_knee_PD.png",
+      "bytes": 722677,
+      "sha256": "e4ffe09914b53d2e"
+    },
+    {
+      "path": "figures/recons_knee_PDFS.png",
+      "bytes": 1039814,
+      "sha256": "1b616fbcfe1cbbd9"
+    },
+    {
+      "path": "logs/Kc_free_s42.score.log",
+      "bytes": 5890,
+      "sha256": "c7e46d62e0f699c6"
+    },
+    {
+      "path": "logs/Kc_free_s42.train.log",
+      "bytes": 55193,
+      "sha256": "ec9acac36b052f8e"
+    },
+    {
+      "path": "logs/Kc_free_s43.score.log",
+      "bytes": 5844,
+      "sha256": "ac86733b917de88b"
+    },
+    {
+      "path": "logs/Kc_free_s43.train.log",
+      "bytes": 55215,
+      "sha256": "f73967ed51fecf63"
+    },
+    {
+      "path": "logs/Kc_sym_s42.score.log",
+      "bytes": 5837,
+      "sha256": "1c1c5f02c430e451"
+    },
+    {
+      "path": "logs/Kc_sym_s42.train.log",
+      "bytes": 55187,
+      "sha256": "1efd56e49d7dc371"
+    },
+    {
+      "path": "logs/Kc_sym_s43.score.log",
+      "bytes": 5837,
+      "sha256": "85825c7dc99a85e7"
+    },
+    {
+      "path": "logs/Kc_sym_s43.train.log",
+      "bytes": 55220,
+      "sha256": "0deaf6eacab49871"
+    },
+    {
+      "path": "logs/Kcvc_free_s42.score.log",
+      "bytes": 5897,
+      "sha256": "690d5cf74538822b"
+    },
+    {
+      "path": "logs/Kcvc_free_s42.train.log",
+      "bytes": 55211,
+      "sha256": "3b0987ce5fccb9e5"
+    },
+    {
+      "path": "logs/Kcvc_free_s43.score.log",
+      "bytes": 5543,
+      "sha256": "93dcc1876e6da755"
+    },
+    {
+      "path": "logs/Kcvc_free_s43.train.log",
+      "bytes": 55212,
+      "sha256": "81e0c289ade89efe"
+    },
+    {
+      "path": "logs/Kcvc_sym_s42.score.log",
+      "bytes": 5842,
+      "sha256": "4888abf18ee87d5f"
+    },
+    {
+      "path": "logs/Kcvc_sym_s42.train.log",
+      "bytes": 55218,
+      "sha256": "85ffc98df729b7d8"
+    },
+    {
+      "path": "logs/Kcvc_sym_s43.score.log",
+      "bytes": 5891,
+      "sha256": "bccd9e8475c45840"
+    },
+    {
+      "path": "logs/Kcvc_sym_s43.train.log",
+      "bytes": 55197,
+      "sha256": "13619bdc5b941521"
+    },
+    {
+      "path": "logs/Tc_free_s42.score.log",
+      "bytes": 4377,
+      "sha256": "33fe6aeff5c8ae32"
+    },
+    {
+      "path": "logs/Tc_free_s42.train.log",
+      "bytes": 55425,
+      "sha256": "d847950e96a6df89"
+    },
+    {
+      "path": "logs/Tc_sym_s42.score.log",
+      "bytes": 4404,
+      "sha256": "22430f2333863b2c"
+    },
+    {
+      "path": "logs/Tc_sym_s42.train.log",
+      "bytes": 55487,
+      "sha256": "25fb1ae6a9f1cb6a"
+    },
+    {
+      "path": "logs/Tcvc_free_s42.score.log",
+      "bytes": 4544,
+      "sha256": "9f53cac9bc96b5a5"
+    },
+    {
+      "path": "logs/Tcvc_free_s42.train.log",
+      "bytes": 55472,
+      "sha256": "73afd782992c0d2b"
+    },
+    {
+      "path": "logs/Tcvc_sym_s42.score.log",
+      "bytes": 4615,
+      "sha256": "d827e85c817ac1cb"
+    },
+    {
+      "path": "logs/Tcvc_sym_s42.train.log",
+      "bytes": 55427,
+      "sha256": "9d1efde05e4df342"
+    },
+    {
+      "path": "logs/queue_gpu0.log",
+      "bytes": 541,
+      "sha256": "ea3b680273767522"
+    },
+    {
+      "path": "logs/queue_gpu1.log",
+      "bytes": 553,
+      "sha256": "2cc689dc10671399"
+    },
+    {
+      "path": "logs/queue_gpu2.log",
+      "bytes": 541,
+      "sha256": "fb51bf1f744d8af2"
+    },
+    {
+      "path": "logs/queue_gpu3.log",
+      "bytes": 547,
+      "sha256": "e00073ad8d6a6446"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 5257,
+      "sha256": "bfbf3ba98f8fb4c7"
+    },
+    {
+      "path": "scores/Kc_free_s42.json",
+      "bytes": 7353,
+      "sha256": "4ad8aac551924d2f"
+    },
+    {
+      "path": "scores/Kc_free_s42.npz",
+      "bytes": 54430,
+      "sha256": "d6a2b173ea30d887"
+    },
+    {
+      "path": "scores/Kc_free_s43.json",
+      "bytes": 7348,
+      "sha256": "e348d1de6f0c6011"
+    },
+    {
+      "path": "scores/Kc_free_s43.npz",
+      "bytes": 54528,
+      "sha256": "3da60961a80cad65"
+    },
+    {
+      "path": "scores/Kc_sym_s42.json",
+      "bytes": 7346,
+      "sha256": "9369360d3a03f4ce"
+    },
+    {
+      "path": "scores/Kc_sym_s42.npz",
+      "bytes": 54544,
+      "sha256": "efdfb3172fa53d3b"
+    },
+    {
+      "path": "scores/Kc_sym_s43.json",
+      "bytes": 7346,
+      "sha256": "8a85e4fb33108a22"
+    },
+    {
+      "path": "scores/Kc_sym_s43.npz",
+      "bytes": 54580,
+      "sha256": "2086c412cf5a23e6"
+    },
+    {
+      "path": "scores/Kcvc_free_s42.json",
+      "bytes": 7364,
+      "sha256": "4a10fae78a5dd775"
+    },
+    {
+      "path": "scores/Kcvc_free_s42.npz",
+      "bytes": 54593,
+      "sha256": "7677d296f5ac75cf"
+    },
+    {
+      "path": "scores/Kcvc_free_s43.json",
+      "bytes": 7362,
+      "sha256": "ea4d14ae5d4bfd68"
+    },
+    {
+      "path": "scores/Kcvc_free_s43.npz",
+      "bytes": 54388,
+      "sha256": "b6f825c73f81ac78"
+    },
+    {
+      "path": "scores/Kcvc_sym_s42.json",
+      "bytes": 7360,
+      "sha256": "eb0ab3396913c671"
+    },
+    {
+      "path": "scores/Kcvc_sym_s42.npz",
+      "bytes": 54496,
+      "sha256": "f6f86e6ca98cbe05"
+    },
+    {
+      "path": "scores/Kcvc_sym_s43.json",
+      "bytes": 7364,
+      "sha256": "3851ab2321c39dd0"
+    },
+    {
+      "path": "scores/Kcvc_sym_s43.npz",
+      "bytes": 54470,
+      "sha256": "3dd040ca9387740c"
+    },
+    {
+      "path": "scores/Tc_free_s42.json",
+      "bytes": 4474,
+      "sha256": "01eefc311b8be7c5"
+    },
+    {
+      "path": "scores/Tc_free_s42.npz",
+      "bytes": 27084,
+      "sha256": "c49c8acd97ae5916"
+    },
+    {
+      "path": "scores/Tc_sym_s42.json",
+      "bytes": 4467,
+      "sha256": "b0ae0e0101c819bc"
+    },
+    {
+      "path": "scores/Tc_sym_s42.npz",
+      "bytes": 27162,
+      "sha256": "83cf268c34c08276"
+    },
+    {
+      "path": "scores/Tcvc_free_s42.json",
+      "bytes": 4484,
+      "sha256": "d0a17782746fdd7b"
+    },
+    {
+      "path": "scores/Tcvc_free_s42.npz",
+      "bytes": 27123,
+      "sha256": "1d386e8163133fa1"
+    },
+    {
+      "path": "scores/Tcvc_sym_s42.json",
+      "bytes": 4483,
+      "sha256": "7beb37c0ba2807c6"
+    },
+    {
+      "path": "scores/Tcvc_sym_s42.npz",
+      "bytes": 27121,
+      "sha256": "2090e18d16996f7b"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 13931,
+      "sha256": "a88031f1c3c72afe"
+    }
+  ]
+}

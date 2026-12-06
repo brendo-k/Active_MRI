@@ -1,0 +1,90 @@
+Sampler: loupe_2d
+Number of sequential steps: 1
+Sparsity: 0.125
+val_half=dev (seed 20261111)
+Manifest train set (volumes, slices): {'brain': (80, 1222)}
+Manifest val set (volumes, slices): {'brain': (20, 304)}
+Tcvc_free_s42: /export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tcvc_free_s42/last_model.pt epoch 99, loupe_2d, K=1, data_blind=False, 304 slices
+  scored 8/304 slices
+  scored 16/304 slices
+  scored 24/304 slices
+  scored 32/304 slices
+  scored 40/304 slices
+  scored 48/304 slices
+  scored 56/304 slices
+  scored 64/304 slices
+  scored 72/304 slices
+  scored 80/304 slices
+  scored 88/304 slices
+  scored 96/304 slices
+  scored 104/304 slices
+  scored 112/304 slices
+  scored 120/304 slices
+  scored 128/304 slices
+  scored 136/304 slices
+  scored 144/304 slices
+  scored 152/304 slices
+  scored 160/304 slices
+  scored 168/304 slices
+  scored 176/304 slices
+  scored 184/304 slices
+  scored 192/304 slices
+  scored 200/304 slices
+  scored 208/304 slices
+  scored 216/304 slices
+  scored 224/304 slices
+  scored 232/304 slices
+  scored 240/304 slices
+  scored 248/304 slices
+  scored 256/304 slices
+  scored 264/304 slices
+  scored 272/304 slices
+  scored 280/304 slices
+  scored 288/304 slices
+  scored 296/304 slices
+  scored 304/304 slices
+  PSNR_Masked brain 35.035  all 35.035
+  donors: {"matched": 289, "unmatched": {"brain": 15}}
+  swap_null: {"donor_final_mask_equals_own": 1.0, "must_be_1_for_a_data_blind_twin": false}
+  guards: {"ssim_pooled": 0.9488681337583852, "ssim_at_least_0.80": true, "realised_fraction_target": 0.125, "realised_fraction_within_0.002": true, "most_draws_outside_the_acquired_region": 0, "no_draws_outside_the_acquired_region": true}
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/bkadota/.netrc.
+wandb: Currently logged in as: brenden-kadota (brenden-kadota-university-of-california-sf) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/scores/wandb/run-20261205_095325-atbguxwq
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run eval_Tcvc_free_s42
+wandb: ⭐️ View project at https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI
+wandb: 🚀 View run at https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI/runs/atbguxwq
+wandb: updating run metadata
+wandb: uploading media/images/eval/figures/brain_q75_0_db46b82e410fa2249009.png; uploading wandb-summary.json; uploading config.yaml; uploading wandb-metadata.json; uploading requirements.txt (+ 2 more)
+wandb: 
+wandb: Run history:
+wandb:                     eval/by_step/step_budget/all/0 ▁
+wandb:                   eval/by_step/step_budget/brain/0 ▁
+wandb:                        eval/by_step/step_new/all/0 ▁
+wandb:                      eval/by_step/step_new/brain/0 ▁
+wandb:                                eval/donors/matched ▁
+wandb:                        eval/donors/unmatched/brain ▁
+wandb: eval/guards/most_draws_outside_the_acquired_region ▁
+wandb:   eval/guards/no_draws_outside_the_acquired_region ▁
+wandb:               eval/guards/realised_fraction_target ▁
+wandb:         eval/guards/realised_fraction_within_0.002 ▁
+wandb:                                                +48 ...
+wandb: 
+wandb: Run summary:
+wandb:                     eval/by_step/step_budget/all/0 12700
+wandb:                   eval/by_step/step_budget/brain/0 12700
+wandb:                        eval/by_step/step_new/all/0 12697.83553
+wandb:                      eval/by_step/step_new/brain/0 12697.83553
+wandb:                                eval/donors/matched 289
+wandb:                        eval/donors/unmatched/brain 15
+wandb: eval/guards/most_draws_outside_the_acquired_region 0
+wandb:   eval/guards/no_draws_outside_the_acquired_region 1
+wandb:               eval/guards/realised_fraction_target 0.125
+wandb:         eval/guards/realised_fraction_within_0.002 1
+wandb:                                                +48 ...
+wandb: 
+wandb: 🚀 View run eval_Tcvc_free_s42 at: https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI/runs/atbguxwq
+wandb: ⭐️ View project at: https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI
+wandb: Synced 4 W&B file(s), 3 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: /export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/scores/wandb/run-20261205_095325-atbguxwq/logs

@@ -1,0 +1,135 @@
+Sampler: loupe_2d
+Number of sequential steps: 1
+Sparsity: 0.125
+val_half=dev (seed 20261111)
+Manifest train set (volumes, slices): {'knee-PD': (40, 1369), 'knee-PDFS': (40, 1349)}
+Manifest val set (volumes, slices): {'knee-PD': (10, 337), 'knee-PDFS': (10, 332)}
+Kcvc_free_s43: /export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Kcvc_free_s43/last_model.pt epoch 99, loupe_2d, K=1, data_blind=False, 669 slices
+  scored 8/669 slices
+  scored 16/669 slices
+  scored 24/669 slices
+  scored 32/669 slices
+  scored 40/669 slices
+  scored 48/669 slices
+  scored 56/669 slices
+  scored 64/669 slices
+  scored 72/669 slices
+  scored 80/669 slices
+  scored 88/669 slices
+  scored 96/669 slices
+  scored 104/669 slices
+  scored 112/669 slices
+  scored 120/669 slices
+  scored 128/669 slices
+  scored 136/669 slices
+  scored 144/669 slices
+  scored 152/669 slices
+  scored 160/669 slices
+  scored 168/669 slices
+  scored 176/669 slices
+  scored 184/669 slices
+  scored 192/669 slices
+  scored 200/669 slices
+  scored 208/669 slices
+  scored 216/669 slices
+  scored 224/669 slices
+  scored 232/669 slices
+  scored 240/669 slices
+  scored 248/669 slices
+  scored 256/669 slices
+  scored 264/669 slices
+  scored 272/669 slices
+  scored 280/669 slices
+  scored 288/669 slices
+  scored 296/669 slices
+  scored 304/669 slices
+  scored 312/669 slices
+  scored 320/669 slices
+  scored 328/669 slices
+  scored 336/669 slices
+  scored 344/669 slices
+  scored 352/669 slices
+  scored 360/669 slices
+  scored 368/669 slices
+  scored 376/669 slices
+  scored 384/669 slices
+  scored 392/669 slices
+  scored 400/669 slices
+  scored 408/669 slices
+  scored 416/669 slices
+  scored 424/669 slices
+  scored 432/669 slices
+  scored 440/669 slices
+  scored 448/669 slices
+  scored 456/669 slices
+  scored 464/669 slices
+  scored 472/669 slices
+  scored 480/669 slices
+  scored 488/669 slices
+  scored 496/669 slices
+  scored 504/669 slices
+  scored 512/669 slices
+  scored 520/669 slices
+  scored 528/669 slices
+  scored 536/669 slices
+  scored 544/669 slices
+  scored 552/669 slices
+  scored 560/669 slices
+  scored 568/669 slices
+  scored 576/669 slices
+  scored 584/669 slices
+  scored 592/669 slices
+  scored 600/669 slices
+  scored 608/669 slices
+  scored 616/669 slices
+  scored 624/669 slices
+  scored 632/669 slices
+  scored 640/669 slices
+  scored 648/669 slices
+  scored 656/669 slices
+  scored 664/669 slices
+  scored 669/669 slices
+  PSNR_Masked knee-PD 34.920  knee-PDFS 28.146  all 31.558
+  donors: {"matched": 669, "unmatched": {"knee-PD": 0, "knee-PDFS": 0}}
+  swap_null: {"donor_final_mask_equals_own": 1.0, "must_be_1_for_a_data_blind_twin": false}
+  guards: {"ssim_pooled": 0.8452294913627637, "ssim_at_least_0.80": true, "realised_fraction_target": 0.125, "realised_fraction_within_0.002": true, "most_draws_outside_the_acquired_region": 0, "no_draws_outside_the_acquired_region": true}
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/bkadota/.netrc.
+wandb: Currently logged in as: brenden-kadota (brenden-kadota-university-of-california-sf) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/scores/wandb/run-20261205_032031-12r8zong
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run eval_Kcvc_free_s43
+wandb: ⭐️ View project at https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI
+wandb: 🚀 View run at https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI/runs/12r8zong
+wandb: updating run metadata
+wandb: 
+wandb: Run history:
+wandb:                     eval/by_step/step_budget/all/0 ▁
+wandb:                 eval/by_step/step_budget/knee-PD/0 ▁
+wandb:               eval/by_step/step_budget/knee-PDFS/0 ▁
+wandb:                        eval/by_step/step_new/all/0 ▁
+wandb:                    eval/by_step/step_new/knee-PD/0 ▁
+wandb:                  eval/by_step/step_new/knee-PDFS/0 ▁
+wandb:                                eval/donors/matched ▁
+wandb:                      eval/donors/unmatched/knee-PD ▁
+wandb:                    eval/donors/unmatched/knee-PDFS ▁
+wandb: eval/guards/most_draws_outside_the_acquired_region ▁
+wandb:                                                +73 ...
+wandb: 
+wandb: Run summary:
+wandb:                     eval/by_step/step_budget/all/0 12700
+wandb:                 eval/by_step/step_budget/knee-PD/0 12700
+wandb:               eval/by_step/step_budget/knee-PDFS/0 12700
+wandb:                        eval/by_step/step_new/all/0 12698.75187
+wandb:                    eval/by_step/step_new/knee-PD/0 12696.56083
+wandb:                  eval/by_step/step_new/knee-PDFS/0 12700.9759
+wandb:                                eval/donors/matched 669
+wandb:                      eval/donors/unmatched/knee-PD 0
+wandb:                    eval/donors/unmatched/knee-PDFS 0
+wandb: eval/guards/most_draws_outside_the_acquired_region 0
+wandb:                                                +73 ...
+wandb: 
+wandb: 🚀 View run eval_Kcvc_free_s43 at: https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI/runs/12r8zong
+wandb: ⭐️ View project at: https://wandb.ai/brenden-kadota-university-of-california-sf/SeqMRI
+wandb: Synced 4 W&B file(s), 6 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: /export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/scores/wandb/run-20261205_032031-12r8zong/logs

@@ -1,0 +1,194 @@
+{
+  "name": "Tc_free_s42",
+  "run": "/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tc_free_s42",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": {
+    "commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+    "branch": "exp/loss_domain__loupe_sense_phase_knee_r8",
+    "dirty_tracked_files": [],
+    "started_at": "2026-12-05T12:03:14+00:00",
+    "argv": [
+      "train.py",
+      "sampler.sampler_type=loupe_2d",
+      "hydra.job.name=train_sequential",
+      "recon=varnet",
+      "datasets=fastmri_local_v1_t2",
+      "training.batch_size=16",
+      "training.seed=42",
+      "sampler.accelerations=[8.0]",
+      "misc.resolution=[320,320]",
+      "sampler.budget_over=acquired",
+      "datasets.limit_volumes=1",
+      "datasets.train_tier=S",
+      "datasets.val_half=dev",
+      "training.num_step=1",
+      "training.num_epochs=100",
+      "training.lr_step_size=90",
+      "recon.num_cascades=6",
+      "recon.chans=18",
+      "recon.checkpoint_cascades=true",
+      "sampler.preselect_num=10",
+      "sampler.anatomy_conditioning=false",
+      "loss.loss_type=coil_l1",
+      "sampler.sens_phase_reference=none",
+      "sampler.loupe_point_symmetric=false",
+      "output.run_name=Tc_free_s42",
+      "datasets.roots.hpc=\"/export/scratch/bkadota/fastmri_raw/{anatomy}\"",
+      "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+      "output.out_dir=/export/scratch/bkadota/loss_domain__loupe_sense_phase_knee_r8/runs/Tc_free_s42"
+    ]
+  },
+  "eval_code": {
+    "commit": "8f193813040aedf842fa3cb3ba097abc8ddcb55c",
+    "branch": "exp/loss_domain__loupe_sense_phase_knee_r8",
+    "dirty_tracked_files": []
+  },
+  "options": {
+    "sampler_type": "loupe_2d",
+    "num_step": 1,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "coil_l1"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 304,
+    "hash": "fc97018b22d1edade37178c9a7d2068d7f9dd541"
+  },
+  "means": {
+    "psnr": {
+      "brain": 34.921739493545736,
+      "all": 34.921739493545736
+    },
+    "ssim": {
+      "brain": 0.9486172908027646,
+      "all": 0.9486172908027646
+    },
+    "nmse": {
+      "brain": 0.003156671230260001,
+      "all": 0.003156671230260001
+    },
+    "realised_fraction": {
+      "brain": 0.12499826503182321,
+      "all": 0.12499826503182321
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        12699.822368421053
+      ],
+      "all": [
+        12699.822368421053
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        12700.0
+      ],
+      "all": [
+        12700.0
+      ]
+    }
+  },
+  "donors": {
+    "matched": 289,
+    "unmatched": {
+      "brain": 15
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.9486172908027646,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  },
+  "swap_cost": {
+    "psnr": {
+      "brain": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 289,
+        "n_volumes": 19,
+        "n_left_out": 15
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 289,
+        "n_volumes": 19,
+        "n_left_out": 15
+      }
+    },
+    "ssim": {
+      "brain": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 289,
+        "n_volumes": 19,
+        "n_left_out": 15
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 289,
+        "n_volumes": 19,
+        "n_left_out": 15
+      }
+    },
+    "nmse": {
+      "brain": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 289,
+        "n_volumes": 19,
+        "n_left_out": 15
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 289,
+        "n_volumes": 19,
+        "n_left_out": 15
+      }
+    }
+  },
+  "swap_null": {
+    "donor_final_mask_equals_own": 1.0,
+    "must_be_1_for_a_data_blind_twin": false
+  }
+}
