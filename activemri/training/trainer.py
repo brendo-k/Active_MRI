@@ -222,7 +222,7 @@ class Sequential_Trainer:
             return [{'params': rest}, {'params': head_mlp, 'lr': getattr(self.options, 'sampler_head_mlp_lr', 1e-4)}]
         if self.options.sampler_type == 'seq_adapt_2d':
             return self._residual_param_groups(trainable)
-        if getattr(_unwrapped(self.model).sampler.mask_net, 'step_bias', None) is not None:
+        if getattr(getattr(_unwrapped(self.model).sampler, 'mask_net', None), 'step_bias', None) is not None:
             return self._step_bias_param_groups(trainable)
         gate_lr = getattr(self.options, 'gate_lr', None)
         if self.options.sampler_type == 'bank_adapt_2d' and gate_lr is not None:

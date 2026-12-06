@@ -29,7 +29,8 @@ Write the proposal and wait for the user to approve or edit it. It must contain:
 - **Control**: exact config (model, recon, dataset, R, seeds, metric mask) and which existing run or checkpoint is reused.
 - **Experiment**: the single thing that differs from control. Anything else that differs is a confound; remove it.
 - **Noise floor**: seed spread or seed-swap control used to judge the difference. Effect sizes here are 0.05-0.2 dB against
-  0.3-0.5 dB seed spread, so a one-seed comparison cannot succeed.
+  a joint LOUPE+VarNet seed spread of about 0.05 dB at R=8, and a same-seed repeat once differed by 0.26 dB
+  (`reports/loupe_training__seed_spread_r8/`), so a one-seed comparison cannot succeed.
 - **Expected outcomes**: predicted direction and size for each metric (PSNR, NMSE, SSIM under the trainer's apodized
   metric mask), and what each alternative result would mean.
 - **Success criteria**: numeric and decided now, e.g. "mean dB gain over control >= X with the same sign in all N seeds".

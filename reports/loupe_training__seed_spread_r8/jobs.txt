@@ -1,0 +1,54 @@
+# CoreHPC jobs, EXP_DIR ~/scratch/loupe_training__seed_spread_r8, code at 6b6d27a (run state 1), RTX PRO 6000
+# full = local v1, 100 epochs; _p20 = 20% data, 40 epochs; --kill-on-invalid-dep=yes. Time limits lowered after submission (scontrol): validate 1 h (past validations 12-16 min), full 4.5 h (6-cascade full runs took 2:41-2:50, array 3080452), _p20 45 min
+2026-12-03  3385072  validate (commit, tests on node, smokes J/J_p20/C/F, frozen + same-draw + CAIPI-fraction + SSIM + run_info checks)
+2026-12-03  3385073  J_s42           afterok:3385072
+2026-12-03  3385074  J_s43           afterok:3385072
+2026-12-03  3385075  J_s44           afterok:3385072
+2026-12-03  3385076  C_s42           afterok:3385072
+2026-12-03  3385077  C_s43           afterok:3385072
+2026-12-03  3385078  C_s44           afterok:3385072
+2026-12-03  3385079  C_s42_rep       afterok:3385072
+2026-12-03  3385080  F_m42_v42       afterok:3385073
+2026-12-03  3385081  F_m42_v43       afterok:3385073
+2026-12-03  3385082  F_m42_v44       afterok:3385073
+2026-12-03  3385083  F_m43_v42       afterok:3385074
+2026-12-03  3385084  F_m43_v43       afterok:3385074
+2026-12-03  3385085  F_m43_v44       afterok:3385074
+2026-12-03  3385086  F_m44_v42       afterok:3385075
+2026-12-03  3385087  F_m44_v43       afterok:3385075
+2026-12-03  3385088  F_m44_v44       afterok:3385075
+2026-12-03  3385089  J_s42_p20       afterok:3385072
+2026-12-03  3385090  J_s43_p20       afterok:3385072
+2026-12-03  3385091  J_s44_p20       afterok:3385072
+2026-12-03  3385092  C_s42_p20       afterok:3385072
+2026-12-03  3385093  C_s43_p20       afterok:3385072
+2026-12-03  3385094  C_s44_p20       afterok:3385072
+2026-12-03  3385095  C_s42_rep_p20   afterok:3385072
+2026-12-03  3385096  F_m42_v42_p20   afterok:3385089
+2026-12-03  3385097  F_m42_v43_p20   afterok:3385089
+2026-12-03  3385098  F_m42_v44_p20   afterok:3385089
+2026-12-03  3385099  F_m43_v42_p20   afterok:3385090
+2026-12-03  3385100  F_m43_v43_p20   afterok:3385090
+2026-12-03  3385101  F_m43_v44_p20   afterok:3385090
+2026-12-03  3385102  F_m44_v42_p20   afterok:3385091
+2026-12-03  3385103  F_m44_v43_p20   afterok:3385091
+2026-12-03  3385104  F_m44_v44_p20   afterok:3385091
+# 2026-12-03 23:43: the 16 _p20 jobs above (3385089-3385104) cancelled before they ran; the _p20 runs moved to the lab server
+# 2026-12-04: validate 3385072 ran 04:35-04:46 on ggpu1-13, all 11 checks passed; the 16 full-data jobs (3385073-3385088)
+# all COMPLETED, exit 0, 2:36-2:53 each, the last at 13:08. code_score/ = clean clone of 9cedfb8 (run state 2, from a bundle)
+2026-12-04  3403949  score full      --time 6 h, CODE_DIR=code_score, TRAIN_COMMIT=6b6d27ae61699d405b1e6662ae6be9ab2bc8c28e
+
+# Lab server (yippee), 2026-12-03 23:35: the 16 _p20 runs and their scoring (addendum_2026-12-03_p20_lab_server.md)
+# EXP_DIR /export/scratch/bkadota/loupe_training__seed_spread_r8: code/ = clean clone at 6b6d27a (training), code_score/ =
+# clean clone at 9cedfb8 (queue + scoring). tmux session seed_spread_p20; logs and <arm>.done/.failed markers in local_log/.
+# RTX A6000, one run per GPU at a time; a crashed arm is rerun once; score:p20 waits for all 16 arms.
+#   source <repo>/.venv/bin/activate && CUDA_VISIBLE_DEVICES=<gpu> EXP_DIR=<EXP_DIR> TRAIN_COMMIT=6b6d27ae61699d405b1e6662ae6be9ab2bc8c28e \
+#       bash <EXP_DIR>/code_score/scripts/launch/hpc/loupe_training__seed_spread_r8/run_local_queue.sh <items>
+2026-12-03  gpu0  J_s42_p20 J_s44_p20 C_s43_p20 C_s42_rep_p20 F_m42_v42_p20 F_m42_v44_p20 F_m44_v43_p20 F_m43_v43_p20 score:p20
+2026-12-03  gpu1  J_s43_p20 C_s42_p20 C_s44_p20 F_m43_v42_p20 F_m43_v44_p20 F_m42_v43_p20 F_m44_v42_p20 F_m44_v44_p20
+# 2026-12-04: all 16 _p20 runs finished on their first attempt (33-40 min each), the last at 04:12; score:p20 ran
+# 04:12-06:34 on gpu0 into <EXP_DIR>/scores/ (p20.json, masks_p20.json, summary_p20.json, guards_p20.log), every guard passed
+# 2026-12-04: all 32 runs synced to wandb project SeqMRI (run names seed_spread_<arm>); the CoreHPC offline logs were copied
+# to <EXP_DIR>/corehpc_wandb on the lab server and synced from there
+# 2026-12-05 22:14: the last two commands of run.sh p20 (scorer cross-check, same-draws check) on lab-server GPU 0, run from
+# the worktree at a23ea04 (run state 3), into scorer_crosscheck_p20.json and same_draws_p20.txt
