@@ -209,6 +209,16 @@ def _loss_tokens(options):
         tokens.append(f"phase{_get(options, 'phase_scramble_std'):g}")
     if _get(options, 'random_rotate'):
         tokens.append('rotate')
+    echo_train = _get(options, 'echo_train')
+    if echo_train and echo_train.get('enabled'):
+        token = f"echo-{echo_train['ordering'].replace('_', '-')}"
+        if echo_train.get('dc', 'divide') == 'blind':
+            token += '-dcblind'
+        if echo_train.get('tissue_model', 'representative') == 'segmented':
+            token += '-segmented'
+        if echo_train.get('noise_scale'):
+            token += f"-noise{echo_train['noise_scale']:g}"
+        tokens.append(token)
     return tokens
 
 

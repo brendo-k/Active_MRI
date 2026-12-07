@@ -142,6 +142,54 @@ misc:
   phase_scramble_band: [6.0, 16.0]  # cycles/FOV; above the sensitivity net's +-5 centre bandwidth
   resolution: [256, 256]
 
+# SPACE echo-train weighting (docs/experiments/echo_train_sim/design.md): the slice is a ky-kz plane, each sampling
+# step a block of variable-flip-angle trains, and every new sample is weighted s[echo] / s[centre echo] of its
+# contrast's tissue. The calibration centre keeps weight 1; the target stays the unweighted image; no noise top-up.
+echo_train:
+  enabled: false
+  ordering: linear_ky  # linear_ky = echoes sweep ky (columns) within each step's samples, kz across trains | centre_out = by radius, centre echo first (rings when centre_echo > 0)
+  dc: divide  # divide = the reconstructor knows the echo weights W (gets y / W; forward operator M W F S) | blind = gets y as if W = 1 (model-mismatch test)
+  noise_scale: 1.0  # every sample's thermal noise std is lifted to noise_scale x the source's own (estimated per coil); 1.0 = the source's SNR at the k-space centre; samples with W > noise_scale keep W x the source's (a conservative excess); noise_scale = max(W) (5.49 FLAIR, 3.95 knee) is an exact constant-noise scanner; null adds none (then divide loses nothing)
+  echo_spacing_ms: 5.0
+  max_flip_deg: 180.0
+  reference_tissue_ms: [1000.0, 100.0]  # T1, T2 the designed trains hold at their highest plateau (prescribed signal evolution, Busse 2006)
+  tissue_model: representative  # representative = option A, one tissue per contrast | segmented = option B, soft intensity classes (activemri.physics.tissue_segmentation), each tissue read with its own echoes; the reconstructor still divides by the representative tissue's weights
+  brain_segmentation: fsl  # with tissue_model segmented, brain slices: fsl = SynthStrip + FSL FAST maps cached per volume, quality-checked (failing volumes are dropped from the dataset; option A keeps them) (activemri.physics.brain_tissue_maps; build with scripts/preprocess/build_brain_tissue_maps.py) | intensity = the per-contrast `tissues` intensity classes
+  brain_tissue_cache: /export/scratch/bkadota/seqmri_cache/brain_tissue_fsl
+  knee_segmentation: intensity  # with tissue_model segmented, knee slices: fluid = cached fluid maps (PDFS: N4 + FSL FAST; PD: FluidNet trained on PD/PDFS pairs), the rest of the knee at the representative weights, quality-checked like the brain maps (activemri.physics.knee_tissue_maps; build with scripts/preprocess/build_knee_tissue_maps.py) | intensity = the per-contrast `tissues` intensity classes
+  knee_tissue_cache: /export/scratch/bkadota/seqmri_cache/knee_fluid
+  knee_tissues:  # the knee maps' tissues, T1/T2 ms at 3 T (Gold AJR 2004)
+    fluid: [3620.0, 767.0]
+  brain_tissues:  # the FSL maps' tissues, T1/T2 ms at 3 T (WM, GM: Stanisz 2005; CSF: subarachnoid CSF, MRM); extracerebral = the head outside BET's brain (scalp, skull, muscle, fat), null = read at the representative weights
+    WM: [1084.0, 69.0]
+    GM: [1820.0, 99.0]
+    CSF: [4309.0, 1886.0]
+    extracerebral: [null, null]
+  # Per slice contrast (activemri.physics.echo_train.slice_contrast): the representative tissue T1, T2 (ms, 3 T), train
+  # length, centre_echo (the echo the calibration is read at; default length // 2 for linear_ky), and for the segmented
+  # model the tissues [name, T1, T2] matched to the intensity classes darkest first (null T1/T2 = unidentified, read
+  # at the representative weights). The order is a heuristic per contrast. Sources (3 T): WM, GM, cartilage: Stanisz
+  # MRM 2005; muscle, fluid T1/T2 and fat T1: Gold AJR 2004; fat T2: Jordan Eur J Radiol 2013 (subcutaneous 48,
+  # marrow 52); CSF: subarachnoid CSF 4309 / 1886 ("Quantification of T1 and T2 of subarachnoid CSF", MRM). EPG has no J-coupling, so FSE's
+  # bright fat is not modelled.
+  contrasts:
+    FLAIR:  # inversion not modelled (cancelled by each tissue's own centre-echo normalisation); the darkest class is mostly skull and nulled CSF
+      tissue_ms: [1084.0, 69.0]  # white matter
+      echo_train_length: 128
+      tissues: [[other, null, null], [WM, 1084.0, 69.0], [GM, 1820.0, 99.0]]
+    T2:
+      tissue_ms: [1820.0, 99.0]  # grey matter
+      echo_train_length: 128
+      tissues: [[WM, 1084.0, 69.0], [GM, 1820.0, 99.0], [CSF, 4309.0, 1886.0]]
+    knee-PD:  # fat and fluid are both bright on PD; the bright class is called fat (marrow and subcutaneous fat dominate)
+      tissue_ms: [1240.0, 37.0]  # cartilage; short train, as clinical PD SPACE/CUBE
+      echo_train_length: 40
+      tissues: [[muscle, 1420.0, 32.0], [cartilage, 1240.0, 37.0], [fat, 371.0, 50.0]]
+    knee-PDFS:  # fat suppressed: the darkest class holds muscle, bone and suppressed fat; the bright class is fluid
+      tissue_ms: [1240.0, 37.0]
+      echo_train_length: 40
+      tissues: [[muscle, 1420.0, 32.0], [cartilage, 1240.0, 37.0], [fluid, 3620.0, 767.0]]
+
 hydra:
   run:
     dir: ${output.out_dir}

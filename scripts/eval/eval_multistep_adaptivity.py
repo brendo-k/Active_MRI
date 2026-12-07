@@ -49,6 +49,7 @@ import torch  # noqa: E402
 from omegaconf import OmegaConf  # noqa: E402
 
 import _path  # noqa: F401,E402
+from activemri.physics.echo_train import slice_contrast  # noqa: E402
 from activemri.samplers.seqmri import DATA_CHANNELS as SEQMRI_DATA_CHANNELS  # noqa: E402
 from activemri.training.builders import build_dataloaders  # noqa: E402
 from activemri.training.trainer import build_model  # noqa: E402
@@ -75,6 +76,9 @@ def parse_args():
     scoring.add_argument('--name', required=True, help='name of this run in the scores folder, e.g. A_4_s42')
     scoring.add_argument('--out', type=Path, required=True, help='scores folder')
     scoring.add_argument('--checkpoint', default='last_model.pt')
+    scoring.add_argument('--echo-world', type=Path, default=None, metavar='RUN',
+                         help="score in RUN's echo-train acquisition (its echo_train settings replace the run's own), "
+                              'e.g. an echo-unaware run on echo-train data')
     scoring.add_argument('--draw-seeds', type=int, nargs='+', default=list(DRAW_SEEDS))
     scoring.add_argument('--val-half', choices=('all', 'dev', 'holdout'), default=None,
                          help="score this half of the val volumes instead of the run's own datasets.val_half")
@@ -100,6 +104,9 @@ def parse_args():
                                f"decoded by itself must reproduce its pooled PSNR to {DIAGONAL_TOLERANCE_DB} dB")
     crossing.add_argument('--data-root', action='append', default=[], metavar='SOURCE=DIR',
                           help="replace a manifest source's data root, e.g. to read CoreHPC runs' data elsewhere")
+    crossing.add_argument('--echo-world', type=Path, default=None, metavar='RUN',
+                          help="decode every run in RUN's echo-train acquisition (as score --echo-world), e.g. to cross "
+                               'an echo-unaware run with an echo-aware one')
     crossing.add_argument('--checkpoint', default='last_model.pt')
     crossing.add_argument('--draw-seeds', type=int, nargs='+', default=list(DRAW_SEEDS))
     crossing.add_argument('--val-half', choices=('all', 'dev', 'holdout'), default=None,
@@ -127,10 +134,14 @@ def git_state(path):
             'dirty_tracked_files': git('status', '--short', '--untracked-files=no').splitlines()}
 
 
-def load_run(run, checkpoint_name, device):
-    """(model in eval mode with every weight frozen, checkpoint)."""
+def load_run(run, checkpoint_name, device, echo_world=None):
+    """(model in eval mode with every weight frozen, checkpoint). With `echo_world` (a run directory) the model reads
+    that run's echo-train acquisition instead of its own; the simulator holds no weights, so the checkpoint still loads."""
     checkpoint = torch.load(run / checkpoint_name, map_location='cpu', weights_only=False)
     options = checkpoint['options']
+    if echo_world is not None:
+        options.echo_train = OmegaConf.to_container(OmegaConf.load(echo_world / '.hydra' / 'config.yaml').echo_train,
+                                                    resolve=True)
     if getattr(options, 'pseudo_target', False) or getattr(options, 'phase_scramble_std', 0.0) > 0:
         raise ValueError(f"{run} trains on pseudo targets or scrambled phase; this eval scores the dataset's targets")
     if getattr(options, 'budget_over', 'grid') != 'acquired':
@@ -177,9 +188,28 @@ def labelled(batch, options, device):
     kspace = batch['kspace'].to(device)
     target = batch['target'].to(device)
     classes = list(options.label_classes)
+    echo = (getattr(options, 'echo_train', None) or {}).get('enabled')
     return {'kspace': kspace, 'target': target if target.dim() == 4 else target.unsqueeze(1),
             'metric_mask': metric_mask_from_real_kspace(kspace, batch['anatomy']).bool().float(),
-            'labels': torch.as_tensor([classes.index(name) for name in batch[options.label_key]], device=device)}
+            'labels': torch.as_tensor([classes.index(name) for name in batch[options.label_key]], device=device),
+            'contrasts': [slice_contrast(c, f) for c, f in zip(batch['condition'], batch['fname'])] if echo else None,
+            'slices': [(f, int(s)) for f, s in zip(batch['fname'], batch['slice_id'])] if echo else None}
+
+
+def echo_acquisition(model, part, step_masks, calibration):
+    """{'echo_acquisition'} for `reconstruct_from_mask` of `step_masks` read on `part`'s slices by `model`; empty
+    without echo trains. The noise is the trainer's validation draw for these slices."""
+    if model.echo_train is None:
+        return {}
+    return {'echo_acquisition': model.echo_acquisition_for(part['kspace'], step_masks, calibration, part['contrasts'],
+                                                           part['slices'])}
+
+
+def echo_inputs(model, part):
+    """The echo-train keywords of `model`'s forward / sample_trajectory for `part`; empty without echo trains."""
+    if model.echo_train is None:
+        return {}
+    return {'echo_contrasts': part['contrasts'], 'echo_slices': part['slices']}
 
 
 def loader(dataset, indices, collate, args):
@@ -253,6 +283,9 @@ def score_slices(model, options, dataset, collate, indices, donors, args):
     arrays.update({key: np.full((count, steps, seeds), np.nan)
                    for key in ('step_new', 'step_budget', 'residual_rms', 'moved', 'residual_swap_rms', 'zero_moved')})
     sensitivity = model.sampler.reads_context and not args.no_sensitivity
+    if sensitivity and model.echo_train is not None:
+        print('  sensitivity probes skipped: counterfactual steps do not simulate echo trains yet', flush=True)
+        sensitivity = False
     zero_probe = sensitivity and model.sampler_type == 'seqmri_2d' and not model.sampler.data_blind
     self_check = None
     donor_indices = indices[np.where(has_donor, donors, np.arange(count))]
@@ -262,15 +295,19 @@ def score_slices(model, options, dataset, collate, indices, donors, args):
         rows = np.arange(start, start + len(part['kspace']))
         start += len(rows)
         matched = has_donor[rows]
-        sense_maps, _ = model.sense_maps_for(part['kspace'])
+        sense_maps, _ = model.sense_maps_for(part['kspace'],
+                                             model.start_echo_acquisition(part['kspace'], part['contrasts'],
+                                                                          part['slices']))
         calibration, valid = model._initial_masks(part['kspace'])
         budget = (model.mask_budget(calibration, valid) / steps).float()
         for s, seed in enumerate(args.draw_seeds):
             thresholds = step_thresholds(seed, indices[rows], steps, model.shape, args.device)
-            masks, details = model.sample_trajectory(part['kspace'], part['labels'], thresholds)
+            masks, details = model.sample_trajectory(part['kspace'], part['labels'], thresholds,
+                                                     **echo_inputs(model, part))
             previous = [calibration] + masks[:-1]
             scores = masked_slice_metrics(model.reconstruct_from_mask(part['kspace'], masks[-1], sense_maps,
-                                                                      part['labels']),
+                                                                      part['labels'],
+                                                                      **echo_acquisition(model, part, masks, calibration)),
                                           part['target'], part['metric_mask'])
             for metric in METRICS:
                 arrays[metric][rows, s] = scores[metric].cpu().numpy()
@@ -284,11 +321,14 @@ def score_slices(model, options, dataset, collate, indices, donors, args):
                 arrays['residual_rms'][rows, :, s] = torch.stack(
                     [d['residual'].pow(2).flatten(1).mean(1).sqrt() for d in details], dim=1).cpu().numpy()
             if not args.no_swap:
-                donor_masks, _ = model.sample_trajectory(donor['kspace'], donor['labels'], thresholds)
-                donor_final = donor_masks[-1] * valid
-                swapped = masked_slice_metrics(model.reconstruct_from_mask(part['kspace'], donor_final, sense_maps,
-                                                                           part['labels']),
-                                               part['target'], part['metric_mask'])
+                donor_masks, _ = model.sample_trajectory(donor['kspace'], donor['labels'], thresholds,
+                                                         **echo_inputs(model, donor))
+                donor_masks = [mask * valid for mask in donor_masks]
+                donor_final = donor_masks[-1]
+                swapped = masked_slice_metrics(model.reconstruct_from_mask(
+                    part['kspace'], donor_final, sense_maps, part['labels'],
+                    **echo_acquisition(model, part, donor_masks, calibration)),
+                    part['target'], part['metric_mask'])
                 for metric in METRICS:
                     arrays[f'swap_{metric}'][rows, s] = np.where(matched, swapped[metric].cpu().numpy(), np.nan)
                 arrays['swap_mask_equal'][rows, s] = (donor_final == masks[-1]).flatten(1).all(1).cpu().numpy() & matched
@@ -395,7 +435,8 @@ def render_figures(model, options, dataset, collate, indices, meta, args, out_di
         with torch.set_grad_enabled(args.gradients):
             model.sampler.requires_grad_(args.gradients)
             model.step_recorder = recorder
-            pred = model(part['target'], part['kspace'], anatomy_labels=part['labels'], thresholds=thresholds)
+            pred = model(part['target'], part['kspace'], anatomy_labels=part['labels'], thresholds=thresholds,
+                         **echo_inputs(model, part))
             model.step_recorder = None
             if args.gradients:
                 loss, _ = model.loss(pred, {'target': part['target'], 'kspace': part['kspace']}, LOSS_META,
@@ -404,7 +445,8 @@ def render_figures(model, options, dataset, collate, indices, meta, args, out_di
             model.sampler.requires_grad_(False)
             model.zero_grad(set_to_none=True)
         panels = step_panels(model, part['kspace'], part['target'], pred['sense_maps'].detach(), pred['masks'], 0,
-                             part['labels'], part['metric_mask'], recorder)
+                             part['labels'], part['metric_mask'], recorder,
+                             echo_acquisition=pred.get('echo_acquisition'))
         title = (f"{args.name} ({'data-blind twin' if blind else options.sampler_type}, K={model.num_step}), "
                  f"{meta['condition'][position]} {meta['volume'][position]} slice {meta['slice_id'][position]}, "
                  f"draw seed {args.draw_seeds[0]}. Rows before the last reconstruct masks the reconstructor never "
@@ -436,9 +478,9 @@ def flat_scalars(tree, prefix):
 def score(args):
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
-    model, checkpoint = load_run(args.run, args.checkpoint, args.device)
+    model, checkpoint = load_run(args.run, args.checkpoint, args.device, args.echo_world)
     options = checkpoint['options']
-    dataset, collate = val_data(args.run, args)
+    dataset, collate = val_data(args.echo_world or args.run, args)
     indices = scored_indices(dataset, args)
     print(f"{args.name}: {args.run / args.checkpoint} epoch {checkpoint['epoch']}, {options.sampler_type}, "
           f"K={model.num_step}, data_blind={getattr(options, 'data_blind', False)}, {len(indices)} slices", flush=True)
@@ -451,6 +493,8 @@ def score(args):
         'name': args.name, 'run': str(args.run), 'checkpoint': args.checkpoint, 'epoch': int(checkpoint['epoch']),
         'training_code': json.loads(run_info_path.read_text()) if run_info_path.exists() else None,
         'eval_code': git_state(REPO),
+        'echo_world': str(args.echo_world) if args.echo_world else None,
+        'echo_train': getattr(options, 'echo_train', None),
         'options': {key: getattr(options, key, None) for key in (
             'sampler_type', 'num_step', 'data_blind', 'accelerations', 'budget_over', 'seed', 'residual_chans',
             'residual_depth', 'residual_limit', 'residual_lr', 'anatomy_conditioning', 'loss_type')},
@@ -508,20 +552,38 @@ def cross_slices(mask_runs, decoders, options, dataset, collate, indices, donors
         rows = np.arange(start, start + len(part['kspace']))
         start += len(rows)
         matched = has_donor[rows]
-        _, valid = next(iter(mask_runs.values()))._initial_masks(part['kspace'])
-        maps = {name: decoder.sense_maps_for(part['kspace'])[0] for name, decoder in decoders.items()}
+        calibration, valid = next(iter(mask_runs.values()))._initial_masks(part['kspace'])
+        echo_runs = [run for run in (*mask_runs.values(), *decoders.values()) if run.echo_train is not None]
+        if echo_runs and len(echo_runs) != len(mask_runs) + len(decoders):
+            raise ValueError("cross-decoding mixes runs with and without echo trains; their acquisitions differ")
+        if len({(run.echo_train.ordering, run.echo_train.dc, run.echo_train.noise_scale,
+                 run.echo_train.tissue_signals is None) for run in echo_runs}) > 1:
+            raise ValueError("cross-decoding runs whose echo trains are simulated differently")
+        # With noise each mask gets maps from its own noisy calibration (cross_decode); without, the shared maps.
+        noisy = any(run.echo_train.noise_scale is not None for run in echo_runs)
+        maps = None if noisy else {name: decoder.sense_maps_for(part['kspace'])[0] for name, decoder in decoders.items()}
         for s, seed in enumerate(args.draw_seeds):
-            own, swapped = {}, {}
+            own, swapped, echo = {}, {}, {'': {}, 'swap_': {}}
             for name, run in mask_runs.items():
                 thresholds = step_thresholds(seed, indices[rows], run.num_step, run.shape, args.device)
-                own[name] = run.sample_trajectory(part['kspace'], part['labels'], thresholds)[0][-1]
+                own_steps = run.sample_trajectory(part['kspace'], part['labels'], thresholds,
+                                                  **echo_inputs(run, part))[0]
+                own[name] = own_steps[-1]
+                echo[''][name] = echo_acquisition(run, part, own_steps, calibration)
                 fraction = ((own[name] * valid).flatten(1).sum(1) / valid.flatten(1).sum(1)).cpu().numpy()
                 for decoder_name in decoders:
                     arrays[name, decoder_name]['realised_fraction'][rows, s] = fraction
                 if not args.no_swap:
-                    swapped[name] = run.sample_trajectory(donor['kspace'], donor['labels'], thresholds)[0][-1] * valid
+                    donor_steps = [mask * valid for mask in run.sample_trajectory(
+                        donor['kspace'], donor['labels'], thresholds, **echo_inputs(run, donor))[0]]
+                    swapped[name] = donor_steps[-1]
+                    echo['swap_'][name] = echo_acquisition(run, part, donor_steps, calibration)
             for prefix, masks in (('', own), ('swap_', swapped)):
-                for pair, image in cross_decode(decoders, part['kspace'], masks, part['labels'], maps).items():
+                acquisitions = echo[prefix]
+                echo_kwargs = {} if not echo_runs else {
+                    'echo_acquisitions': {name: acquisitions[name]['echo_acquisition'] for name in masks}}
+                for pair, image in cross_decode(decoders, part['kspace'], masks, part['labels'], maps,
+                                                **echo_kwargs).items():
                     scores = masked_slice_metrics(image, part['target'], part['metric_mask'])
                     for metric in METRICS:
                         values = scores[metric].cpu().numpy()
@@ -579,7 +641,7 @@ def cross(args):
         if mask_paths[name] != decoder_paths[name]:
             raise SystemExit(f'{name} names two runs: {mask_paths[name]} and {decoder_paths[name]}')
     paths = {**mask_paths, **decoder_paths}
-    loaded = {name: load_run(path, args.checkpoint, args.device) for name, path in paths.items()}
+    loaded = {name: load_run(path, args.checkpoint, args.device, args.echo_world) for name, path in paths.items()}
     first = next(iter(mask_paths))
     datasets = {name: OmegaConf.to_container(datasets_config(path, args).datasets) for name, path in paths.items()}
     for name, config in datasets.items():
@@ -633,7 +695,8 @@ def cross(args):
         print(f'  diagonal {name}: ' + json.dumps(check), flush=True)
     (args.out / f'{args.name}_summary.json').write_text(json.dumps({
         'name': args.name, 'platform': platform, 'eval_code': git_state(REPO), 'slices': slices,
-        'draw_seeds': list(args.draw_seeds), 'masks': {n: str(p) for n, p in mask_paths.items()},
+        'draw_seeds': list(args.draw_seeds), 'echo_world': None if args.echo_world is None else str(args.echo_world),
+        'masks': {n: str(p) for n, p in mask_paths.items()},
         'decoders': {n: str(p) for n, p in decoder_paths.items()}, 'reference': str(args.reference),
         'diagonal_tolerance_db': DIAGONAL_TOLERANCE_DB, 'diagonal': diagonal, 'pairs': pairs}, indent=2) + '\n')
     if not args.no_wandb:

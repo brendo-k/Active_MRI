@@ -23,6 +23,7 @@ from activemri.utils.evaluate import build_metrics
 from activemri.utils.metrics import MaskedMetricAccumulator
 from activemri.utils.phase_scramble import scramble_phase_real
 from activemri.utils.metric_mask import metric_mask_from_real_kspace
+from activemri.physics.echo_train import slice_contrast
 from activemri.utils.multistep import StepRecorder, step_grid_figure, step_panels
 from activemri.samplers.seq_adapt import SequentialAdaptiveMask
 from activemri.models.sequential_sampling import SequentialSampling, reinforce_group_size
@@ -780,7 +781,7 @@ class Sequential_Trainer:
         images = {}
         for anatomy, index in slices.items():
             panels = step_panels(model, kspace, target, pred_dict['sense_maps'].detach(), pred_dict['masks'], index,
-                                 labels, metric_mask, recorder)
+                                 labels, metric_mask, recorder, echo_acquisition=pred_dict.get('echo_acquisition'))
             source = 'the loss gradient is this batch\'s, the reconstructions use the weights after its update; ' \
                 if prefix == 'train' else ''
             title = (f"{prefix} epoch {self.epoch + 1}: {anatomy} {batch['fname'][index]} slice "
@@ -825,7 +826,7 @@ class Sequential_Trainer:
 
     def _model_inputs(self, batch):
         """Keyword inputs the model takes beyond the k-space: anatomy labels, and the sense maps and k-space support if the data ships them."""
-        inputs = {'anatomy_labels': self._anatomy_labels(batch)}
+        inputs = {'anatomy_labels': self._anatomy_labels(batch), **batch_echo_inputs(_unwrapped(self.model), batch)}
         if 'sense_maps' in batch:
             inputs['sense_maps'] = batch['sense_maps'].to(self.device)
         if 'kspace_support' in batch:
@@ -1085,7 +1086,8 @@ class NonRLTester:
 
                 anatomy_labels = anatomy_labels_from_batch(batch, self.anatomy_classes, self.device, self.options.label_key)
 
-                pred_dict = self.model(target, kspace, anatomy_labels=anatomy_labels)
+                pred_dict = self.model(target, kspace, anatomy_labels=anatomy_labels,
+                                       **batch_echo_inputs(_unwrapped(self.model), batch))
 
                 if iter_idx % 100 == 0:
                     data_for_vis_name = f'test_iter={iter_idx + 1}'
@@ -1141,6 +1143,24 @@ def select_visual_examples(dataset):
         slices = [i for i, (fname, _) in enumerate(sub.examples) if fname == middle_volume]
         examples[sub.anatomy] = offset + slices[len(slices) // 2]
     return examples
+
+
+def batch_echo_contrasts(model, batch):
+    """Each slice's contrast name for a model that simulates echo trains (activemri.physics.echo_train), else None."""
+    if getattr(model, 'echo_train', None) is None:
+        return None
+    return [slice_contrast(condition, fname) for condition, fname in zip(batch['condition'], batch['fname'])]
+
+
+def batch_echo_inputs(model, batch):
+    """The forward's echo-train keywords for a batch: each slice's contrast and its (file name, slice index), which
+    seed its validation noise and look up cached tissue maps (brain FSL, knee fluid); empty for a model without echo
+    trains."""
+    contrasts = batch_echo_contrasts(model, batch)
+    if contrasts is None:
+        return {}
+    slices = [(fname, int(slice_id)) for fname, slice_id in zip(batch['fname'], batch['slice_id'])]
+    return {'echo_contrasts': contrasts, 'echo_slices': slices}
 
 
 def anatomy_labels_from_batch(batch, anatomy_classes, device, key='anatomy'):
@@ -1503,6 +1523,7 @@ def build_model(options: TrainConfig):
         seqmri_input_scale=getattr(options, 'seqmri_input_scale', 'raw'),
         seqmri_step_bias=getattr(options, 'seqmri_step_bias', False),
         seqmri_union_route=getattr(options, 'seqmri_union_route', False),
+        echo_train=getattr(options, 'echo_train', None),
     )
     replace_instance_norms(model.reconstructor, getattr(recon_cfg, 'norm', 'instance'))
     replace_instance_norms(model.sensetivity_net, getattr(options, 'sens_norm', 'instance'))

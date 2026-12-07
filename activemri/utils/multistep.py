@@ -55,15 +55,23 @@ def masked_slice_metrics(output, target, mask):
 
 
 @torch.no_grad()
-def cross_decode(decoders, kspace, masks, anatomy_labels=None, sense_maps=None):
+def cross_decode(decoders, kspace, masks, anatomy_labels=None, sense_maps=None, echo_acquisitions=None):
     """{(mask name, decoder name): output image [B, 1, H, W]} for every complete mask in `masks` ({name: [B, 1, H, W]})
     and every model in `decoders` ({name: SequentialSampling}), each decoder with its own sensitivity maps (or
-    `sense_maps[name]`) and its own final reconstruction. A mask decoded by the run that drew it is that run's output."""
+    `sense_maps[name]`) and its own final reconstruction. A mask decoded by the run that drew it is that run's output.
+    `echo_acquisitions` ({mask name: EchoAcquisition}) are each mask's echo-train acquisition, from the forward that
+    drew it (or `echo_acquisition_for` its step masks); without `sense_maps`, each mask is decoded with maps from its
+    own (noisy) calibration."""
     outputs = {}
     for decoder_name, decoder in decoders.items():
-        maps = decoder.sense_maps_for(kspace)[0] if sense_maps is None else sense_maps[decoder_name]
         for mask_name, mask in masks.items():
-            outputs[mask_name, decoder_name] = decoder.reconstruct_from_mask(kspace, mask, maps, anatomy_labels)
+            acquisition = None if echo_acquisitions is None else echo_acquisitions[mask_name]
+            if sense_maps is not None:
+                maps = sense_maps[decoder_name]
+            else:
+                maps = decoder.sense_maps_for(kspace, acquisition)[0]
+            outputs[mask_name, decoder_name] = decoder.reconstruct_from_mask(kspace, mask, maps, anatomy_labels,
+                                                                             echo_acquisition=acquisition)
     return outputs
 
 
@@ -173,17 +181,20 @@ class StepRecorder:
 
 @torch.no_grad()
 def step_panels(model, kspace, target, sense_maps, masks, index, anatomy_labels=None, metric_mask=None, recorder=None,
-                chunk=4):
+                chunk=4, echo_acquisition=None):
     """Per-step images of slice `index` for `step_grid_figure`, from a forward's after-step `masks` [M_1, ..., M_K].
 
     Each row is one step i: the coil-RSS magnitude of the k-space measured before it (y * M_i), what the recorder kept
     (rescaled probabilities, residual, gradient, new samples), the mask after it, and the zero-filled image,
     reconstruction and error of that mask. Only the final mask is a training input, so the earlier reconstructions are
-    of masks off the reconstructor's training distribution.
+    of masks off the reconstructor's training distribution. `echo_acquisition` is the forward's echo-train acquisition:
+    a location keeps the echo of the step that read it, so the final acquisition holds for every step's mask. The
+    panels show what the sampler and reconstructor got.
     """
     coil_kspace = kspace[index:index + 1]
     maps = sense_maps[index:index + 1]
     labels = None if anatomy_labels is None else anatomy_labels[index:index + 1]
+    acquisition = None if echo_acquisition is None else echo_acquisition[index:index + 1]
     after = [mask[index:index + 1] for mask in masks]
     before = [model._initial_masks(coil_kspace)[0]] + after[:-1]
     recons = []
@@ -192,8 +203,11 @@ def step_panels(model, kspace, target, sense_maps, masks, index, anatomy_labels=
         count = len(stacked)
         recons.append(model.reconstruct_from_mask(
             coil_kspace.expand(count, -1, -1, -1, -1).contiguous(), stacked, maps.expand(count, -1, -1, -1),
-            None if labels is None else labels.expand(count)))
+            None if labels is None else labels.expand(count),
+            echo_acquisition=None if acquisition is None else acquisition[[0] * count]))
     recons = torch.cat(recons)
+    if acquisition is not None:
+        coil_kspace = model.echo_train.observe(coil_kspace, acquisition)
     coils = torch.view_as_complex(coil_kspace.contiguous())[0]
     truth = (target[index:index + 1] if target.dim() == 4 else target[index:index + 1].unsqueeze(1)).float()
     rows = []

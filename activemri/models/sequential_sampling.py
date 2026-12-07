@@ -14,6 +14,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from activemri.physics.echo_train import EchoTrainSimulator, slice_noise_seed
 from activemri.reconstructors.CG_Sense import compute_gfactor
 from activemri.reconstructors.SensetivityModel_mc import SensetivityModel_mc
 from activemri.samplers.fixed_mask import FileMaskPolicy
@@ -30,6 +31,7 @@ BUDGET_REGIONS = ('grid', 'acquired')
 SAMPLER_COIL_COMBINES = ('sense', 'rss')
 SAMPLER_INPUTS = ('measured', 'recon', 'full', 'seqmri')
 IN_LOOP_RECON_STEPS = (6, 9, 12, 14)
+ECHO_NOISE_SEED = 0  # validation noise of slices given no seed of their own: this plus the slice's batch position
 
 
 def reinforce_group_size(batch_size, configured):
@@ -125,6 +127,7 @@ class SequentialSampling(nn.Module):
             seqmri_input_scale='raw',
             seqmri_step_bias=False,
             seqmri_union_route=False,
+            echo_train=None,
             ):
         """`budget_over='acquired'` makes `sparsity` a fraction of each slice's acquired k-space (`mask_budget`);
         'grid' (the default, as older runs trained) a fraction of the whole grid, all of it spent inside the acquired
@@ -151,6 +154,16 @@ class SequentialSampling(nn.Module):
         none runs before its steps; it keeps SeqMRI's routes, so its earlier draws are credited only through the weights
         every step shares.
 
+        `echo_train` (the config block, configs/config.yaml; off when None or not `enabled`) weights what each step
+        acquires by the echo it is read at in a variable-flip-angle 3D FSE (SPACE) train: the slice is a ky-kz plane,
+        each step one block of trains (activemri.physics.echo_train.EchoTrainSimulator). The forward then needs each
+        slice's contrast (`echo_contrasts`) and returns the acquisition (`echo_acquisition`: every location's echo, the
+        scan's thermal noise, the segmented tissues' k-space) and its representative weights (`echo_weights`); a later
+        `reconstruct_from_mask` of the same acquisition needs `echo_acquisition` too. Sampler, sensitivity estimate and reconstructor all get `EchoTrainSimulator.observe`'s k-space (y / W when
+        `dc: divide`). The target stays the unweighted image. Validation draws each slice's noise from its seed
+        (from `echo_slices`, each slice's (file name, slice index), which also look up cached brain tissue maps), so
+        scores repeat.
+
         At num_step > 1 the steps share the budget equally, each reads the k-space measured so far, and only the final
         mask is reconstructed (plus the 'seqmri' in-loop reconstructions), so the sampler inputs that need an
         intermediate reconstruction of the old kind are refused."""
@@ -171,6 +184,14 @@ class SequentialSampling(nn.Module):
                 raise ValueError(f"in-loop reconstructions need steps in [0, {num_step}), got {list(recon_steps)}")
             if virtual_coils < 1:
                 raise ValueError(f"sampler_input='seqmri' reads at least one virtual coil, got {virtual_coils}")
+        self.echo_train = (EchoTrainSimulator.from_config(echo_train)
+                           if echo_train is not None and echo_train.get('enabled', False) else None)
+        if self.echo_train is not None:
+            if is_line_constrained(sampler_type) or sampler_input == 'full' or acquired_only:
+                raise ValueError("echo-train weighting reads a 2D point mask as a ky-kz plane of measured data; it does "
+                                 "not support line masks, the clairvoyant 'full' input or self-supervised (SSDU) data, "
+                                 f"got sampler_type={sampler_type!r}, sampler_input={sampler_input!r}, "
+                                 f"acquired_only={acquired_only}")
         self.seqmri_routes = sampler_type == 'seqmri_2d'
         if seqmri_union_route and not self.seqmri_routes:
             raise ValueError(f"seqmri_union_route changes seqmri_2d's routes, got sampler_type={sampler_type!r}")
@@ -536,12 +557,16 @@ class SequentialSampling(nn.Module):
             image = torch_ifft2(torch_fft2(image.to(torch.complex64)) * valid_mask).abs()
         return image
 
-    def sense_maps_for(self, full_kspace):
-        """(sensitivity maps [B, C, H, W], body mask [B, 1, H, W]) the forward estimates for `full_kspace`.
+    def sense_maps_for(self, full_kspace, echo_acquisition=None):
+        """(sensitivity maps [B, C, H, W], body mask [B, 1, H, W]) the forward estimates for `full_kspace`, whose
+        calibration was read as `echo_acquisition` says (a forward's output, or `start_echo_acquisition`'s), if any:
+        at the centre echo, with the scan's thermal noise.
 
         The maps depend only on the k-space, never the mask, so their forward is tracked only when the sensitivity
         network's own weights are training, and never inside a caller's no_grad (e.g. validation).
         """
+        if echo_acquisition is not None:
+            full_kspace = self.echo_train.observe(full_kspace, self.echo_train.at_calibration(echo_acquisition))
         sens_needs_grad = torch.is_grad_enabled() and any(
             p.requires_grad for p in self.sensetivity_net.parameters()
         )
@@ -550,15 +575,33 @@ class SequentialSampling(nn.Module):
                                         mask_method=self.sense_mask_method)
 
     def reconstruct_from_mask(self, full_kspace, mask, sense_maps, anatomy_labels=None, kspace_support=None,
-                              reconstructor=None):
+                              reconstructor=None, echo_acquisition=None):
         """The output image [B, 1, H, W] for the complete mask `mask` [B, 1, H, W] (centre included), by the forward's
         own final reconstruction: a forward whose steps end in `mask` outputs exactly this. Any num_step.
-        `reconstructor` defaults to the trained one."""
-        valid_mask = self._valid_kspace_mask(full_kspace)
+        `reconstructor` defaults to the trained one. `echo_acquisition` is the echo-train acquisition of `mask` (a
+        forward's output, or `echo_acquisition_for` its step masks); it is required when the model simulates echo trains,
+        since the final mask alone cannot tell which step read which location."""
+        measured_kspace = full_kspace
+        if self.echo_train is not None:
+            if echo_acquisition is None:
+                raise ValueError("this model simulates echo trains: pass the acquisition's echo_acquisition (forward output)")
+            measured_kspace = self.echo_train.observe(full_kspace, echo_acquisition)
+        elif echo_acquisition is not None:
+            raise ValueError("this model does not simulate echo trains, so it cannot decode an echo-train acquisition")
+        return self._reconstruct_measured(measured_kspace, mask, sense_maps, anatomy_labels, kspace_support, reconstructor,
+                                          acquired_kspace=full_kspace)
+
+    def _reconstruct_measured(self, measured_kspace, mask, sense_maps, anatomy_labels=None, kspace_support=None,
+                              reconstructor=None, acquired_kspace=None):
+        """`reconstruct_from_mask` of k-space that already holds any echo-train weighting. The acquired region comes
+        from `acquired_kspace` (the source k-space; default `measured_kspace`), as in forward: option B's tissue term
+        F[p_t x] fills the whole grid, so the measured k-space no longer shows where the scan acquired nothing."""
+        acquired_kspace = measured_kspace if acquired_kspace is None else acquired_kspace
+        valid_mask = self._valid_kspace_mask(acquired_kspace)
         if self.zero_unacquired:
             mask = mask * valid_mask
-        output_extent = self._kspace_extent(full_kspace) if kspace_support is None else kspace_support
-        recon, _, _ = self._run_reconstructor(full_kspace.contiguous(), mask, sense_maps, anatomy_labels,
+        output_extent = self._kspace_extent(acquired_kspace) if kspace_support is None else kspace_support
+        recon, _, _ = self._run_reconstructor(measured_kspace.contiguous(), mask, sense_maps, anatomy_labels,
                                               self._recon_support(kspace_support, output_extent),
                                               reconstructor=reconstructor)
         return self._output_image(recon, sense_maps, output_extent, valid_mask)
@@ -569,7 +612,7 @@ class SequentialSampling(nn.Module):
         image peak [B], as the data channels are scaled."""
         maps, _ = self.input_sensetivity_net(torch.view_as_complex(full_kspace.contiguous()),
                                              mask_method=self.sense_mask_method)
-        image = self.reconstruct_from_mask(full_kspace, mask, maps, anatomy_labels, reconstructor=self.input_reconstructor)
+        image = self._reconstruct_measured(full_kspace, mask, maps, anatomy_labels, reconstructor=self.input_reconstructor)
         return (image[:, 0] / image_peak.view(-1, 1, 1)).float()
 
     def train(self, mode=True):
@@ -591,17 +634,54 @@ class SequentialSampling(nn.Module):
             self.store_visuals, self.step_recorder = stored
 
     @torch.no_grad()
-    def sample_trajectory(self, full_kspace, anatomy_labels=None, thresholds=None, sense_maps=None):
+    def sample_trajectory(self, full_kspace, anatomy_labels=None, thresholds=None, sense_maps=None, echo_contrasts=None,
+                          echo_slices=None):
         """The steps' draws for `full_kspace`, with no reconstruction: (masks after each step [M_1, ..., M_K], each
-        [B, 1, H, W] with the centre included, and each step's details). `thresholds` as in forward."""
+        [B, 1, H, W] with the centre included, and each step's details). `thresholds`, `echo_contrasts` and
+        `echo_slices` as in forward."""
+        acquisition = self.start_echo_acquisition(full_kspace, echo_contrasts, echo_slices)
         if sense_maps is None and (self.sampler.reads_input or self.recon_steps):
-            sense_maps, _ = self.sense_maps_for(full_kspace)
+            sense_maps, _ = self.sense_maps_for(full_kspace, acquisition)
         old_mask, valid_mask = self._initial_masks(full_kspace)
         step_budget = self.mask_budget(old_mask, valid_mask) / self.num_step
         with self._quietly():
             steps = self._sample_steps(full_kspace, old_mask, valid_mask, sense_maps, step_budget, anatomy_labels,
-                                       thresholds=thresholds, uncertainty_map=torch.zeros_like(old_mask))
+                                       thresholds=thresholds, uncertainty_map=torch.zeros_like(old_mask),
+                                       echo_acquisition=acquisition)
         return steps['masks'], steps['details']
+
+    def echo_acquisition_for(self, full_kspace, step_masks, calibration_mask, echo_contrasts, echo_slices=None):
+        """The echo-train acquisition (`EchoAcquisition`) of `full_kspace` read from `calibration_mask` through the step
+        masks `step_masks` [M_1, ..., M_K] (a `sample_trajectory`'s): the forward's `echo_acquisition` for those masks,
+        noise included in validation (same seeds). The echoes depend on the masks and contrasts only, so a donor's masks
+        get the echoes they would have on this slice. None without echo trains."""
+        acquisition = self.start_echo_acquisition(full_kspace, echo_contrasts, echo_slices)
+        if acquisition is None:
+            return None
+        before = (calibration_mask > 0).float()
+        for after in step_masks:
+            after = (after.detach() > 0).float()
+            acquisition = self.echo_train.after_step(acquisition, before, after)
+            before = after
+        return acquisition
+
+    def start_echo_acquisition(self, full_kspace, echo_contrasts, echo_slices=None):
+        """The acquisition before the first step (`EchoTrainSimulator.start`), or None without echo trains. Training
+        draws fresh noise. Validation draws each slice's from its seed (activemri.physics.echo_train.slice_noise_seed of
+        its (file name, slice index) in `echo_slices`), so a slice sees the same noise in any batch; without
+        `echo_slices`, from ECHO_NOISE_SEED plus its position in the batch. `echo_slices` also look up the cached FSL
+        brain tissue maps of the segmented tissue model."""
+        if self.echo_train is None:
+            return None
+        if echo_contrasts is None or len(echo_contrasts) != full_kspace.shape[0]:
+            raise ValueError("echo trains need one contrast name per slice (echo_contrasts)")
+        if self.training:
+            seeds = None
+        elif echo_slices is None:
+            seeds = [ECHO_NOISE_SEED + position for position in range(full_kspace.shape[0])]
+        else:
+            seeds = [slice_noise_seed(fname, slice_id) for fname, slice_id in echo_slices]
+        return self.echo_train.start(full_kspace, echo_contrasts, seeds, echo_slices)
 
     def latest_recon_step(self, step):
         """The last in-loop reconstruction step at or before `step`, or None (always None unless sampler_input='seqmri')."""
@@ -631,6 +711,8 @@ class SequentialSampling(nn.Module):
         """
         if not self.sampler.reads_context:
             raise ValueError(f"a counterfactual data swap needs a sampler that reads a StepContext, not {self.sampler_type}")
+        if self.echo_train is not None:
+            raise NotImplementedError("a counterfactual data swap does not simulate echo trains yet")
         old_mask, valid_mask = self._initial_masks(full_kspace)
         budget = self.mask_budget(old_mask, valid_mask) / self.num_step
         extent, coil_fraction, _, _ = self._step_header(full_kspace, old_mask)
@@ -684,6 +766,9 @@ class SequentialSampling(nn.Module):
 
         For data whose k-space is already scanner-undersampled, this is the best image the acquired set supports.
         """
+        if self.echo_train is not None:
+            raise ValueError("a pseudo target from every acquired point has no echo order; echo trains need the "
+                             "fully sampled target")
         k = torch.view_as_complex(kspace.contiguous())
         mask = self._valid_kspace_mask(kspace)
         output_extent = self._kspace_extent(kspace) if kspace_support is None else kspace_support
@@ -761,7 +846,7 @@ class SequentialSampling(nn.Module):
         return {'old_mask': old_mask, 'valid_mask': valid_mask, 'unscaled': unscaled, 'rescaled': rescaled, 'mask': mask}
 
     def forward(self, target, full_kspace, idx=None, anatomy_labels=None, sense_maps=None, kspace_support=None, fixed_mask=None,  # noqa: ARG002
-                thresholds=None):
+                thresholds=None, echo_contrasts=None, echo_slices=None):
         """Run full sequential sampling pipeline.
 
         Args:
@@ -777,12 +862,18 @@ class SequentialSampling(nn.Module):
                 the sampler's. Single-step only; it stays differentiable, so a caller can optimise it.
             thresholds: Optional sequence of num_step [B, 1, H, W] U(0, 1) maps, one per step, that replace the
                 Bernoulli draws' fresh noise (activemri.utils.multistep.step_thresholds), so runs share their draws
+            echo_contrasts: Each slice's contrast name (activemri.physics.echo_train.slice_contrast); required when the
+                model simulates echo trains
+            echo_slices: Optional (file name, slice index) per slice: fixes its simulated thermal noise in validation
+                (training draws fresh noise) and looks up cached FSL brain tissue maps (required for those)
 
         Returns:
-            Dict with final reconstruction, intermediate results, masks, and sense maps.
+            Dict with final reconstruction, intermediate results, masks, sense maps, and the echo-train acquisition
+            (`echo_acquisition`) with its representative weights (`echo_weights` [B, 1, H, W]), None without echo trains.
         """
+        acquisition = self.start_echo_acquisition(full_kspace, echo_contrasts, echo_slices)
         if sense_maps is None:
-            sense_maps, sense_mask = self.sense_maps_for(full_kspace)
+            sense_maps, sense_mask = self.sense_maps_for(full_kspace, acquisition)
         else:
             sense_mask = (sense_maps.abs().pow(2).sum(dim=1, keepdim=True) > 0.5).to(full_kspace.dtype)
         old_mask, valid_mask = self._initial_masks(full_kspace)
@@ -798,9 +889,12 @@ class SequentialSampling(nn.Module):
 
         steps = self._sample_steps(full_kspace, old_mask, valid_mask, sense_maps, step_budget, anatomy_labels,
                                    fixed_mask, thresholds, uncertainty_map,
-                                   visuals=(target, sense_mask) if self.store_visuals else None)
-        reconstructed = self._reconstruct(full_kspace, steps['mask'], target, self.num_step - 1, sense_maps, sense_mask,
-                                          uncertainty_map, anatomy_labels, recon_support)
+                                   visuals=(target, sense_mask) if self.store_visuals else None,
+                                   echo_acquisition=acquisition)
+        reconstructed = self._reconstruct(self._observed_kspace(full_kspace, steps['echo_acquisition']),
+                                          steps['mask'],
+                                          target, self.num_step - 1, sense_maps, sense_mask, uncertainty_map,
+                                          anatomy_labels, recon_support)
         final_complex = reconstructed['output']
         final_recon = self._output_image(final_complex, sense_maps, output_extent, valid_mask)
 
@@ -816,10 +910,18 @@ class SequentialSampling(nn.Module):
             'reinforce_logp': steps['reinforce_logp'],
             'reinforce_entropy': steps['reinforce_entropy'],
             'anatomy_logits': steps['anatomy_logits'],
+            'echo_acquisition': steps['echo_acquisition'],
+            'echo_weights': (None if steps['echo_acquisition'] is None
+                             else self.echo_train.weights(steps['echo_acquisition'])),
         }
 
+    def _observed_kspace(self, full_kspace, echo_acquisition):
+        """The coil k-space [B, C, H, W, 2] the sampler and reconstructor get: `full_kspace` without echo trains, else
+        `EchoTrainSimulator.observe` of it as `echo_acquisition` reads it."""
+        return full_kspace if echo_acquisition is None else self.echo_train.observe(full_kspace, echo_acquisition)
+
     def _sample_steps(self, full_kspace, old_mask, valid_mask, sense_maps, step_budget, anatomy_labels=None,
-                      fixed_mask=None, thresholds=None, uncertainty_map=None, visuals=None):
+                      fixed_mask=None, thresholds=None, uncertainty_map=None, visuals=None, echo_acquisition=None):
         """Every step's draw, from the pre-selected centre `old_mask` to the final mask.
 
         Each step reads only the measured k-space y * M_i and sees M_i detached, as its input and to find the locations
@@ -830,25 +932,39 @@ class SequentialSampling(nn.Module):
         step's increment as well, and the in-loop reconstructions stay attached. `visuals` (target, body mask) stores
         the panels of the steps that are not reconstructed.
 
+        With echo trains (`echo_acquisition`, from `start_echo_acquisition`) every step reads, and every in-loop
+        reconstruction gets, the k-space observed with the echoes of the steps before it (`EchoTrainSimulator.after_step`,
+        `observe`); the calibration
+        centre keeps weight 1. The weights carry no gradient.
+
         Returns a dict: `mask` (the final mask, differentiable), `masks` (detached, after each step), `details` (each
-        step's), the sampler's mean anatomy logits and its REINFORCE terms summed over the steps.
+        step's), the sampler's mean anatomy logits, its REINFORCE terms summed over the steps, and the final
+        `echo_acquisition` (None without echo trains).
         """
-        header = self._step_header(full_kspace, old_mask) if self.sampler.reads_context else None
+        if self.echo_train is not None and echo_acquisition is None:
+            raise ValueError("echo trains need the acquisition started (start_echo_acquisition)")
+        header = None
+        if self.sampler.reads_context:
+            header = self._step_header(self._observed_kspace(full_kspace, echo_acquisition), old_mask)
         mask = old_mask
         masks, details, anatomy_logits = [], [], []
         reinforce_logp = None  # [B], sum of every step's Plackett-Luce log-prob
         reinforce_entropy = None  # [B], sum of every step's draw entropy
         predicted = None  # 'seqmri': the coil k-space predicted by the latest in-loop reconstruction
         for i in range(self.num_step):
-            observed = full_kspace * mask.detach().unsqueeze(-1)
+            measured = self._observed_kspace(full_kspace, echo_acquisition)
+            observed = measured * mask.detach().unsqueeze(-1)
             if i in self.recon_steps:
-                predicted = self._in_loop_prediction(full_kspace, mask if self.seqmri_routes else mask.detach(),
+                predicted = self._in_loop_prediction(measured, mask if self.seqmri_routes else mask.detach(),
                                                      sense_maps, header[0], anatomy_labels)
             sampled = self._sample(
-                full_kspace, observed, mask.detach(), i, sense_maps, uncertainty_map, valid_mask,
+                measured, observed, mask.detach(), i, sense_maps, uncertainty_map, valid_mask,
                 anatomy_labels=anatomy_labels, fixed_mask=fixed_mask, budget=step_budget,
-                context=self._step_context(header, observed, i, full_kspace, mask.detach(), anatomy_labels, predicted),
+                context=self._step_context(header, observed, i, measured, mask.detach(), anatomy_labels, predicted),
                 threshold=None if thresholds is None else thresholds[i])
+            if echo_acquisition is not None:
+                echo_acquisition = self.echo_train.after_step(echo_acquisition, (mask.detach() > 0).float(),
+                                                              (sampled['mask'].detach() > 0).float())
             detach_union = self.seqmri_routes and not self.seqmri_union_route
             mask = sampled['mask'] if i == 0 or detach_union else mask + (sampled['mask'] - mask.detach())
             masks.append(mask.detach())
@@ -862,11 +978,12 @@ class SequentialSampling(nn.Module):
                 step_entropy = sampled['reinforce_entropy']
                 reinforce_entropy = step_entropy if reinforce_entropy is None else reinforce_entropy + step_entropy
             if visuals is not None and i + 1 < self.num_step:
-                self._store_sampling_visuals(i, visuals[0], full_kspace, mask.detach(), sense_maps, visuals[1],
-                                             uncertainty_map)
+                self._store_sampling_visuals(i, visuals[0], self._observed_kspace(full_kspace, echo_acquisition),
+                                             mask.detach(), sense_maps, visuals[1], uncertainty_map)
         return {'mask': mask, 'masks': masks, 'details': details,
                 'anatomy_logits': torch.stack(anatomy_logits).mean(dim=0) if anatomy_logits else None,
-                'reinforce_logp': reinforce_logp, 'reinforce_entropy': reinforce_entropy}
+                'reinforce_logp': reinforce_logp, 'reinforce_entropy': reinforce_entropy,
+                'echo_acquisition': echo_acquisition}
 
     def _step_header(self, full_kspace, calibration_mask):
         """What every step of a `reads_context` sampler reads besides its mask and data: (acquired extent [B, 1, H, W],

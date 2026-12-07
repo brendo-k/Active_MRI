@@ -4,7 +4,7 @@ import os
 import pathlib
 import warnings
 import zlib
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
 import h5py
 import numpy as np
@@ -243,7 +243,38 @@ class FastMRIDataset(torch.utils.data.Dataset):
 
     def __getitem__(self, i):
         fname, slice_id = self.examples[i]
+        kspace, attrs, espirit_maps = self.slice_kspace(fname, slice_id)
 
+        center_k = self._get_center_kspace(kspace)
+        norm_factor = np.max(rss(ifft_2d_img(center_k.numpy())))
+        kspace = kspace / norm_factor
+
+        target = torch.from_numpy(rss(ifft_2d_img(kspace.numpy()))).float()
+        kspace = torch.view_as_real(kspace)
+
+        sample = {
+            'kspace': kspace,
+            'target': target,
+            'anatomy': self.anatomy,
+            'condition': condition_name(self.anatomy, attrs),
+            'attrs': attrs,
+            'fname': fname.name,
+            'slice_id': slice_id,
+            'espirit_maps': espirit_maps,  # [C, H, W] complex or None
+        }
+
+        if self.sense_cache is not None:
+            sample['sense_maps'] = self.sense_cache.load(self.anatomy, fname, slice_id, self.sense_signature)
+
+        if self.transform is not None:
+            sample = self.transform(sample)
+
+        return sample
+
+    def slice_kspace(self, fname, slice_id):
+        """(complex k-space [C, H, W] on the training grid, before the per-slice normalisation; the file's attrs;
+        ESPIRiT maps [C, H, W] or None) of one slice: the geometry `__getitem__` serves, so a volume stacked from
+        these slices lines up with every training sample and keeps one intensity scale through the stack."""
         with h5py.File(fname, 'r') as data:
             if self.anatomy == 'prostate':
                 averages = data['kspace'][:, slice_id]
@@ -287,32 +318,7 @@ class FastMRIDataset(torch.utils.data.Dataset):
             kspace = flip_rows_about_centre(kspace)
             if espirit_maps is not None:
                 espirit_maps = flip_rows_about_centre(espirit_maps)
-
-        center_k = self._get_center_kspace(kspace)
-        norm_factor = np.max(rss(ifft_2d_img(center_k.numpy())))
-        kspace = kspace / norm_factor
-
-        target = torch.from_numpy(rss(ifft_2d_img(kspace.numpy()))).float()
-        kspace = torch.view_as_real(kspace)
-
-        sample = {
-            'kspace': kspace,
-            'target': target,
-            'anatomy': self.anatomy,
-            'condition': condition_name(self.anatomy, attrs),
-            'attrs': attrs,
-            'fname': fname.name,
-            'slice_id': slice_id,
-            'espirit_maps': espirit_maps,  # [C, H, W] complex or None
-        }
-
-        if self.sense_cache is not None:
-            sample['sense_maps'] = self.sense_cache.load(self.anatomy, fname, slice_id, self.sense_signature)
-
-        if self.transform is not None:
-            sample = self.transform(sample)
-
-        return sample
+        return kspace, attrs, espirit_maps
 
 
 def _resolve_anatomy_dirs(
@@ -858,6 +864,7 @@ def build_manifest_dataloaders(
     val_limit_volumes: Optional[float] = None,
     val_half: str = 'all',
     train_slice_stride: int = 1,
+    exclude_files: Collection[str] = (),
 ) -> Tuple[torch.utils.data.DataLoader, torch.utils.data.DataLoader]:
     """Train and val loaders over the raw h5 volumes a subset manifest lists (scripts/data/select_fastmri_subset.py).
 
@@ -870,7 +877,8 @@ def build_manifest_dataloaders(
     `None` keep the whole tier. The choice does not depend on `shuffle_seed`. `val_anatomies` and `val_limit_volumes`
     override the val side alone (`_manifest_split_rows`). `val_half` then keeps one fixed half of each condition's val
     volumes (`_val_half_rows`). `train_slice_stride` keeps every n-th of each train volume's slices that pass the
-    energy filter (`_every_nth_slice`); val keeps all of them.
+    energy filter (`_every_nth_slice`); val keeps all of them. `exclude_files` (manifest `file` names) are dropped
+    after every other selection, so the remaining volumes are the same as without it.
     """
     import csv
     with open(REPO_ROOT / pathlib.Path(manifest).expanduser()) as f:
@@ -887,6 +895,11 @@ def build_manifest_dataloaders(
             raise ValueError(f"{name} {sorted(unknown)} are not among the anatomies of classes {list(classes)}")
     train_rows, val_rows = _manifest_split_rows(rows, train_tier, train_anatomies, limit_volumes, val_anatomies,
                                                 val_limit_volumes, val_half)
+    if exclude_files:
+        dropped = sorted(row['file'] for row in train_rows + val_rows if row['file'] in exclude_files)
+        train_rows = [row for row in train_rows if row['file'] not in exclude_files]
+        val_rows = [row for row in val_rows if row['file'] not in exclude_files]
+        print(f"exclude_files: dropped {len(dropped)} volumes {dropped}")
     dataset_kwargs = dict(image_shape=image_shape, transform=transform, num_coils=num_coils,
                           min_energy_fraction=min_energy_fraction, readout_crop=True)
     return _dataloaders(_manifest_datasets(train_rows, roots, 'train', slice_stride=train_slice_stride, **dataset_kwargs),

@@ -1,7 +1,7 @@
 """Config and dataloader builders for Sequential_Trainer (the loupe / conv / reinforce samplers)."""
 from pathlib import Path
 
-from omegaconf import DictConfig
+from omegaconf import DictConfig, OmegaConf
 
 from activemri.config import TrainConfig
 from activemri.reconstructors.config import UNetReconConfig, CGSenseReconConfig, SDUMReconConfig, VarNetReconConfig
@@ -167,6 +167,7 @@ def build_train_config(cfg: DictConfig) -> TrainConfig:
         phase_scramble_std=cfg.misc.get('phase_scramble_std', 0.0),
         phase_scramble_band=list(cfg.misc.get('phase_scramble_band', [6.0, 16.0])),
         seed=cfg.training.get('seed', None),
+        echo_train=OmegaConf.to_container(cfg.echo_train, resolve=True) if cfg.get('echo_train') else None,
     )
 
     if config.num_step == 0:
@@ -193,8 +194,27 @@ def uses_manifest(cfg: DictConfig) -> bool:
     return cfg.datasets.get('loader', 'fastmri') == 'fastmri_manifest'
 
 
+def echo_train_excluded_files(cfg: DictConfig, image_shape: list) -> set:
+    """Volumes option B leaves out: with the segmented tissue model, those whose cached maps failed the quality checks,
+    FSL brain maps (brain_tissue_maps.quality_flags) and knee fluid maps (knee_tissue_maps.quality_flags), each when
+    selected. Option A keeps every volume. Set by tissue_model even with echo trains off, so an echo-off control
+    trains and validates on option B's volumes."""
+    echo = cfg.get('echo_train', None)
+    if not (echo and echo.tissue_model == 'segmented'):
+        return set()
+    from activemri.physics import knee_tissue_maps
+    from activemri.physics.brain_tissue_maps import excluded_volumes
+    excluded = set()
+    if echo.get('brain_segmentation') == 'fsl':
+        excluded |= excluded_volumes(echo.brain_tissue_cache, image_shape)
+    if echo.get('knee_segmentation') == 'fluid':
+        excluded |= excluded_volumes(echo.knee_tissue_cache, image_shape, knee_tissue_maps.CACHE_VERSION)
+    return excluded
+
+
 def build_manifest_loaders(cfg: DictConfig, image_shape: list, shuffle_seed=None):
     return build_manifest_dataloaders(
+        exclude_files=echo_train_excluded_files(cfg, image_shape),
         manifest=cfg.datasets.manifest,
         roots=dict(cfg.datasets.roots),
         classes=list(cfg.datasets.classes),

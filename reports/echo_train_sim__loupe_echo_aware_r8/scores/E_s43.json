@@ -1,0 +1,329 @@
+{
+  "name": "E_s43",
+  "run": "/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s43",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": {
+    "commit": "a4c8da784d4b827a2a3a276cfb4ac23e6621755d",
+    "branch": "exp/echo_train_sim__loupe_echo_aware_r8",
+    "dirty_tracked_files": [],
+    "started_at": "2026-12-06T21:16:04+00:00",
+    "argv": [
+      "train.py",
+      "sampler.sampler_type=loupe_2d",
+      "hydra.job.name=train_sequential",
+      "recon=varnet",
+      "datasets=fastmri_local_v1_flair",
+      "training.batch_size=16",
+      "training.seed=43",
+      "sampler.accelerations=[8.0]",
+      "misc.resolution=[320,320]",
+      "sampler.budget_over=acquired",
+      "training.num_step=1",
+      "training.num_epochs=100",
+      "training.lr_step_size=90",
+      "recon.num_cascades=6",
+      "recon.chans=18",
+      "recon.checkpoint_cascades=true",
+      "sampler.preselect_num=10",
+      "sampler.anatomy_conditioning=false",
+      "datasets.val_half=dev",
+      "echo_train.tissue_model=segmented",
+      "echo_train.enabled=true",
+      "output.run_name=etla_E_s43",
+      "output.out_dir=/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s43"
+    ]
+  },
+  "eval_code": {
+    "commit": "8c79d0f54e92fca29469167cd4f06f78a8770c6a",
+    "branch": "exp/echo_train_sim__loupe_echo_aware_r8",
+    "dirty_tracked_files": []
+  },
+  "echo_world": null,
+  "echo_train": {
+    "enabled": true,
+    "ordering": "linear_ky",
+    "dc": "divide",
+    "noise_scale": 1.0,
+    "echo_spacing_ms": 5.0,
+    "max_flip_deg": 180.0,
+    "reference_tissue_ms": [
+      1000.0,
+      100.0
+    ],
+    "tissue_model": "segmented",
+    "brain_segmentation": "fsl",
+    "brain_tissue_cache": "/export/scratch/bkadota/seqmri_cache/brain_tissue_fsl",
+    "knee_segmentation": "intensity",
+    "knee_tissue_cache": "/export/scratch/bkadota/seqmri_cache/knee_fluid",
+    "knee_tissues": {
+      "fluid": [
+        3620.0,
+        767.0
+      ]
+    },
+    "brain_tissues": {
+      "WM": [
+        1084.0,
+        69.0
+      ],
+      "GM": [
+        1820.0,
+        99.0
+      ],
+      "CSF": [
+        4309.0,
+        1886.0
+      ],
+      "extracerebral": [
+        null,
+        null
+      ]
+    },
+    "contrasts": {
+      "FLAIR": {
+        "tissue_ms": [
+          1084.0,
+          69.0
+        ],
+        "echo_train_length": 128,
+        "tissues": [
+          [
+            "other",
+            null,
+            null
+          ],
+          [
+            "WM",
+            1084.0,
+            69.0
+          ],
+          [
+            "GM",
+            1820.0,
+            99.0
+          ]
+        ]
+      },
+      "T2": {
+        "tissue_ms": [
+          1820.0,
+          99.0
+        ],
+        "echo_train_length": 128,
+        "tissues": [
+          [
+            "WM",
+            1084.0,
+            69.0
+          ],
+          [
+            "GM",
+            1820.0,
+            99.0
+          ],
+          [
+            "CSF",
+            4309.0,
+            1886.0
+          ]
+        ]
+      },
+      "knee-PD": {
+        "tissue_ms": [
+          1240.0,
+          37.0
+        ],
+        "echo_train_length": 40,
+        "tissues": [
+          [
+            "muscle",
+            1420.0,
+            32.0
+          ],
+          [
+            "cartilage",
+            1240.0,
+            37.0
+          ],
+          [
+            "fat",
+            371.0,
+            50.0
+          ]
+        ]
+      },
+      "knee-PDFS": {
+        "tissue_ms": [
+          1240.0,
+          37.0
+        ],
+        "echo_train_length": 40,
+        "tissues": [
+          [
+            "muscle",
+            1420.0,
+            32.0
+          ],
+          [
+            "cartilage",
+            1240.0,
+            37.0
+          ],
+          [
+            "fluid",
+            3620.0,
+            767.0
+          ]
+        ]
+      }
+    }
+  },
+  "options": {
+    "sampler_type": "loupe_2d",
+    "num_step": 1,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 43,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "l1"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 589,
+    "hash": "80c98341bc83cf48235d4cbf02277ccdf1e9914a"
+  },
+  "means": {
+    "psnr": {
+      "brain": 31.765402610921292,
+      "all": 31.765402610921292
+    },
+    "ssim": {
+      "brain": 0.8719892023399168,
+      "all": 0.8719892023399168
+    },
+    "nmse": {
+      "brain": 0.006234791752224526,
+      "all": 0.006234791752224526
+    },
+    "realised_fraction": {
+      "brain": 0.1250269841813879,
+      "all": 0.1250269841813879
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        8225.244482173175
+      ],
+      "all": [
+        8225.244482173175
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        8223.775891341256
+      ],
+      "all": [
+        8223.775891341256
+      ]
+    }
+  },
+  "donors": {
+    "matched": 515,
+    "unmatched": {
+      "brain": 74
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.8719892023399168,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  },
+  "swap_cost": {
+    "psnr": {
+      "brain": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 515,
+        "n_volumes": 34,
+        "n_left_out": 74
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 515,
+        "n_volumes": 34,
+        "n_left_out": 74
+      }
+    },
+    "ssim": {
+      "brain": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 515,
+        "n_volumes": 34,
+        "n_left_out": 74
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 515,
+        "n_volumes": 34,
+        "n_left_out": 74
+      }
+    },
+    "nmse": {
+      "brain": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 515,
+        "n_volumes": 34,
+        "n_left_out": 74
+      },
+      "all": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_slices": 515,
+        "n_volumes": 34,
+        "n_left_out": 74
+      }
+    }
+  },
+  "swap_null": {
+    "donor_final_mask_equals_own": 1.0,
+    "must_be_1_for_a_data_blind_twin": false
+  }
+}

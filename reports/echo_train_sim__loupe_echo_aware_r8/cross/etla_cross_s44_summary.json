@@ -1,0 +1,125 @@
+{
+  "name": "etla_cross_s44",
+  "platform": {
+    "device": "NVIDIA RTX A6000",
+    "torch": "2.6.0+cu124"
+  },
+  "eval_code": {
+    "commit": "3c3d0947a2ecd0e8488cd0877dcc5ce0c9bc5a43",
+    "branch": "exp/echo_train_sim__loupe_echo_aware_r8",
+    "dirty_tracked_files": []
+  },
+  "slices": {
+    "count": 589,
+    "hash": "80c98341bc83cf48235d4cbf02277ccdf1e9914a"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "echo_world": "/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s44",
+  "masks": {
+    "E_s44": "/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s44",
+    "U_s44_echo": "/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/U_s44"
+  },
+  "decoders": {
+    "E_s44": "/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s44",
+    "U_s44_echo": "/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/U_s44"
+  },
+  "reference": "/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/scores",
+  "diagonal_tolerance_db": 0.01,
+  "diagonal": {
+    "E_s44": {
+      "pooled_psnr_difference": 0.0,
+      "largest_slice_psnr_difference": 0.0,
+      "within_tolerance": true
+    },
+    "U_s44_echo": {
+      "pooled_psnr_difference": 0.0,
+      "largest_slice_psnr_difference": 0.0,
+      "within_tolerance": true
+    }
+  },
+  "pairs": {
+    "E_s44__via__E_s44": {
+      "means": {
+        "psnr": {
+          "brain": 31.79255918655007,
+          "all": 31.79255918655007
+        },
+        "ssim": {
+          "brain": 0.8725787702268747,
+          "all": 0.8725787702268747
+        },
+        "nmse": {
+          "brain": 0.006199585346003808,
+          "all": 0.006199585346003808
+        },
+        "realised_fraction": {
+          "brain": 0.12500517343523546,
+          "all": 0.12500517343523546
+        }
+      }
+    },
+    "E_s44__via__U_s44_echo": {
+      "means": {
+        "psnr": {
+          "brain": 28.864303109601316,
+          "all": 28.864303109601316
+        },
+        "ssim": {
+          "brain": 0.8472065712575864,
+          "all": 0.8472065712575864
+        },
+        "nmse": {
+          "brain": 0.011468931942061856,
+          "all": 0.011468931942061856
+        },
+        "realised_fraction": {
+          "brain": 0.12500517343523546,
+          "all": 0.12500517343523546
+        }
+      }
+    },
+    "U_s44_echo__via__E_s44": {
+      "means": {
+        "psnr": {
+          "brain": 31.77424646840638,
+          "all": 31.77424646840638
+        },
+        "ssim": {
+          "brain": 0.8709068452954086,
+          "all": 0.8709068452954086
+        },
+        "nmse": {
+          "brain": 0.006163626176274282,
+          "all": 0.006163626176274282
+        },
+        "realised_fraction": {
+          "brain": 0.1250282779133583,
+          "all": 0.1250282779133583
+        }
+      }
+    },
+    "U_s44_echo__via__U_s44_echo": {
+      "means": {
+        "psnr": {
+          "brain": 29.14005697603339,
+          "all": 29.14005697603339
+        },
+        "ssim": {
+          "brain": 0.847318830625698,
+          "all": 0.847318830625698
+        },
+        "nmse": {
+          "brain": 0.010656301503572519,
+          "all": 0.010656301503572519
+        },
+        "realised_fraction": {
+          "brain": 0.1250282779133583,
+          "all": 0.1250282779133583
+        }
+      }
+    }
+  }
+}

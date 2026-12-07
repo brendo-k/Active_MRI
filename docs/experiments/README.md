@@ -23,6 +23,7 @@ line yet: `exp/final_dc`, `exp/brain_varnet_scaling`, `exp/brain_varnet_width`, 
 | [adaptivity_levers](adaptivity_levers/) | `report/adaptivity_levers__adaptivity_levers_r8` | awaiting verdict |
 | [rss_extent](rss_extent/) | none | draft |
 | [sense_mask](sense_mask/) | none | draft |
+| [echo_train_sim](echo_train_sim/) | `feat/echo-train-sim` (simulator code, no experiment yet) | wired into SequentialSampling behind `echo_train.enabled` (2026-12-01): linear-ky order, designed trains, unweighted target, no noise |
 
 Old snapshot paths that reproduction scripts on `main` hard-code are symlinks to the renamed folders:
 `run-ml100-91932da` (used by `reports/final_dc/run.sh`), and `run-mls-0920f8b` and `run-mls-e61a166` (used by

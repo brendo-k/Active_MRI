@@ -1,0 +1,185 @@
+{
+ "readout": "Reads `scripts/launch/local/echo_train_sim__loupe_echo_aware_r8.sh cross` (every pair decoded in E_s<seed>'s echo\nworld, same draws as the scores). PSNR[m, d] = mask of run m decoded by run d's sensitivity net + VarNet, mean over\nslices and draws, dB. Per seed:\n  total      = PSNR[E, E] - PSNR[U, U]                    (the frozen Delta, reproduced)\n  VarNet     = PSNR[m, E] - PSNR[m, U], on either mask m  (swap the decoder, keep the mask)\n  mask       = PSNR[E, d] - PSNR[U, d], with either decoder d (swap the mask, keep the decoder)\n  interaction = PSNR[E, E] - PSNR[E, U] - PSNR[U, E] + PSNR[U, U]  (co-adaptation: each decoder suits its own mask)\ntotal = VarNet on U's mask + mask with E's VarNet = mask with U's VarNet + VarNet on E's mask.",
+ "per_seed": {
+  "42": {
+   "psnr_db": {
+    "mask E / VarNet E": 31.683233257870114,
+    "mask E / VarNet U": 28.76111559228298,
+    "mask U / VarNet E": 31.710473501014384,
+    "mask U / VarNet U": 29.363819737588205
+   },
+   "total_db": 2.319413520281909,
+   "varnet_on_U_mask_db": 2.346653763426179,
+   "varnet_on_E_mask_db": 2.922117665587134,
+   "mask_with_E_varnet_db": -0.027240243144269982,
+   "mask_with_U_varnet_db": -0.6027041453052249,
+   "interaction_db": 0.5754639021609549,
+   "slices_varnet_on_U_mask_positive": 0.7877758913412564,
+   "slices": 589
+  },
+  "43": {
+   "psnr_db": {
+    "mask E / VarNet E": 31.765402610921292,
+    "mask E / VarNet U": 28.899309640829348,
+    "mask U / VarNet E": 31.7438813842618,
+    "mask U / VarNet U": 29.23999000283777
+   },
+   "total_db": 2.5254126080835206,
+   "varnet_on_U_mask_db": 2.5038913814240296,
+   "varnet_on_E_mask_db": 2.8660929700919446,
+   "mask_with_E_varnet_db": 0.021521226659491077,
+   "mask_with_U_varnet_db": -0.340680362008424,
+   "interaction_db": 0.3622015886679151,
+   "slices_varnet_on_U_mask_positive": 0.831918505942275,
+   "slices": 589
+  },
+  "44": {
+   "psnr_db": {
+    "mask E / VarNet E": 31.79255918655007,
+    "mask E / VarNet U": 28.864303109601316,
+    "mask U / VarNet E": 31.77424646840638,
+    "mask U / VarNet U": 29.14005697603339
+   },
+   "total_db": 2.65250221051668,
+   "varnet_on_U_mask_db": 2.6341894923729896,
+   "varnet_on_E_mask_db": 2.9282560769487525,
+   "mask_with_E_varnet_db": 0.018312718143690176,
+   "mask_with_U_varnet_db": -0.27575386643207267,
+   "interaction_db": 0.29406658457576285,
+   "slices_varnet_on_U_mask_positive": 0.833616298811545,
+   "slices": 589
+  }
+ },
+ "across_seeds": {
+  "total_db": {
+   "mean": 2.4991094462940366,
+   "sd": 0.1680949467731603,
+   "values": [
+    2.319413520281909,
+    2.5254126080835206,
+    2.65250221051668
+   ]
+  },
+  "varnet_on_U_mask_db": {
+   "mean": 2.494911545741066,
+   "sd": 0.1439780432632462,
+   "values": [
+    2.346653763426179,
+    2.5038913814240296,
+    2.6341894923729896
+   ]
+  },
+  "varnet_on_E_mask_db": {
+   "mean": 2.905488904209277,
+   "sd": 0.03425565270497712,
+   "values": [
+    2.922117665587134,
+    2.8660929700919446,
+    2.9282560769487525
+   ]
+  },
+  "mask_with_E_varnet_db": {
+   "mean": 0.004197900552970424,
+   "sd": 0.027273453962970002,
+   "values": [
+    -0.027240243144269982,
+    0.021521226659491077,
+    0.018312718143690176
+   ]
+  },
+  "mask_with_U_varnet_db": {
+   "mean": -0.4063794579152405,
+   "sd": 0.17309361517987254,
+   "values": [
+    -0.6027041453052249,
+    -0.340680362008424,
+    -0.27575386643207267
+   ]
+  },
+  "interaction_db": {
+   "mean": 0.4105773584682109,
+   "sd": 0.1468035214627489,
+   "values": [
+    0.5754639021609549,
+    0.3622015886679151,
+    0.29406658457576285
+   ]
+  }
+ },
+ "psnr_db_across_seeds": {
+  "mask E / VarNet E": {
+   "mean": 31.74706501844716,
+   "sd": 0.0569231072917157,
+   "values": [
+    31.683233257870114,
+    31.765402610921292,
+    31.79255918655007
+   ]
+  },
+  "mask E / VarNet U": {
+   "mean": 28.84157611423788,
+   "sd": 0.07184557051131352,
+   "values": [
+    28.76111559228298,
+    28.899309640829348,
+    28.864303109601316
+   ]
+  },
+  "mask U / VarNet E": {
+   "mean": 31.74286711789419,
+   "sd": 0.03189857982251629,
+   "values": [
+    31.710473501014384,
+    31.7438813842618,
+    31.77424646840638
+   ]
+  },
+  "mask U / VarNet U": {
+   "mean": 29.24795557215312,
+   "sd": 0.1120938494545871,
+   "values": [
+    29.363819737588205,
+    29.23999000283777,
+    29.14005697603339
+   ]
+  }
+ },
+ "diagonal_checks": {
+  "42": {
+   "E_s42": {
+    "pooled_psnr_difference": 0.0,
+    "largest_slice_psnr_difference": 0.0,
+    "within_tolerance": true
+   },
+   "U_s42_echo": {
+    "pooled_psnr_difference": 0.0,
+    "largest_slice_psnr_difference": 0.0,
+    "within_tolerance": true
+   }
+  },
+  "43": {
+   "E_s43": {
+    "pooled_psnr_difference": 0.0,
+    "largest_slice_psnr_difference": 0.0,
+    "within_tolerance": true
+   },
+   "U_s43_echo": {
+    "pooled_psnr_difference": 0.0,
+    "largest_slice_psnr_difference": 0.0,
+    "within_tolerance": true
+   }
+  },
+  "44": {
+   "E_s44": {
+    "pooled_psnr_difference": 0.0,
+    "largest_slice_psnr_difference": 0.0,
+    "within_tolerance": true
+   },
+   "U_s44_echo": {
+    "pooled_psnr_difference": 0.0,
+    "largest_slice_psnr_difference": 0.0,
+    "within_tolerance": true
+   }
+  }
+ }
+}

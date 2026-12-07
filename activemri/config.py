@@ -134,6 +134,7 @@ class TrainConfig:
     virtual_coils: int = 4  # sampler_input='seqmri': ACS-compressed virtual coils of the measured and predicted k-space the residual reads
     seqmri_union_route: bool = False  # seqmri_2d: the final mask keeps every step's straight-through increment (seqmri_lr_bias_r8 addendum)
     seqmri_step_bias: bool = False  # seqmri_2d: one learned logit map per step, zero at the start, added before the softplus (seqmri_lr_bias_r8)
+    echo_train: Optional[Dict] = None  # the echo_train config block (configs/config.yaml): SPACE echo-train weighting of each step's samples; None or enabled: false = off
     seqmri_input_scale: str = 'raw'  # seqmri_2d: 'raw' real and imaginary k-space over the ACS peak (kscr3), or 'signed_log' of them (fscr1)
     data_channels: List[str] = field(default_factory=lambda: ['image', 'kspace'])  # seq_adapt_2d: the measured-data channels the residual reads; the others get the twin's fixed values
     save_epochs: List[int] = field(default_factory=list)  # also keep epoch_NNN.pt (weights only) after these 1-indexed epochs

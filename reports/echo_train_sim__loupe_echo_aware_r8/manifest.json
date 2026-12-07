@@ -1,0 +1,621 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-07T19:55:54+00:00",
+  "code": {
+    "produced_at": "39733e0138cea48b1323367c21d047ff297900db",
+    "produced_at_subject": "echo_train_sim__loupe_echo_aware_r8: cross-decode summary script (mask vs VarNet share)",
+    "head": "39733e0138cea48b1323367c21d047ff297900db",
+    "branch": "exp/echo_train_sim__loupe_echo_aware_r8",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "scripts/launch/local/echo_train_sim__loupe_echo_aware_r8.sh",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/eval/echo_train_sim__loupe_echo_aware_r8_summary.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/plots/echo_train_sim__loupe_echo_aware_r8_curves.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/plots/echo_train_sim__loupe_echo_aware_r8_recons.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/eval/echo_train_sim__loupe_echo_aware_r8_tissue.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/eval/echo_train_sim__loupe_echo_aware_r8_cross_summary.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/plots/echo_train_sim__loupe_echo_aware_r8_ordering.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/fastmri_local_v1/manifest.csv",
+      "roots": {
+        "local_batch2": "/export/scratch/bkadota/fastmri_knee/batch2",
+        "hpc": "/export/scratch/bkadota/fastmri_raw/{anatomy}"
+      },
+      "train_tier": "S",
+      "limit_volumes": 1,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": null,
+      "val_half": "dev",
+      "train_slice_stride": 1,
+      "condition_classes": [
+        "brain"
+      ],
+      "classes": [
+        "FLAIR"
+      ],
+      "anatomy": [
+        "brain"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "local tier S FLAIR (fastmri_local_v1_flair), 2 QC-failing volumes dropped: train 79 volumes / 1,196 slices; every score and cross-decode on all val, 39 volumes / 589 slices, 2 mask draws per slice; trainer val on the dev half, 19 volumes / 291 slices. Scores at run state 2 (8c79d0f), cross-decodes at run state 3 (3c3d094), both via scripts/eval/eval_multistep_adaptivity.py through the launcher; runs trained at a4c8da7."
+  },
+  "runs": [
+    {
+      "name": "etla_E_s42",
+      "path": "checkpoints/etla_E_s42",
+      "config_sha256": "e6cac4bb1b9fb280",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "datasets.val_half=dev",
+        "echo_train.tissue_model=segmented",
+        "echo_train.enabled=true",
+        "output.run_name=etla_E_s42",
+        "output.out_dir=/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s42"
+      ],
+      "wandb_run_id": "3jhi0ncu",
+      "trained_at_commit": "a4c8da784d4b827a2a3a276cfb4ac23e6621755d",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-06T20:13:17+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-06T21:03:37+00:00"
+        }
+      }
+    },
+    {
+      "name": "etla_E_s43",
+      "path": "checkpoints/etla_E_s43",
+      "config_sha256": "7876e20e0b547ac9",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "datasets.val_half=dev",
+        "echo_train.tissue_model=segmented",
+        "echo_train.enabled=true",
+        "output.run_name=etla_E_s43",
+        "output.out_dir=/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s43"
+      ],
+      "wandb_run_id": "2jyb5n0k",
+      "trained_at_commit": "a4c8da784d4b827a2a3a276cfb4ac23e6621755d",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-06T23:01:21+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-07T00:12:41+00:00"
+        }
+      }
+    },
+    {
+      "name": "etla_E_s44",
+      "path": "checkpoints/etla_E_s44",
+      "config_sha256": "b4f45975133617c6",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "datasets.val_half=dev",
+        "echo_train.tissue_model=segmented",
+        "echo_train.enabled=true",
+        "output.run_name=etla_E_s44",
+        "output.out_dir=/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/E_s44"
+      ],
+      "wandb_run_id": "9ta0lihi",
+      "trained_at_commit": "a4c8da784d4b827a2a3a276cfb4ac23e6621755d",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-07T01:13:53+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-07T02:36:41+00:00"
+        }
+      }
+    },
+    {
+      "name": "etla_U_s42",
+      "path": "checkpoints/etla_U_s42",
+      "config_sha256": "9ca5f320289700db",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "datasets.val_half=dev",
+        "echo_train.tissue_model=segmented",
+        "echo_train.enabled=false",
+        "output.run_name=etla_U_s42",
+        "output.out_dir=/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/U_s42"
+      ],
+      "wandb_run_id": "w3cxvhq0",
+      "trained_at_commit": "a4c8da784d4b827a2a3a276cfb4ac23e6621755d",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-06T21:00:57+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-06T21:14:52+00:00"
+        }
+      }
+    },
+    {
+      "name": "etla_U_s43",
+      "path": "checkpoints/etla_U_s43",
+      "config_sha256": "03798e13cc6d673f",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "datasets.val_half=dev",
+        "echo_train.tissue_model=segmented",
+        "echo_train.enabled=false",
+        "output.run_name=etla_U_s43",
+        "output.out_dir=/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/U_s43"
+      ],
+      "wandb_run_id": "qjxuuavn",
+      "trained_at_commit": "a4c8da784d4b827a2a3a276cfb4ac23e6621755d",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-06T22:54:23+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-06T23:40:03+00:00"
+        }
+      }
+    },
+    {
+      "name": "etla_U_s44",
+      "path": "checkpoints/etla_U_s44",
+      "config_sha256": "97db08a98d5b0c20",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "datasets.val_half=dev",
+        "echo_train.tissue_model=segmented",
+        "echo_train.enabled=false",
+        "output.run_name=etla_U_s44",
+        "output.out_dir=/export/scratch/bkadota/echo_train_sim__loupe_echo_aware_r8/runs/U_s44"
+      ],
+      "wandb_run_id": "ko7wmwgg",
+      "trained_at_commit": "a4c8da784d4b827a2a3a276cfb4ac23e6621755d",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-07T02:31:20+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816332,
+          "modified": "2026-12-07T02:52:55+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "scripts/launch/local/echo_train_sim__loupe_echo_aware_r8.sh score 0 42 43 44",
+    "mkdir -p $REPORT/scores && cp \"$EXP_DIR\"/scores/{E,U}_s4[234]*.{json,npz} $REPORT/scores/",
+    "scripts/launch/local/echo_train_sim__loupe_echo_aware_r8.sh cross 0 42 43 44",
+    "mkdir -p $REPORT/cross && cp \"$EXP_DIR\"/cross/*__via__*.{json,npz} \"$EXP_DIR\"/cross/etla_cross_s4[234]_summary.json $REPORT/cross/",
+    ".venv/bin/python scripts/eval/echo_train_sim__loupe_echo_aware_r8_summary.py --runs \"$EXP_DIR/runs\" --scores $REPORT/scores --report $REPORT",
+    ".venv/bin/python scripts/plots/echo_train_sim__loupe_echo_aware_r8_curves.py --runs \"$EXP_DIR/runs\" --report $REPORT",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python scripts/plots/echo_train_sim__loupe_echo_aware_r8_recons.py --runs \"$EXP_DIR/runs\" --scores $REPORT/scores --report $REPORT --seed 42",
+    ".venv/bin/python scripts/eval/echo_train_sim__loupe_echo_aware_r8_tissue.py --runs \"$EXP_DIR/runs\" --scores $REPORT/scores --report $REPORT",
+    ".venv/bin/python scripts/eval/echo_train_sim__loupe_echo_aware_r8_cross_summary.py --cross $REPORT/cross --report $REPORT",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python scripts/plots/echo_train_sim__loupe_echo_aware_r8_ordering.py --runs \"$EXP_DIR/runs\" --scores $REPORT/scores --out $REPORT/figures/ordering_s42.png --seed 42 --index 23"
+  ],
+  "results": [
+    {
+      "path": "cross/E_s42__via__E_s42.json",
+      "bytes": 1364,
+      "sha256": "814560c76eae3078"
+    },
+    {
+      "path": "cross/E_s42__via__E_s42.npz",
+      "bytes": 27007,
+      "sha256": "a20a664600985fc6"
+    },
+    {
+      "path": "cross/E_s42__via__U_s42_echo.json",
+      "bytes": 1372,
+      "sha256": "3b60b3055fb50666"
+    },
+    {
+      "path": "cross/E_s42__via__U_s42_echo.npz",
+      "bytes": 26985,
+      "sha256": "94f26a79d5fc57db"
+    },
+    {
+      "path": "cross/E_s43__via__E_s43.json",
+      "bytes": 1362,
+      "sha256": "14ff579581b94a85"
+    },
+    {
+      "path": "cross/E_s43__via__E_s43.npz",
+      "bytes": 27017,
+      "sha256": "cbb60dcc330fdfc8"
+    },
+    {
+      "path": "cross/E_s43__via__U_s43_echo.json",
+      "bytes": 1372,
+      "sha256": "d6b0d50a8e0377a8"
+    },
+    {
+      "path": "cross/E_s43__via__U_s43_echo.npz",
+      "bytes": 27030,
+      "sha256": "2d7a5fcb0779fc77"
+    },
+    {
+      "path": "cross/E_s44__via__E_s44.json",
+      "bytes": 1362,
+      "sha256": "c270732b513f3e7e"
+    },
+    {
+      "path": "cross/E_s44__via__E_s44.npz",
+      "bytes": 27006,
+      "sha256": "3767cf50caa4a9c2"
+    },
+    {
+      "path": "cross/E_s44__via__U_s44_echo.json",
+      "bytes": 1374,
+      "sha256": "49b8d2f97703827b"
+    },
+    {
+      "path": "cross/E_s44__via__U_s44_echo.npz",
+      "bytes": 26999,
+      "sha256": "58ae9c796306e032"
+    },
+    {
+      "path": "cross/U_s42_echo__via__E_s42.json",
+      "bytes": 1374,
+      "sha256": "0ff25a8c5dda496b"
+    },
+    {
+      "path": "cross/U_s42_echo__via__E_s42.npz",
+      "bytes": 26933,
+      "sha256": "0505a5ba121d1660"
+    },
+    {
+      "path": "cross/U_s42_echo__via__U_s42_echo.json",
+      "bytes": 1382,
+      "sha256": "2eab50ad2d80f7f1"
+    },
+    {
+      "path": "cross/U_s42_echo__via__U_s42_echo.npz",
+      "bytes": 26932,
+      "sha256": "5d35c3bc8506c1d0"
+    },
+    {
+      "path": "cross/U_s43_echo__via__E_s43.json",
+      "bytes": 1368,
+      "sha256": "4efd02659e4b9713"
+    },
+    {
+      "path": "cross/U_s43_echo__via__E_s43.npz",
+      "bytes": 27003,
+      "sha256": "61c94b4651eafaf6"
+    },
+    {
+      "path": "cross/U_s43_echo__via__U_s43_echo.json",
+      "bytes": 1382,
+      "sha256": "625bfeda1a076948"
+    },
+    {
+      "path": "cross/U_s43_echo__via__U_s43_echo.npz",
+      "bytes": 26952,
+      "sha256": "e3b654a494f825e6"
+    },
+    {
+      "path": "cross/U_s44_echo__via__E_s44.json",
+      "bytes": 1370,
+      "sha256": "151a4fac56c4cbf1"
+    },
+    {
+      "path": "cross/U_s44_echo__via__E_s44.npz",
+      "bytes": 26998,
+      "sha256": "16491dda0f5919de"
+    },
+    {
+      "path": "cross/U_s44_echo__via__U_s44_echo.json",
+      "bytes": 1378,
+      "sha256": "181cb4fc2993a334"
+    },
+    {
+      "path": "cross/U_s44_echo__via__U_s44_echo.npz",
+      "bytes": 27018,
+      "sha256": "a15f877ab5ea8fee"
+    },
+    {
+      "path": "cross/etla_cross_s42_summary.json",
+      "bytes": 3315,
+      "sha256": "eb32e699fdb6f1b7"
+    },
+    {
+      "path": "cross/etla_cross_s43_summary.json",
+      "bytes": 3307,
+      "sha256": "9ce14baa6f4eb173"
+    },
+    {
+      "path": "cross/etla_cross_s44_summary.json",
+      "bytes": 3307,
+      "sha256": "a3d13a773e70ec72"
+    },
+    {
+      "path": "cross.json",
+      "bytes": 5160,
+      "sha256": "14689a884de3763b"
+    },
+    {
+      "path": "curves.json",
+      "bytes": 78889,
+      "sha256": "baebe841a71a651c"
+    },
+    {
+      "path": "figures/curves.png",
+      "bytes": 141819,
+      "sha256": "521708c268519a68"
+    },
+    {
+      "path": "figures/masks.png",
+      "bytes": 2340160,
+      "sha256": "dce73049b2044fce"
+    },
+    {
+      "path": "figures/ordering_s42.png",
+      "bytes": 417509,
+      "sha256": "1583f6c2497f2c3c"
+    },
+    {
+      "path": "figures/recons_s42.png",
+      "bytes": 1453406,
+      "sha256": "20d9b1497d5fca54"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 5865,
+      "sha256": "4dd788a687114026"
+    },
+    {
+      "path": "recons_s42.json",
+      "bytes": 627,
+      "sha256": "e7b31526b55b3205"
+    },
+    {
+      "path": "scores/E_s42.json",
+      "bytes": 6689,
+      "sha256": "397a887b91bd39ae"
+    },
+    {
+      "path": "scores/E_s42.npz",
+      "bytes": 47114,
+      "sha256": "75232291b0f36a79"
+    },
+    {
+      "path": "scores/E_s43.json",
+      "bytes": 6687,
+      "sha256": "fb032ee7f50dcc8a"
+    },
+    {
+      "path": "scores/E_s43.npz",
+      "bytes": 47158,
+      "sha256": "ee0208c22e96c51c"
+    },
+    {
+      "path": "scores/E_s44.json",
+      "bytes": 6687,
+      "sha256": "16d3a0f968a37016"
+    },
+    {
+      "path": "scores/E_s44.npz",
+      "bytes": 47105,
+      "sha256": "a3af26378d0781a8"
+    },
+    {
+      "path": "scores/U_s42_echo.json",
+      "bytes": 6760,
+      "sha256": "7de6419017d865f2"
+    },
+    {
+      "path": "scores/U_s42_echo.npz",
+      "bytes": 46977,
+      "sha256": "41bbb6cb24ed784a"
+    },
+    {
+      "path": "scores/U_s42_off.json",
+      "bytes": 6695,
+      "sha256": "c61f9977d77bce54"
+    },
+    {
+      "path": "scores/U_s42_off.npz",
+      "bytes": 47089,
+      "sha256": "bcf48285d8b1d160"
+    },
+    {
+      "path": "scores/U_s43_echo.json",
+      "bytes": 6761,
+      "sha256": "e16661397af982e3"
+    },
+    {
+      "path": "scores/U_s43_echo.npz",
+      "bytes": 47025,
+      "sha256": "f33291cc3d6ac826"
+    },
+    {
+      "path": "scores/U_s43_off.json",
+      "bytes": 6693,
+      "sha256": "135e196d3b80a982"
+    },
+    {
+      "path": "scores/U_s43_off.npz",
+      "bytes": 47041,
+      "sha256": "6d160a387f78c161"
+    },
+    {
+      "path": "scores/U_s44_echo.json",
+      "bytes": 6756,
+      "sha256": "ddcfd7008ee43d53"
+    },
+    {
+      "path": "scores/U_s44_echo.npz",
+      "bytes": 47117,
+      "sha256": "ee2743425f2816e7"
+    },
+    {
+      "path": "scores/U_s44_off.json",
+      "bytes": 6691,
+      "sha256": "a5170f6660ca7a4c"
+    },
+    {
+      "path": "scores/U_s44_off.npz",
+      "bytes": 47081,
+      "sha256": "a23ec1dc038e7cf2"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 6415,
+      "sha256": "79dcec407dc97a65"
+    },
+    {
+      "path": "tissue.json",
+      "bytes": 1762,
+      "sha256": "fb0c21f04c43a1d7"
+    },
+    {
+      "path": "tissue.npz",
+      "bytes": 98066,
+      "sha256": "0722a9dbfd671374"
+    }
+  ]
+}

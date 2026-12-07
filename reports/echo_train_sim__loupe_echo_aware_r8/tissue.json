@@ -1,0 +1,66 @@
+{
+ "readout": "per-slice Delta = PSNR(E) - PSNR(U echo world), mean over draws and the 3 seeds, dB; tissue share = sum of the soft FSL map over the metric mask / metric-mask area",
+ "post_hoc": true,
+ "spearman_delta_vs_share": {
+  "WM": 0.6826318314727691,
+  "GM": 0.7119154404013627,
+  "CSF": 0.4925187294566181,
+  "extracerebral": -0.7214393478032345
+ },
+ "mean_share": {
+  "WM": 0.2135983109474182,
+  "GM": 0.14275451004505157,
+  "CSF": 0.08181833475828171,
+  "extracerebral": 0.5618287920951843
+ },
+ "delta_by_brain_share": [
+  {
+   "brain_share": "[0.00, 0.01)",
+   "slices": 130,
+   "mean_delta_db": -0.1463954289754232,
+   "share_delta_above_1db": 0.0
+  },
+  {
+   "brain_share": "[0.01, 0.20)",
+   "slices": 14,
+   "mean_delta_db": 0.9439125742231097,
+   "share_delta_above_1db": 0.42857142857142855
+  },
+  {
+   "brain_share": "[0.20, 0.40)",
+   "slices": 68,
+   "mean_delta_db": 2.152463370678472,
+   "share_delta_above_1db": 0.75
+  },
+  {
+   "brain_share": "[0.40, 0.60)",
+   "slices": 133,
+   "mean_delta_db": 2.913715556151885,
+   "share_delta_above_1db": 0.7894736842105263
+  },
+  {
+   "brain_share": "[0.60, 1.01)",
+   "slices": 244,
+   "mean_delta_db": 3.868444325493984,
+   "share_delta_above_1db": 0.9795081967213115
+  }
+ ],
+ "maps_empty": {
+  "definition": "WM + GM + CSF cover < 0.01 of the metric mask (no brain: the slice reads option A weights)",
+  "slices": 130,
+  "volumes": 39,
+  "mean_delta_db": -0.1463954289754232,
+  "per_seed_delta_db": {
+   "42": -0.22874727982741136,
+   "43": -0.12429348872258113,
+   "44": -0.08614551837627704
+  },
+  "per_seed_delta_db_other_slices": {
+   "42": 3.041114836217012,
+   "43": 3.275874029836883,
+   "44": 3.42815407273037
+  },
+  "mean_delta_db_other_slices": 3.2483809795947547
+ },
+ "slices": 589
+}
