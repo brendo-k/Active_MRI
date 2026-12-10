@@ -362,8 +362,8 @@ class Sequential_Trainer:
     def _check_flat_mask_options(self, options):
         if options.flat_mask_fraction <= 0:
             return
-        if options.sampler_type != 'loupe_2d':
-            raise ValueError(f"flat_mask_fraction needs sampler_type=loupe_2d, got {options.sampler_type!r}")
+        if options.sampler_type not in FLAT_MASK_SAMPLERS:
+            raise ValueError(f"flat_mask_fraction needs sampler_type in {FLAT_MASK_SAMPLERS}, got {options.sampler_type!r}")
         if options.mask_train_mode != 'straight_through' or options.freeze_recon:
             raise ValueError("flat_mask_fraction trains the reconstructor on flat-mask batches, so it needs "
                              "mask_train_mode=straight_through and an unfrozen reconstructor")
@@ -1232,6 +1232,7 @@ def _sampler_type(options: TrainConfig) -> str:
 POSITION_ADAM_EPS = 1e-16
 GRADIENT_GROUPS = ('sampler', 'reconstructor', 'sensetivity_net')
 FLAT_MASK_SEED = 9_173  # offset of the flat-mask batch generator's seed from training.seed
+FLAT_MASK_SAMPLERS = ("loupe_2d", "seqmri_2d")  # the samplers whose forward draws a flat map on a flat_draw batch
 SATURATED_LOGIT = math.log(99)  # |slope * w| beyond this puts the mask probability outside [0.01, 0.99]
 
 

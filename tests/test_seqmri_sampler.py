@@ -169,3 +169,25 @@ def test_every_nth_slice_keeps_the_middle_of_each_run_of_each_volume():
     dataset = SimpleNamespace(examples=[('a', s) for s in range(7)] + [('b', s) for s in range(10, 13)])
     _every_nth_slice(dataset, 3)
     assert dataset.examples == [('a', 1), ('a', 4), ('b', 11)]
+
+
+def test_a_flat_draw_batch_skips_the_sampler_and_its_in_loop_reconstructions_and_trains_only_the_reconstructor():
+    arm = seqmri_model(seqmri_input_scale='signed_log')
+    arm.train()
+    arm.sampler.flat_draw = True
+    kspace, maps, target = data()
+    other, _, _ = data(seed=7)
+    other = other * (kspace.abs().sum(dim=(1, 4), keepdim=True) > 0)
+    arm.reconstructor.calls = 0
+    forward = arm(target, kspace, anatomy_labels=LABELS, sense_maps=maps, thresholds=thresholds())
+    assert arm.reconstructor.calls == 1
+    forward['output'].abs().mean().backward()
+    assert all(p.grad is None for p in arm.sampler.mask_net.parameters())
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in arm.reconstructor.parameters())
+    with torch.no_grad():
+        swapped = arm(target, other, anatomy_labels=LABELS, sense_maps=maps, thresholds=thresholds())
+    assert all(torch.equal(a, b) for a, b in zip(forward['masks'], swapped['masks']))
+    arm.sampler.flat_draw = False
+    with torch.no_grad():
+        learned = arm(target, kspace, anatomy_labels=LABELS, sense_maps=maps, thresholds=thresholds())
+    assert arm.reconstructor.calls > 2 and not torch.equal(learned['masks'][-1], forward['masks'][-1])

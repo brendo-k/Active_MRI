@@ -841,7 +841,7 @@ class SequentialSampling(nn.Module):
         predicted = None  # 'seqmri': the coil k-space predicted by the latest in-loop reconstruction
         for i in range(self.num_step):
             observed = full_kspace * mask.detach().unsqueeze(-1)
-            if i in self.recon_steps:
+            if i in self.recon_steps and not self._flat_draw_batch():
                 predicted = self._in_loop_prediction(full_kspace, mask if self.seqmri_routes else mask.detach(),
                                                      sense_maps, header[0], anatomy_labels)
             sampled = self._sample(
@@ -867,6 +867,11 @@ class SequentialSampling(nn.Module):
         return {'mask': mask, 'masks': masks, 'details': details,
                 'anatomy_logits': torch.stack(anatomy_logits).mean(dim=0) if anatomy_logits else None,
                 'reinforce_logp': reinforce_logp, 'reinforce_entropy': reinforce_entropy}
+
+    def _flat_draw_batch(self):
+        """Whether this training batch draws every step from a flat map (flat_mask_fraction), so the sampler, and the
+        in-loop reconstructions only it reads, are skipped."""
+        return self.training and self.sampler.flat_draw
 
     def _step_header(self, full_kspace, calibration_mask):
         """What every step of a `reads_context` sampler reads besides its mask and data: (acquired extent [B, 1, H, W],
