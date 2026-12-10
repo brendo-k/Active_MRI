@@ -54,8 +54,9 @@ RUNS = [  # (short name, run directory name, which runs folder)
     ('F', 'F_4_s42_rot15_tF', 'runs'), ('Fb', 'Fb_4_s42_rot15_tF', 'runs'), ('L', 'L_1_s42_rot15_tF', 'runs'),
     ('F_lrs', 'F_4_s42_lrs_tF', 'lr_bias'), ('Fb_lrs', 'Fb_4_s42_lrs_tF', 'lr_bias'),
     ('L_fscr1', 'L_1_s42_fscr1_tF', 'fscr1'),
+    ('F_1e5', 'F_4_s42_rot15_lrs1e5', 'runs'),
 ]
-PAIRS = [('F', 'Fb'), ('F_lrs', 'Fb_lrs')]
+PAIRS = [('F', 'Fb'), ('F_lrs', 'Fb_lrs'), ('F_1e5', 'Fb')]  # F_1e5 has no own twin: Fb at 1e-4 stands in
 
 
 def parse_args():
