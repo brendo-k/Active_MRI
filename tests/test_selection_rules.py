@@ -184,3 +184,24 @@ def test_nested_blue_noise_steps_meet_each_budget_and_fill_the_earlier_gaps():
         assert new.sum().item() == pytest.approx(0.05 * GRID * GRID, rel=0.1)
         taken, consumed = taken + new, consumed + p * (1 - consumed)
     assert adjacent_pairs(taken[0, 0]) <= 0.2 * adjacent_pairs((torch.rand(GRID, GRID, generator=torch.Generator().manual_seed(3)) < 0.2).float())
+
+
+def test_blue_noise_takes_exactly_the_budget_even_when_p_follows_the_thresholds():
+    sampler = loupe("blue_noise").eval()
+    old_mask = torch.zeros(2, 1, GRID, GRID)
+    with torch.no_grad():  # high p where the threshold map is low: an independent draw's count would overshoot
+        sampler.mask_net.mask.copy_((1 - sampler.blue_noise).view_as(sampler.mask_net.mask))
+    mask, *_ = sampler(torch.randn(2, GRID, GRID, 2), old_mask, budget=torch.tensor([100.0, 60.0]))
+    assert mask.flatten(1).sum(1).tolist() == [100.0, 60.0]
+
+
+def test_seqmri_blue_noise_steps_take_exactly_their_budgets():
+    sampling_model = model(sampler_type='seqmri_2d', num_step=4, sampler_chans=4, sampler_depth=2,
+                           selection='blue_noise').eval()
+    kspace, maps, _ = data()
+    with torch.no_grad():
+        masks, _ = sampling_model.sample_trajectory(kspace, LABELS, sense_maps=maps)
+        calibration, valid = sampling_model._initial_masks(kspace)
+        budget = (sampling_model.mask_budget(calibration, valid) / 4).round()
+    for before, after in zip([calibration] + masks[:-1], masks):
+        assert torch.equal((after - before).flatten(1).sum(1), budget)

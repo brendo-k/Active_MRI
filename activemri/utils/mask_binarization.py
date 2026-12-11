@@ -207,3 +207,25 @@ def topk_per_slice(scores, budget, available):
     chosen = torch.zeros_like(ranked).scatter_(1, order, keep.to(ranked.dtype)).view_as(scores)
     chosen = chosen * (available > 0).to(chosen.dtype)
     return chosen + (scores - scores.detach())
+
+
+COUNT_BISECTION_STEPS = 40
+
+
+def count_matching_scale(probabilities, threshold, budget, available):
+    """[B] factors s such that min(1, s * p) > threshold takes round(budget) of the `available` locations (`budget` a
+    count, or one per slice), the closest count from above where ties prevent an exact match. With a fixed threshold
+    map (blue noise) a data-dependent p can correlate with the thresholds, so the count is no longer sum(p); this puts
+    it back on the budget. Found by bisection on log s; carries no gradient."""
+    batch = probabilities.shape[0]
+    target = _per_slice(budget, batch, probabilities).round()
+    p = probabilities.detach().flatten(1) * (available.expand_as(probabilities).flatten(1) > 0)
+    t = threshold.detach().expand_as(probabilities).flatten(1)
+    low = torch.full((batch,), -12.0, device=p.device, dtype=p.dtype)
+    high = torch.full((batch,), 12.0, device=p.device, dtype=p.dtype)
+    for _ in range(COUNT_BISECTION_STEPS):
+        middle = 0.5 * (low + high)
+        count = ((p * middle.exp()[:, None]).clamp(max=1) > t).sum(1)
+        enough = count >= target
+        low, high = torch.where(enough, low, middle), torch.where(enough, middle, high)
+    return high.exp()

@@ -21,7 +21,7 @@ from activemri.samplers.smooth_adapt import SmoothAdaptiveMask
 from activemri.utils.blue_noise import blue_noise_thresholds, shifted
 from activemri.utils.image_processing import ifft_2d_img
 from activemri.utils.mask_binarization import (
-    RescaleProbMap, capped_probabilities, logit_scores, stratified_thresholds, threshold_random_mask, topk_per_slice,
+    RescaleProbMap, capped_probabilities, count_matching_scale, logit_scores, stratified_thresholds, threshold_random_mask, topk_per_slice,
     topk_straight_through)
 
 
@@ -603,6 +603,9 @@ class Sampler(nn.Module):
             threshold = self.blue_noise_maps(len(samp_prob_unscaled), samp_prob_unscaled.device).to(samp_prob_unscaled.dtype)
 
         samp_prob = self.rescale(samp_prob_unscaled, sparsity, available)
+        if self.selection == "blue_noise":
+            scale = count_matching_scale(samp_prob, threshold, budget, available)
+            samp_prob = (samp_prob * scale.view(-1, *[1] * (samp_prob.dim() - 1))).clamp(max=1)
         if self.exact_budget:
             binary_mask = topk_straight_through(samp_prob, int(round(single_budget(budget, self.sampler_type))), available)
         else:
