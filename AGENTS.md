@@ -29,6 +29,10 @@ Main operating point is R=8, E2E VarNet reconstructor (6 cascades x 18 channels;
 - `reports/<name>/` — one folder per experiment write-up (use the `experiment-report` skill).
 - `docs/` — design notes.
 
+## Tools
+
+- **Volume viewer** (`/home/bkadota/code/loupe/viewer/`, see its `README.md`): browser tool to scroll and compare volumes (mag/phase/real/imag/log k-space, per coil; scanner parameters from the ISMRMRD header) with synced zoom, windowing, and diff panels vs a reference (NRMSE/PSNR per slice). Run on Yippee with `/export/scratch/bkadota/envs/dl/bin/python /home/bkadota/code/loupe/viewer/serve.py` (defaults: FLAIR raw + ESPIRiT v1/v2), then on the laptop `ssh -N -L 8765:localhost:8765 yippee.radiology.ucsf.edu` → http://localhost:8765. Already running in tmux session `viewer` on Yippee. Add methods from the page (**+ source**: pick a folder, searched recursively, saved across restarts) or with `--source NAME[:flipv|fliph|rot90|rot180|rot270]=DIR`; files are matched by stem, saved as `<stem>.npy` of shape `(slices, H, W)` (complex or real, images not k-space). Use `--glob '*'` for non-FLAIR. For VarNet outputs set readout=decimate and use `RSS image` from raw as ground truth; ESPIRiT caches are a centered vertical flip of raw recon (`:flipv` is on by default).
+
 ## Conventions
 
 - Python env: uv (`pyproject.toml`, Python 3.13); activate the env before running anything.
