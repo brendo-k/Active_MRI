@@ -21,6 +21,7 @@ from activemri.samplers.fixed_mask import FileMaskPolicy
 from activemri.samplers.ppo import PPOMaskPolicy
 from activemri.samplers.sampler import Sampler, is_line_constrained
 from activemri.samplers.seq_adapt import StepContext, acs_compression, calibration_peaks
+from activemri.utils.blue_noise import nested_step_threshold
 from activemri.utils.image_processing import fft_2d_img as torch_fft2
 from activemri.utils.image_processing import ifft_2d_img as torch_ifft2
 from activemri.utils.util import compute_gaussian_nll_loss, compute_psnr_torch, compute_ssim_torch
@@ -107,6 +108,9 @@ class SequentialSampling(nn.Module):
             selection='bernoulli',
             dcm_vd_power=4.0,
             dcm_tau=5.0,
+            capped_tau=1.0,
+            pair_kernel_size=9,
+            pair_rounds=4,
             ppo_policy=None,
             fixed_mask_path=None,
             loupe_vd_init_power=0.0,
@@ -295,6 +299,9 @@ class SequentialSampling(nn.Module):
             selection=selection,
             dcm_vd_power=dcm_vd_power,
             dcm_tau=dcm_tau,
+            capped_tau=capped_tau,
+            pair_kernel_size=pair_kernel_size,
+            pair_rounds=pair_rounds,
             residual_chans=residual_chans,
             residual_depth=residual_depth,
             residual_limit=residual_limit,
@@ -946,6 +953,11 @@ class SequentialSampling(nn.Module):
         header = None
         if self.sampler.reads_context:
             header = self._step_header(self._observed_kspace(full_kspace, echo_acquisition), old_mask)
+        blue_noise = None  # blue_noise: one map per slice for the whole trajectory, `thresholds[0]` when given
+        if self.sampler.selection == "blue_noise":
+            blue_noise = (thresholds[0] if thresholds is not None
+                          else self.sampler.blue_noise_maps(len(old_mask), old_mask.device).to(old_mask.dtype))
+            consumed = torch.zeros_like(old_mask)
         mask = old_mask
         masks, details, anatomy_logits = [], [], []
         reinforce_logp = None  # [B], sum of every step's Plackett-Luce log-prob
@@ -961,7 +973,10 @@ class SequentialSampling(nn.Module):
                 measured, observed, mask.detach(), i, sense_maps, uncertainty_map, valid_mask,
                 anatomy_labels=anatomy_labels, fixed_mask=fixed_mask, budget=step_budget,
                 context=self._step_context(header, observed, i, measured, mask.detach(), anatomy_labels, predicted),
-                threshold=None if thresholds is None else thresholds[i])
+                threshold=(nested_step_threshold(blue_noise, consumed) if blue_noise is not None
+                           else None if thresholds is None else thresholds[i]))
+            if blue_noise is not None:
+                consumed = consumed + sampled['details']['rescaled'].detach() * (1 - consumed)
             if echo_acquisition is not None:
                 echo_acquisition = self.echo_train.after_step(echo_acquisition, (mask.detach() > 0).float(),
                                                               (sampled['mask'].detach() > 0).float())

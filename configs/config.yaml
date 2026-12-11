@@ -63,9 +63,14 @@ sampler:
   mask_grad_floor: 0.0  # straight_through only: floor on the mask sigmoid's backward derivative (LOUPE and conv samplers), as a fraction of its peak (0 = exact)
   ste_grad_floor: 0.0   # straight_through only: same, for the straight-through surrogate sigmoid(5 * (p - u))
   mask_draws: 1  # straight_through only: K draws per slice with stratified thresholds (u + k/K mod 1), losses averaged; batch is tiled K times, so memory is K x
-  selection: bernoulli  # loupe_2d straight_through: bernoulli draws, or dcm = deterministic top-M of a VD prior minus the learned map (Sun et al., TCI 2024)
+  selection: bernoulli  # loupe_2d straight_through: bernoulli draws, or dcm = deterministic top-M of a VD prior minus the learned map (Sun et al., TCI 2024); loupe_2d/seqmri_2d: blue_noise = rescale + blue-noise thresholds (random shift in training, zero in eval) | capped = no multiply-down rescale, budget by a shifted sigmoid, top-k in eval | capped_pair = capped in rounds with a learned interaction kernel
   dcm_vd_power: 4.0  # selection=dcm: exponent p of the acceptance prior ((D - r) / D)^p
   dcm_tau: 5.0  # selection=dcm: softmax temperature of the straight-through backward
+  capped_tau_start: 1.0  # selection=capped/capped_pair: temperature of p = sigmoid((logit - lam) / tau), lam set so p sums to the budget
+  capped_tau_end: 0.05  # reached geometrically after capped_tau_epochs, then constant
+  capped_tau_epochs: 50
+  pair_kernel_size: 9  # selection=capped_pair: side of the learned interaction kernel (centre fixed at 0, zero at the start)
+  pair_rounds: 4  # selection=capped_pair: rounds per step, budget / rounds each
   logit_limit: 6.0  # conv_2d: scores soft-clamped to +/- this before the sigmoid (p floor = sigmoid(-limit))
   logit_leak: 0.01  # conv_2d: slope of the score beyond the clamp, the gradient kept for pinned locations
   flat_mask_fraction: 0.0  # loupe_2d straight-through: this fraction of training batches draws its mask from a flat probability map at the same budget, updating the reconstructor only (0.25 = `mix` in reports/loupe_mask_commitment_r8)
