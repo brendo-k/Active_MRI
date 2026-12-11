@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-11T01:59:40+00:00",
+  "code": {
+    "produced_at": "df93298d683beb91196d4beb7f9d84437525a644",
+    "produced_at_subject": "AGENTS.md: document the volume viewer tool",
+    "head": "df93298d683beb91196d4beb7f9d84437525a644",
+    "branch": "main",
+    "dirty_tracked_files": [
+      "scripts/report_manifest.py"
+    ],
+    "scripts": [
+      {
+        "path": "scripts/data/flair_image_census.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/flair_dataset_census/analysis.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/flair_dataset_census/render_examples.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": null,
+    "note": "fastmri_local_v1 FLAIR: headers of all 419 manifest volumes; image statistics on the 160 local volumes (tier S 80, val 40, test 40), energy-filtered slices on the 320x320 readout-cropped grid; recon PSNR = reports/loupe_training__seed_spread_r8 J_s42/43/44 on the 40 val volumes (605 slices)"
+  },
+  "runs": [],
+  "commands": [
+    "python scripts/data/flair_image_census.py --out reports/flair_dataset_census/image_metrics.csv --workers 24",
+    "python reports/flair_dataset_census/analysis.py",
+    "python reports/flair_dataset_census/render_examples.py"
+  ],
+  "results": [
+    {
+      "path": "analysis.py",
+      "bytes": 15026,
+      "sha256": "65e73e1a84791d5a"
+    },
+    {
+      "path": "figures/examples_by_scanner.png",
+      "bytes": 2249344,
+      "sha256": "b95d152da691cc10"
+    },
+    {
+      "path": "figures/metrics_by_coil_group.png",
+      "bytes": 256690,
+      "sha256": "d077de52814afb5d"
+    },
+    {
+      "path": "figures/metrics_by_scanner.png",
+      "bytes": 285854,
+      "sha256": "68af099aa371c520"
+    },
+    {
+      "path": "figures/recon_psnr_vs_snr.png",
+      "bytes": 98418,
+      "sha256": "71af28cf62dc59c2"
+    },
+    {
+      "path": "figures/snr_vs_coils.png",
+      "bytes": 37216,
+      "sha256": "b750e4e7be289da3"
+    },
+    {
+      "path": "image_metrics.csv",
+      "bytes": 124831,
+      "sha256": "0a2e7a0cda966ac6"
+    },
+    {
+      "path": "image_metrics.log",
+      "bytes": 6680,
+      "sha256": "f8f6e2a31f368e99"
+    },
+    {
+      "path": "recon_psnr_val.csv",
+      "bytes": 2033,
+      "sha256": "000de6df40e79b1f"
+    },
+    {
+      "path": "render_examples.py",
+      "bytes": 3163,
+      "sha256": "57d2c9629d59d28e"
+    },
+    {
+      "path": "spearman_local.csv",
+      "bytes": 2055,
+      "sha256": "c05c77305490735a"
+    },
+    {
+      "path": "tables.md",
+      "bytes": 17205,
+      "sha256": "26a72416c6b9f2d6"
+    }
+  ]
+}

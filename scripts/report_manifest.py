@@ -103,7 +103,7 @@ def write(args):
     report_dir = (ROOT / args.report_dir).resolve() if not Path(args.report_dir).is_absolute() else Path(args.report_dir)
     report_dir.mkdir(parents=True, exist_ok=True)
     produced_at = git('rev-parse', args.produced_at)
-    run_dirs = sorted(path for path in CHECKPOINT_ROOT.iterdir()
+    run_dirs = sorted(path for path in (CHECKPOINT_ROOT.iterdir() if CHECKPOINT_ROOT.is_dir() else [])
                       if path.is_dir() and any(fnmatch.fnmatch(path.name, pattern) for pattern in args.runs))
     changed_since = set(git('diff', '--name-only', produced_at, 'HEAD').split())
     manifest = {
