@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Code | results produced at `1aedc9d` (stage 1 by acquisition stratum (seed 42): F's lead over LOUPE is the reduced-phase-FOV scans; seed 43-44 job ids); branch `exp/multistep_adaptivity__spaced_deterministic_draw` |
+| Code | results produced at `8e3c90e` (stage1_strata.py: write no bytecode into the report folder); branch `exp/multistep_adaptivity__spaced_deterministic_draw` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 6 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
-| Results | 81 files next to this report, hashed in `manifest.json` |
+| Results | 80 files next to this report, hashed in `manifest.json` |
 | Reproduce | `bash run.sh` from the repo root |
 
 - **Branch:** `exp/multistep_adaptivity__spaced_deterministic_draw`. Training code `e47b7a7` (run state 2), scorer fix
-  `3ed462c`, results and figures `1d952f3`, per-stratum tables `1aedc9d`. Seeds 43–44 of `L_white` / `L_blue` launched from `0f4bea0` (run state 4).
+  `3ed462c`, results and figures `1d952f3`, per-stratum tables `1aedc9d` / `8e3c90e`. Seeds 43–44 of `L_white` / `L_blue` launched from `0f4bea0` (run state 4).
 - **Status:** seed 42 complete; awaiting the verdict. Every Stage 1 verdict below is **provisional** until seeds 43–44.
 - **Recommendation:** keep blue noise as the draw for LOUPE and F (criteria 1 and 2 met, deterministic at no cost); park
   `capped` and `capped_pair` as evaluation rules. Merge after seeds 43–44 confirm criterion 1.
