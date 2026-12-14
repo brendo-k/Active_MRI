@@ -24,6 +24,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+sys.dont_write_bytecode = True  # no __pycache__ in the report folder, whose files the manifest hashes
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from selection_contrasts import BOOTSTRAP_DRAWS, cluster_bootstrap, load  # noqa: E402
 
