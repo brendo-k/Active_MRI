@@ -153,13 +153,17 @@ of 2–4 volumes give wide or degenerate CIs, so read their direction, not their
 - **Blue noise helps in every stratum**, most on the two 4-coil TrioTim volumes (+0.32 dB; by coil group 4 / 12–16 /
   18–20 coils: +0.37 / +0.16 / +0.13 dB). TrioTim is also one site with a 512 readout and a reduced FOV, so coil count is
   a hypothesis, not a finding.
-- **F's lead over LOUPE is the reduced-FOV scans.** On the 12 standard-FOV volumes F ties LOUPE (−0.006 dB); on the four
-  181 mm volumes (three Aera AXFLAIR_202, one Skyra) it is +0.81 dB (per volume +0.61, +1.01, +1.31, +0.32). By field the
-  same split reads 1.5 T +0.53 / 3 T +0.05, but the 1.5 T Aera volume with a standard 220 mm FOV (205_6000163) ties
-  (−0.02 dB), so FOV predicts the lead better than field. Every 181 mm Aera volume comes from one site.
-- Blue noise narrows F − L on reduced-FOV scans only from +0.81 to +0.72 dB: F's lead there is not spacing. Whether it is
-  the frame (one map in grid coordinates applied to scans whose k-space step differs) or the k-space side F samples is
-  `exp/multistep_adaptivity__phase_fov_geometry` (E1, evaluation only).
+- **F's lead over LOUPE sits in the reduced-FOV stratum, but that stratum stands in for one protocol.** On the 12
+  standard-FOV volumes F ties LOUPE (−0.006 dB); on the four 181 mm volumes it is +0.81 dB (per volume: three Aera
+  AXFLAIR_202 +0.61, +1.01, +1.31; one Skyra +0.32). By field the same split reads 1.5 T +0.53 / 3 T +0.05.
+- **Correction (added after E1, `reports/multistep_adaptivity__phase_fov_geometry/report.md` on branch
+  `exp/multistep_adaptivity__phase_fov_geometry`).** Over all 40 val volumes, neither phase FOV nor field predicts the
+  lead. It is carried by the six 1.5 T Aera site-202 AXFLAIR scans with 198 acquired lines and a 640 readout: +0.62 to
+  +1.38 dB, with F's mask 71% right of centre. The 181 mm Skyra and the 183 mm Aera volume behave like standard scans
+  (+0.31 and +0.11 dB, F 9–10% right of centre). Those six are the only val volumes whose coil k-space holds more
+  energy right of centre (22 of 22 such files on local disk), so LOUPE's left-sided map samples their weaker side.
+  Warping LOUPE's map to the scan's frequency or extent frame does not help (−0.08 to −0.16 dB).
+- Blue noise narrows F − L on the reduced-FOV stratum only from +0.81 to +0.72 dB: F's lead there is not spacing.
 - Full tables (by scanner, field, coils; capped and pair contrasts; every non-standard volume): `stage1/strata.md`.
 
 ### Mask spacing (`stage1/mask_spacing.json`, dev slice 150)
