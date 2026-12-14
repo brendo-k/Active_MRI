@@ -218,5 +218,16 @@ widening the gap to the top-k mask.
 
 `bash reports/multistep_adaptivity__spaced_deterministic_draw/run.sh` from the repo root. Needs the Stage 0 checkpoints
 in `/export/scratch/bkadota/lrb_r8_sync/runs`, the Stage 1 runs and scores synced to `/export/scratch/bkadota/sdd_sync`
-(linked under `checkpoints/`), and one GPU (`GPU=1` by default). Check with
+(linked under `checkpoints/`), and GPU 1. Scripts, in run order:
+
+- `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_score.sh` (calls
+  `scripts/eval/eval_multistep_adaptivity.py score --selection`)
+- `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_contrasts.sh` (calls
+  `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/selection_contrasts.py`)
+- `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_masks_figure.py`
+- `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_rescore_pair.sh`
+- `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_contrasts.sh`
+- `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_figures.py`
+
+Check with
 `python scripts/report_manifest.py check reports/multistep_adaptivity__spaced_deterministic_draw`.
