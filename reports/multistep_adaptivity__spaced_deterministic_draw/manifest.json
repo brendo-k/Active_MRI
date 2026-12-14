@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-14T21:36:36+00:00",
+  "generated_at": "2026-12-14T21:41:48+00:00",
   "code": {
-    "produced_at": "1d952f38bc63fc550a8820bee44b0f07197d1028",
-    "produced_at_subject": "report figures (stage 0 masks, stage 1 curves, masks, recon panels)",
-    "head": "3f0aa8c8ebd6d33c7b018aa713a0ae4b7b48f298",
+    "produced_at": "1aedc9d0e41d4b0d37471195d0e23c4256d9308e",
+    "produced_at_subject": "stage 1 by acquisition stratum (seed 42): F's lead over LOUPE is the reduced-phase-FOV scans; seed 43-44 job ids",
+    "head": "1aedc9d0e41d4b0d37471195d0e23c4256d9308e",
     "branch": "exp/multistep_adaptivity__spaced_deterministic_draw",
     "dirty_tracked_files": [],
     "scripts": [
@@ -38,6 +38,10 @@
       },
       {
         "path": "scripts/eval/eval_multistep_adaptivity.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_strata.py",
         "changed_since_produced_at": false
       }
     ]
@@ -358,9 +362,15 @@
     "python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_masks_figure.py",
     "bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_rescore_pair.sh 1",
     "bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_contrasts.sh",
-    "python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_figures.py"
+    "python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_figures.py",
+    "python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_strata.py --scores reports/multistep_adaptivity__spaced_deterministic_draw/stage1/scores --seeds 42 --out reports/multistep_adaptivity__spaced_deterministic_draw/stage1/strata"
   ],
   "results": [
+    {
+      "path": "analysis/__pycache__/selection_contrasts.cpython-313.pyc",
+      "bytes": 7695,
+      "sha256": "f2b4c6f9fc3bae9c"
+    },
     {
       "path": "analysis/selection_contrasts.py",
       "bytes": 4382,
@@ -397,9 +407,14 @@
       "sha256": "db8ea1e12e0a731b"
     },
     {
+      "path": "analysis/stage1_strata.py",
+      "bytes": 7326,
+      "sha256": "fa4d5e5c2a2fb8d6"
+    },
+    {
       "path": "jobs.txt",
-      "bytes": 192,
-      "sha256": "0359639202e9e605"
+      "bytes": 374,
+      "sha256": "8e1d832271521bb7"
     },
     {
       "path": "proposal.md",
@@ -735,6 +750,16 @@
       "path": "stage1/scores/L_white_s42__draws.npz",
       "bytes": 53777,
       "sha256": "d9f63c20d899c1f9"
+    },
+    {
+      "path": "stage1/strata.json",
+      "bytes": 27462,
+      "sha256": "fc1f386ef0ef2497"
+    },
+    {
+      "path": "stage1/strata.md",
+      "bytes": 6037,
+      "sha256": "0d2642c2b5943015"
     },
     {
       "path": "stage1/superseded_shared_round_map/L_pair_s42__draws.json",
