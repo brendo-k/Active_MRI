@@ -12,7 +12,8 @@
 6. figures/kspace_side.png (post hoc, from realness_probe.py): per val volume, the coil-summed k-space energy right minus
    left of the centre column against F_white - L_white, F_white's side share and L_white's mirror cost.
 
-The slice is the median-PSNR slice of `L_white_s42__none` among the holdout `reduced_fov` slices.
+The slice is the median-PSNR slice of `L_white_s42__none` among the holdout `reduced_fov` slices, leaving out the
+volumes given with --skip-volume (202_6000521: its target has a horizontal zipper line that dominates every error map).
 
     CUDA_VISIBLE_DEVICES=0 python reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_figures.py \
         --snapshot <phase_fov_geometry__run-3ed462c> --runs <runs> --scores <scores> --out <report>/figures
@@ -81,10 +82,11 @@ def plot_curves(runs, out):
     plt.close(figure)
 
 
-def pick_slice(scores, geometry):
+def pick_slice(scores, geometry, skip_volumes):
     z = np.load(scores / 'L_white_s42__none.npz', allow_pickle=True)
     candidates = [i for i, v in enumerate(z['volume'])
-                  if geometry[v]['stratum'] == 'reduced_fov' and geometry[v]['val_half'] == 'holdout']
+                  if geometry[v]['stratum'] == 'reduced_fov' and geometry[v]['val_half'] == 'holdout'
+                  and v not in skip_volumes]
     psnr = z['psnr'][candidates].mean(1)
     chosen = candidates[np.argsort(psnr)[len(psnr) // 2]]
     return int(z['dataset_index'][chosen]), str(z['volume'][chosen]), int(z['slice_id'][chosen])
@@ -276,12 +278,13 @@ def main():
     parser.add_argument('--geometry', type=Path, required=True)
     parser.add_argument('--realness', type=Path, required=True, help="realness_probe.py's realness.json")
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--skip-volume', action='append', default=[])
     parser.add_argument('--device', default='cuda')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     plot_curves(args.runs, args.out)
     geometry = {r['file']: r for r in csv.DictReader(open(args.geometry))}
-    index, volume, slice_id = pick_slice(args.scores, geometry)
+    index, volume, slice_id = pick_slice(args.scores, geometry, set(args.skip_volume))
     title = (f"{volume.removeprefix('file_brain_AXFLAIR_').removesuffix('.h5')} slice {slice_id} "
              f"({geometry[volume]['model']}, {float(geometry[volume]['enc_fov_y_mm']):.0f} mm phase FOV, holdout)")
     outputs = {(run, map_kind): arm_outputs(args.snapshot.resolve(), args.geometry, args.runs, run, map_kind, index,
