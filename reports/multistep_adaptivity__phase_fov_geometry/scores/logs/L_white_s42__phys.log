@@ -1,0 +1,85 @@
+Sampler: loupe_2d
+Number of sequential steps: 1
+Sparsity: 0.125
+Manifest train set (volumes, slices): {'brain': (80, 1211)}
+Manifest val set (volumes, slices): {'brain': (40, 605)}
+L_white_s42__phys: /export/scratch/bkadota/multistep_adaptivity__phase_fov_geometry/runs/L_white_s42/last_model.pt epoch 99, loupe_2d, K=1, data_blind=False, 605 slices
+  scored 8/605 slices
+  scored 16/605 slices
+  scored 24/605 slices
+  scored 32/605 slices
+  scored 40/605 slices
+  scored 48/605 slices
+  scored 56/605 slices
+  scored 64/605 slices
+  scored 72/605 slices
+  scored 80/605 slices
+  scored 88/605 slices
+  scored 96/605 slices
+  scored 104/605 slices
+  scored 112/605 slices
+  scored 120/605 slices
+  scored 128/605 slices
+  scored 136/605 slices
+  scored 144/605 slices
+  scored 152/605 slices
+  scored 160/605 slices
+  scored 168/605 slices
+  scored 176/605 slices
+  scored 184/605 slices
+  scored 192/605 slices
+  scored 200/605 slices
+  scored 208/605 slices
+  scored 216/605 slices
+  scored 224/605 slices
+  scored 232/605 slices
+  scored 240/605 slices
+  scored 248/605 slices
+  scored 256/605 slices
+  scored 264/605 slices
+  scored 272/605 slices
+  scored 280/605 slices
+  scored 288/605 slices
+  scored 296/605 slices
+  scored 304/605 slices
+  scored 312/605 slices
+  scored 320/605 slices
+  scored 328/605 slices
+  scored 336/605 slices
+  scored 344/605 slices
+  scored 352/605 slices
+  scored 360/605 slices
+  scored 368/605 slices
+  scored 376/605 slices
+  scored 384/605 slices
+  scored 392/605 slices
+  scored 400/605 slices
+  scored 408/605 slices
+  scored 416/605 slices
+  scored 424/605 slices
+  scored 432/605 slices
+  scored 440/605 slices
+  scored 448/605 slices
+  scored 456/605 slices
+  scored 464/605 slices
+  scored 472/605 slices
+  scored 480/605 slices
+  scored 488/605 slices
+  scored 496/605 slices
+  scored 504/605 slices
+  scored 512/605 slices
+  scored 520/605 slices
+  scored 528/605 slices
+  scored 536/605 slices
+  scored 544/605 slices
+  scored 552/605 slices
+  scored 560/605 slices
+  scored 568/605 slices
+  scored 576/605 slices
+  scored 584/605 slices
+  scored 592/605 slices
+  scored 600/605 slices
+  scored 605/605 slices
+  PSNR_Masked brain 33.305  all 33.305
+  donors: {"matched": 515, "unmatched": {"brain": 90}}
+  guards: {"ssim_pooled": 0.8876447828359318, "ssim_at_least_0.80": true, "realised_fraction_target": 0.125, "realised_fraction_within_0.002": true, "most_draws_outside_the_acquired_region": 0, "no_draws_outside_the_acquired_region": true}

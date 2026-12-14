@@ -12,6 +12,7 @@ R=reports/multistep_adaptivity__phase_fov_geometry
 SNAPSHOT=../phase_fov_geometry__run-3ed462c
 STAGE1=../exp-multistep_adaptivity__spaced_deterministic_draw/reports/multistep_adaptivity__spaced_deterministic_draw/stage1/scores
 PYTHONPATH=. .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_table.py --out reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry.csv
+# run_e1.sh calls reports/multistep_adaptivity__phase_fov_geometry/analysis/score_geometry.py once per (run, map) arm
 bash reports/multistep_adaptivity__phase_fov_geometry/analysis/run_e1.sh 0
 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/analyze_geometry.py --scores $R/scores --geometry $R/analysis/geometry.csv --stage1 $STAGE1 --out $R/results
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/realness_probe.py --snapshot $SNAPSHOT --run checkpoints/L_white_s42 --scores $R/scores --geometry $R/analysis/geometry.csv --results $R/results/geometry_results.json --out $R/results/realness
