@@ -9,6 +9,8 @@
 4. figures/recons.png: target and, per arm, reconstruction and |error| (x 5) on that slice with its PSNR (dB).
 5. figures/per_volume.png: per non-standard-FOV volume, F_white - L_white and each warp - none (dB), and the side share
    of each arm by stratum.
+6. figures/kspace_side.png (post hoc, from realness_probe.py): per val volume, the coil-summed k-space energy right minus
+   left of the centre column against F_white - L_white, F_white's side share and L_white's mirror cost.
 
 The slice is the median-PSNR slice of `L_white_s42__none` among the holdout `reduced_fov` slices.
 
@@ -238,6 +240,33 @@ def plot_per_volume(results, out):
     plt.close(figure)
 
 
+def plot_kspace_side(realness, results, scores, out):
+    rows = realness['rows']
+    side = np.load(scores / 'F_white_s42__none__side.npz', allow_pickle=True)
+    shares = {}
+    for v, right, left in zip(side['volume'], side['right'], side['left']):
+        shares.setdefault(v, []).append(right / max(right + left, 1))
+    contrasts = results['contrasts']
+    panels = [('F_white - L_white, dB', contrasts['F_white_s42__none - L_white_s42__none']['all']['per_volume']),
+              ("F_white's right-of-centre share", {v: float(np.mean(s)) for v, s in shares.items()}),
+              ('L_white mirror - none, dB', contrasts['L_white_s42__mirror - L_white_s42__none']['all']['per_volume'])]
+    cluster = np.array(['_AXFLAIR_202_' in r['volume'] and r['pe_lines'] == '198' for r in rows])
+    x = np.array([r['kspace_right_minus_left'] for r in rows])
+    figure, axes = plt.subplots(1, 3, figsize=(15, 4.4))
+    for axis, (label, values) in zip(axes, panels):
+        y = np.array([values[r['volume']] for r in rows])
+        axis.scatter(x[~cluster], y[~cluster], s=22, label='other volumes (34)')
+        axis.scatter(x[cluster], y[cluster], s=30, marker='s', label='AXFLAIR_202 Aera, 198 lines (6)')
+        axis.axvline(0, color='grey', linewidth=0.6)
+        axis.set_xlabel('k-space energy, (right - left) / (right + left) of centre column')
+        axis.set_ylabel(label)
+    axes[0].legend(fontsize=8)
+    figure.suptitle('Post hoc: which side of k-space holds more coil energy, against F\'s lead and side', fontsize=11)
+    figure.tight_layout()
+    figure.savefig(out / 'kspace_side.png', dpi=100)
+    plt.close(figure)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--snapshot', type=Path, required=True)
@@ -245,6 +274,7 @@ def main():
     parser.add_argument('--scores', type=Path, required=True)
     parser.add_argument('--results', type=Path, required=True, help='analyze_geometry.py geometry_results.json')
     parser.add_argument('--geometry', type=Path, required=True)
+    parser.add_argument('--realness', type=Path, required=True, help="realness_probe.py's realness.json")
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--device', default='cuda')
     args = parser.parse_args()
@@ -261,6 +291,7 @@ def main():
     plot_masks(outputs, title, args.out)
     plot_recons(outputs, title, args.out)
     plot_per_volume(json.loads(args.results.read_text()), args.out)
+    plot_kspace_side(json.loads(args.realness.read_text()), json.loads(args.results.read_text()), args.scores, args.out)
     (args.out / 'figure_slice.json').write_text(json.dumps(
         {'dataset_index': index, 'volume': volume, 'slice_id': slice_id,
          'psnr_db': {f'{r}__{m}': outputs[(r, m)]['psnr'] for r, m in ARMS},
