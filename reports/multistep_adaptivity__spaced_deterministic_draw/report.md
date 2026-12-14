@@ -137,6 +137,31 @@ Trained with blue noise, LOUPE gains +0.175 dB and F +0.117 dB over coin flips, 
 The F − LOUPE gap shrinks from +0.195 to +0.137 dB when both use blue noise; most of F's lead is not spacing. Capped and
 pair are as good as the control when drawn the way they trained and lose 0.2 and 1.4 dB with top-k.
 
+### Stage 1 by acquisition stratum (`stage1/strata.md`, `analysis/stage1_strata.py`)
+
+Per volume from its own header: encoded phase-encode FOV, scanner, field and coil count. The loader zero-pads a narrow
+phase-encode axis onto the 320 grid, so a reduced-FOV scan keeps its own k-space step (1 / FOV). Seed 42 only; strata
+of 2–4 volumes give wide or degenerate CIs, so read their direction, not their width.
+
+| Contrast, PSNR dB [95% volume CI] (volumes) | standard FOV ≥ 215 mm (12) | reduced FOV 181 mm, 16–20 coils (4) | reduced FOV 183 mm, 4 coils (2) | mid FOV 202 mm (2) |
+|---|---|---|---|---|
+| `L_blue − L_white` | +0.144 [+0.097, +0.210] | +0.172 [+0.135, +0.209] | +0.321 [+0.316, +0.326] | +0.229 [+0.228, +0.231] |
+| `F_blue − F_white` | +0.126 [+0.091, +0.166] | +0.073 [+0.009, +0.177] | +0.187 [+0.164, +0.210] | +0.083 [+0.003, +0.157] |
+| `F_white − L_white` | −0.006 [−0.032, +0.025] | **+0.814 [+0.467, +1.161]** | +0.198 [+0.172, +0.225] | +0.100 [+0.051, +0.153] |
+| `F_blue − L_blue` | −0.024 [−0.069, +0.034] | **+0.715 [+0.421, +1.009]** | +0.064 [+0.010, +0.118] | −0.047 [−0.075, −0.020] |
+
+- **Blue noise helps in every stratum**, most on the two 4-coil TrioTim volumes (+0.32 dB; by coil group 4 / 12–16 /
+  18–20 coils: +0.37 / +0.16 / +0.13 dB). TrioTim is also one site with a 512 readout and a reduced FOV, so coil count is
+  a hypothesis, not a finding.
+- **F's lead over LOUPE is the reduced-FOV scans.** On the 12 standard-FOV volumes F ties LOUPE (−0.006 dB); on the four
+  181 mm volumes (three Aera AXFLAIR_202, one Skyra) it is +0.81 dB (per volume +0.61, +1.01, +1.31, +0.32). By field the
+  same split reads 1.5 T +0.53 / 3 T +0.05, but the 1.5 T Aera volume with a standard 220 mm FOV (205_6000163) ties
+  (−0.02 dB), so FOV predicts the lead better than field. Every 181 mm Aera volume comes from one site.
+- Blue noise narrows F − L on reduced-FOV scans only from +0.81 to +0.72 dB: F's lead there is not spacing. Whether it is
+  the frame (one map in grid coordinates applied to scans whose k-space step differs) or the k-space side F samples is
+  `exp/multistep_adaptivity__phase_fov_geometry` (E1, evaluation only).
+- Full tables (by scanner, field, coils; capped and pair contrasts; every non-standard volume): `stage1/strata.md`.
+
 ### Mask spacing (`stage1/mask_spacing.json`, dev slice 150)
 
 | Mask | g1 (whole, outside centre) | Sparse-part g1 |

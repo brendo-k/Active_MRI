@@ -13,4 +13,5 @@ bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_con
 CUDA_VISIBLE_DEVICES=1 .venv/bin/python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_masks_figure.py
 bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_rescore_pair.sh 1
 bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_contrasts.sh
+.venv/bin/python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_strata.py --scores reports/multistep_adaptivity__spaced_deterministic_draw/stage1/scores --seeds 42 --out reports/multistep_adaptivity__spaced_deterministic_draw/stage1/strata
 CUDA_VISIBLE_DEVICES=1 .venv/bin/python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_figures.py
