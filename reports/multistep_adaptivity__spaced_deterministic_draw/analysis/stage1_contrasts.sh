@@ -9,5 +9,5 @@ for arm in L_blue L_capped L_pair F_blue; do
          --contrast "${arm}-${arm}_random")
 done
 args+=(--contrast L_blue-L_white --contrast F_blue-F_white --contrast L_capped-L_white --contrast L_pair-L_white
-       --contrast L_pair-L_blue --contrast L_capped_random-L_white --contrast F_white-L_white --contrast F_blue-L_blue)
+       --contrast L_pair-L_blue --contrast L_capped_random-L_white --contrast L_pair_random-L_white --contrast F_white-L_white --contrast F_blue-L_blue)
 .venv/bin/python $R/analysis/selection_contrasts.py --scores $R/stage1/scores "${args[@]}" --out $R/stage1/contrasts.json
