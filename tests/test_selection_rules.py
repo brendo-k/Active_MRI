@@ -123,6 +123,17 @@ def test_capped_pair_with_a_zero_kernel_is_capped_and_a_repelling_kernel_spaces_
     assert spaced.sum().item() == 80 and adjacent_pairs(spaced) == 0
 
 
+def test_capped_pair_random_draws_take_the_budget_with_a_fresh_map_per_round():
+    pair = loupe("capped_pair").eval()
+    kspace, old_mask = torch.randn(4, GRID, GRID, 2), torch.zeros(4, 1, GRID, GRID)
+    thresholds = selection_thresholds(pair, 1234, [0, 1, 2, 3], 1, (GRID, GRID))
+    assert thresholds[0].shape == (4, pair.pair_rounds, GRID, GRID) and pair.draw_at_eval
+    mask, *_ = pair(kspace, old_mask, budget=200, threshold=thresholds[0])
+    assert mask.sum((1, 2, 3)).mean().item() == pytest.approx(200, rel=0.1)
+    with pytest.raises(ValueError, match="own U"):
+        pair(kspace, old_mask, budget=200, threshold=thresholds[0][:, :1])
+
+
 def test_capped_pair_kernel_gets_a_gradient_in_training():
     sampler = loupe("capped_pair").train()
     old_mask = torch.zeros(2, 1, GRID, GRID)

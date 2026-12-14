@@ -627,16 +627,19 @@ class Sampler(nn.Module):
         available = available.expand_as(scores).to(scores.dtype)
         temperature = float(self.selection_temperature)
         share = budget / self.pair_rounds
+        if threshold is not None and threshold.shape[1] != self.pair_rounds:
+            raise ValueError(f"{self.selection} draws each of its {self.pair_rounds} rounds from its own U(0, 1) map "
+                             f"(channel), got a threshold of shape {tuple(threshold.shape)}")
         new = torch.zeros_like(scores)
         expected = torch.zeros_like(scores)
-        for _ in range(self.pair_rounds):
+        for round_index in range(self.pair_rounds):
             round_scores = scores
             if self.selection == "capped_pair":
                 round_scores = scores - self.interaction(old_mask.detach() + new.detach())
             round_available = available * (1 - new.detach())
             probabilities = capped_probabilities(round_scores, share, round_available, temperature)
             if self.training or self.draw_at_eval:
-                chosen = self.binarize(probabilities, threshold=threshold)
+                chosen = self.binarize(probabilities, threshold=None if threshold is None else threshold[:, round_index:round_index + 1])
             else:
                 chosen = topk_per_slice(round_scores, share, round_available)
             new = new + chosen * round_available

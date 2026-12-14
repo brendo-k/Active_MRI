@@ -48,8 +48,8 @@ FIXED_DRAW = 0  # draw seed of a blue_noise / capped sampler's deterministic eva
 def selection_thresholds(sampler, seed, slice_ids, num_steps, shape, device='cpu'):
     """`step_thresholds` for the sampler's selection rule. Coin flips (bernoulli): the shared U(0, 1) maps. blue_noise: its
     map at a wrapped shift drawn from (seed, slice), the same for every step, or at zero shift for `FIXED_DRAW`.
-    capped / capped_pair: None (top-k) for `FIXED_DRAW`, else coin flips from p with the shared maps; this sets the
-    sampler's `draw_at_eval` accordingly.
+    capped / capped_pair: None (top-k) for `FIXED_DRAW`, else coin flips from p with the shared maps, one map per selection
+    round stacked as channels ([B, rounds, H, W]); this sets the sampler's `draw_at_eval` accordingly.
     """
     selection = getattr(sampler, 'selection', 'bernoulli')
     if selection == 'blue_noise':
@@ -63,6 +63,9 @@ def selection_thresholds(sampler, seed, slice_ids, num_steps, shape, device='cpu
         sampler.draw_at_eval = seed != FIXED_DRAW
         if seed == FIXED_DRAW:
             return None
+        rounds = sampler.pair_rounds
+        maps = step_thresholds(seed, slice_ids, num_steps * rounds, shape, device)
+        return [torch.cat(maps[step * rounds:(step + 1) * rounds], dim=1) for step in range(num_steps)]
     elif seed == FIXED_DRAW:
         raise ValueError(f"draw seed {FIXED_DRAW} is the fixed mask of a blue_noise or capped sampler; "
                          f"selection={selection!r} draws at random")
