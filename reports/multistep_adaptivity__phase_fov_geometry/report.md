@@ -2,20 +2,23 @@
 
 | | |
 |---|---|
-| Code | results produced at `670b272` (analysis: post-hoc warp edge share and k-space side census; figure slice skips the zipper-artifact volume); branch `exp/multistep_adaptivity__phase_fov_geometry` |
+| Code | results produced at `70fd93d` (analysis: side-probe summary by protocol group); branch `exp/multistep_adaptivity__phase_fov_geometry` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 4 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
-| Results | 75 files next to this report, hashed in `manifest.json` |
+| Results | 89 files next to this report, hashed in `manifest.json` |
 | Reproduce | `bash run.sh` from the repo root |
 
 - **Branch:** `exp/multistep_adaptivity__phase_fov_geometry`. Proposal `78aacec` (frozen); scoring code, run state 1
-  `808f05f`; analysis `4603162`; post-hoc probes `105c0b3`, `670b272`. Evaluation only: no training.
+  `808f05f`; analysis `4603162`; post-hoc probes `105c0b3`, `670b272`, `f803cb3`–`70fd93d`. Evaluation only: no training.
 - **Proposal vs outcome:** criterion 1 (gate) **PASS**; criterion 2 (side) **PASS**; criterion 3 (frame warps) **FAIL**,
   lower bound; criterion 4 (mirrored map through LOUPE) **FAIL**, lower bound. Every implementation check passes. Post
   hoc, the `reduced_fov` stratum turned out to stand in for one scanner protocol (below), so the frame hypothesis the
-  proposal was built on is not what the data support.
+  proposal was built on is not what the data support. The frozen rule for "1 and 2 pass" called for a symmetrised E2
+  arm; it is replaced by a side each protocol sets freely, because mirroring costs about 1.5 dB on standard scans.
+- **Post hoc, F's side choice is a learned extent → side rule, not content adaptivity:** reversing the k-space energy
+  leaves F's side unchanged; cropping any 640-readout scan to the 198-line support sends F to the right side.
 - **Recommendation:** run E2 (support-aware LOUPE), with two changes:
-  - route by protocol and let the route choose the k-space side;
+  - route by protocol (acquired lines + readout) and let the route choose the k-space side;
   - drop the FOV-normalised warp arm (`L_norm`).
 
   First, run the k-space side census on the CoreHPC-only tier F train files (259 of 339 are not on local disk).
@@ -89,6 +92,9 @@ Strata, from each volume's ISMRMRD header (`analysis/geometry.csv`):
      position of the k-space peak; and the non-real energy fraction of the coil-combined image.
    - `reports/multistep_adaptivity__phase_fov_geometry/analysis/kspace_side_census.py`: the same asymmetry on every FLAIR file on local disk (160 files: train tier S
      80, val 40, test 40), from raw h5, grouped by protocol.
+   - `reports/multistep_adaptivity__phase_fov_geometry/analysis/conj_flip_probe.py` (draw seed 1, F_white): coil k-space
+     replaced by conj(X(−k)) (energy sides swap, extent kept), or zeroed outside columns 61–258 (every scan gets the
+     198-line support); summarised by `reports/multistep_adaptivity__phase_fov_geometry/analysis/side_probe_summary.py`.
    - `reports/multistep_adaptivity__phase_fov_geometry/analysis/warp_edge_share.py`: the share of warped-arm samples whose source map column lies outside the standard
      acquired span (columns 48–271).
 4. **Figures.** `reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_figures.py` produces maps, masks and recons on the median-PSNR holdout `reduced_fov`
@@ -163,8 +169,22 @@ split, not a trend. The two groups are not separated by:
 | Aera, site 205, 224 lines, 640 readout | 4 | 0 of 4 | −0.069 [−0.091, −0.052] |
 | Skyra, Prisma, TrioTim, Biograph (all protocols) | 120 | 0 of 120 | −0.262 to −0.021 |
 
-On these 160 files the header (scanner, acquired lines, readout) predicts the side without error. On the same val files
+On these 160 files every site-202 Aera file with a 640 readout is right-heavy (23 of 23) and every other file
+left-heavy (0 of 137): the header predicts the side without error. On the same val files
 this raw-h5 asymmetry agrees with the loader-grid value (Pearson 0.987; sign 40 of 40).
+
+### Does F read the data? (`results/side_probes.md`, F_white, post hoc)
+
+| Group | Volumes | Side share as scored | k-space conjugate flip | 198-line crop |
+|---|---|---|---|---|
+| AXFLAIR_202 Aera, 198 lines, 640 readout | 6 | 0.711 | 0.669 | 0.711 |
+| 224 lines, 640 readout (Aera, Prisma, Skyra) | 24 | 0.097 | 0.153 | **0.699** |
+| 256 lines, 640 readout (Biograph) | 2 | 0.091 | 0.141 | **0.703** |
+| 221 lines, 512 readout (TrioTim) | 2 | 0.079 | 0.124 | 0.205 |
+| narrower than 198 lines (crop changes nothing) | 6 | 0.095 | 0.142 | 0.096 |
+
+Swapping the energy sides barely moves F; giving a 640-readout scan the 198-line support sends it right. F keys on the
+acquired extent. Both transforms put the data out of distribution for the VarNet, so only the side share is read.
 
 ### Warp edge check (`results/warp_edge_share.json`)
 
@@ -182,16 +202,18 @@ So the warp cost is not the untrained edge.
   Skyra and 183 mm Aera volumes do not show it. Phase FOV was a proxy for that protocol in Stage 1's 20 volumes.
 - **F picks the k-space side per scan** (criterion 2). On those six volumes 71% of its non-centre samples lie right of
   centre; on the other 34, 10%. LOUPE's single map puts 15–21% there on every scan. Each F step's input is the k-space
-  measured so far (signed log). On the slices plotted, F changes side after its first step. So this is data-driven
-  adaptivity, not routing by condition.
+  measured so far plus its mask, with no header. But the side follows the acquired extent, not the energy (the
+  conjugate-flip and crop probes): F has learned "198-line, 640-readout support → sample right". This is implicit
+  protocol routing, not content-driven adaptivity.
 - **Warping LOUPE's map into the scan's frequency or extent frame does not help through its co-adapted VarNet**
   (criterion 3: −0.08 to −0.16 dB). This is a lower bound for a map trained in that frame, but nothing here supports
   the frame hypothesis.
 - **Mirroring LOUPE's map costs about 1.5 dB on standard scans and about 0 on the six right-heavy volumes**
   (criterion 4 fails on the `reduced_fov` mean). The one-sided map is worth about 1.5 dB where the energy sits on its
   side and nothing where it does not.
-- Hypothesis, untested: on the right-heavy protocol, LOUPE's left-sided map samples the weaker side. F's lead there is
-  choosing the stronger side; a protocol-routed LOUPE with a free side would recover most of it. The cause of the
+- Hypothesis, untested: on the right-heavy protocol, LOUPE's left-sided map samples the weaker side, and F's extent rule
+  picks the stronger one. Because the rule is a header rule, a protocol-routed LOUPE with a free side should recover
+  most of F's lead. The cause of the
   asymmetry (for example the coil array's phase, or protocol-specific reconstruction on site 202) is unknown.
 
 ## Caveats
@@ -228,8 +250,8 @@ So the warp cost is not the untrained edge.
 ## Next steps
 
 1. **Tier F census.** Run `kspace_side_census.py` on the CoreHPC tier F train files, as a CPU sbatch job. If every
-   site-202 198-line file is right-heavy, protocol routing can capture the side.
-2. **E2, revised.** LOUPE with a shared map plus a protocol-routed offset that is free to take the other side. Add a
+   site-202 640-readout file is right-heavy, protocol routing can capture the side.
+2. **E2, revised.** LOUPE with a shared map plus an offset routed by acquired lines + readout that is free to take the other side. Add a
    shuffled-route twin; warm-start from `L_blue_s42`. Drop the FOV-normalised arm. Gate: protocol-routed LOUPE closes
    at least half of F − L on the 198-line volumes.
 3. **Seeds 43–44** (jobs 3656895–98, LOUPE only) give the per-stratum seed spread for L_blue − L_white. An F seed would

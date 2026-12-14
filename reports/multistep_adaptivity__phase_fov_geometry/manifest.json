@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-14T22:17:25+00:00",
+  "generated_at": "2026-12-14T22:33:09+00:00",
   "code": {
-    "produced_at": "670b27297b6085e9f3b04e47ed4f50ab7012c0ab",
-    "produced_at_subject": "analysis: post-hoc warp edge share and k-space side census; figure slice skips the zipper-artifact volume",
-    "head": "670b27297b6085e9f3b04e47ed4f50ab7012c0ab",
+    "produced_at": "70fd93d5fec6564013e94351b25510b0d8946f62",
+    "produced_at_subject": "analysis: side-probe summary by protocol group",
+    "head": "70fd93d5fec6564013e94351b25510b0d8946f62",
     "branch": "exp/multistep_adaptivity__phase_fov_geometry",
     "dirty_tracked_files": [],
     "scripts": [
@@ -38,6 +38,14 @@
       },
       {
         "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/kspace_side_census.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/conj_flip_probe.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/side_probe_summary.py",
         "changed_since_produced_at": false
       }
     ]
@@ -253,13 +261,21 @@
     "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/realness_probe.py --snapshot $SNAPSHOT --run checkpoints/L_white_s42 --scores $R/scores --geometry $R/analysis/geometry.csv --results $R/results/geometry_results.json --out $R/results/realness",
     "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_figures.py --snapshot $SNAPSHOT --runs checkpoints --scores $R/scores --results $R/results/geometry_results.json --geometry $R/analysis/geometry.csv --realness $R/results/realness.json --skip-volume file_brain_AXFLAIR_202_6000521.h5 --out $R/figures",
     "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/warp_edge_share.py --snapshot $SNAPSHOT --runs checkpoints --scores $R/scores --geometry $R/analysis/geometry.csv --out $R/results/warp_edge_share.json",
-    ".venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/kspace_side_census.py --out $R/results/kspace_side_census"
+    ".venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/kspace_side_census.py --out $R/results/kspace_side_census",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/conj_flip_probe.py --snapshot $SNAPSHOT --geometry $R/analysis/geometry.csv --run checkpoints/F_white_s42 --name F_white_s42__conjflip --transform conjflip --out $R/scores --draw-seeds 1",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/conj_flip_probe.py --snapshot $SNAPSHOT --geometry $R/analysis/geometry.csv --run checkpoints/F_white_s42 --name F_white_s42__crop198 --transform crop198 --out $R/scores --draw-seeds 1",
+    ".venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/side_probe_summary.py --scores $R/scores --geometry $R/analysis/geometry.csv --out $R/results/side_probes"
   ],
   "results": [
     {
       "path": "analysis/analyze_geometry.py",
       "bytes": 12836,
       "sha256": "3127a7acb350b9a2"
+    },
+    {
+      "path": "analysis/conj_flip_probe.py",
+      "bytes": 5257,
+      "sha256": "daf44bab9a1ee3d9"
     },
     {
       "path": "analysis/geometry.csv",
@@ -295,6 +311,11 @@
       "path": "analysis/score_geometry.py",
       "bytes": 10289,
       "sha256": "32826cb545b36344"
+    },
+    {
+      "path": "analysis/side_probe_summary.py",
+      "bytes": 3364,
+      "sha256": "2fbeb55562d4efd7"
     },
     {
       "path": "analysis/warp_edge_share.py",
@@ -372,6 +393,16 @@
       "sha256": "b6f7f1047431f2dc"
     },
     {
+      "path": "results/side_probes.json",
+      "bytes": 2288,
+      "sha256": "d46da597bf32c4b5"
+    },
+    {
+      "path": "results/side_probes.md",
+      "bytes": 774,
+      "sha256": "a014ffc25ba66f92"
+    },
+    {
       "path": "results/warp_edge_share.json",
       "bytes": 569,
       "sha256": "f9618c66e9d3311c"
@@ -395,6 +426,46 @@
       "path": "scores/F_blue_s42__none__side.npz",
       "bytes": 4540,
       "sha256": "3cb6f6c902c6a377"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip.json",
+      "bytes": 6029,
+      "sha256": "1807ca0b5078885b"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip.npz",
+      "bytes": 23441,
+      "sha256": "c8c231724e381d68"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip__hooks.json",
+      "bytes": 230,
+      "sha256": "e9eb26e462d2eded"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip__side.npz",
+      "bytes": 4698,
+      "sha256": "a0eb285c78b074a8"
+    },
+    {
+      "path": "scores/F_white_s42__crop198.json",
+      "bytes": 6030,
+      "sha256": "708583c58bf7c6c5"
+    },
+    {
+      "path": "scores/F_white_s42__crop198.npz",
+      "bytes": 23247,
+      "sha256": "25df57c03ded31ae"
+    },
+    {
+      "path": "scores/F_white_s42__crop198__hooks.json",
+      "bytes": 207,
+      "sha256": "ba2864f82a6cfc12"
+    },
+    {
+      "path": "scores/F_white_s42__crop198__side.npz",
+      "bytes": 4574,
+      "sha256": "9745e5d678ee9e99"
     },
     {
       "path": "scores/F_white_s42__none.json",
@@ -580,6 +651,16 @@
       "path": "scores/logs/F_blue_s42__none.log",
       "bytes": 2495,
       "sha256": "6bdfebe37843483e"
+    },
+    {
+      "path": "scores/logs/F_white_s42__conjflip.log",
+      "bytes": 2443,
+      "sha256": "487e9a55b122cbb9"
+    },
+    {
+      "path": "scores/logs/F_white_s42__crop198.log",
+      "bytes": 2442,
+      "sha256": "7eef79d66ab197d3"
     },
     {
       "path": "scores/logs/F_white_s42__none.log",
