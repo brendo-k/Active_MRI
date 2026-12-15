@@ -1,0 +1,716 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-14T22:33:09+00:00",
+  "code": {
+    "produced_at": "70fd93d5fec6564013e94351b25510b0d8946f62",
+    "produced_at_subject": "analysis: side-probe summary by protocol group",
+    "head": "70fd93d5fec6564013e94351b25510b0d8946f62",
+    "branch": "exp/multistep_adaptivity__phase_fov_geometry",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_table.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/score_geometry.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/run_e1.sh",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/analyze_geometry.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/realness_probe.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_figures.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/warp_edge_share.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/kspace_side_census.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/conj_flip_probe.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__phase_fov_geometry/analysis/side_probe_summary.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/fastmri_local_v1/manifest.csv",
+      "roots": {
+        "local_batch2": "~/scratch/data/fastmri/knee/data",
+        "hpc": "~/scratch/data/fastmri/{anatomy}/data"
+      },
+      "train_tier": "F",
+      "limit_volumes": 1,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": null,
+      "val_half": "dev",
+      "train_slice_stride": 1,
+      "condition_classes": [
+        "brain"
+      ],
+      "classes": [
+        "FLAIR"
+      ],
+      "anatomy": [
+        "brain"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "FLAIR val, all 40 volumes (dev half 20 + holdout half 20), 605 slices, R=8, scored by the spaced_deterministic_draw scorer at 3ed462c (detached worktree ../phase_fov_geometry__run-3ed462c) through analysis/score_geometry.py; checkpoints: that study's Stage 1 seed-42 runs (CoreHPC, FLAIR tier F); k-space side census: the 160 FLAIR files on local disk (train tier S 80, val 40, test 40)"
+  },
+  "runs": [
+    {
+      "name": "F_blue_s42",
+      "path": "checkpoints/F_blue_s42",
+      "config_sha256": "fe3dfc3977c85517",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_blue_s42",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/F_blue_s42"
+      ],
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 283331865,
+          "modified": "2026-12-12T13:57:12+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_white_s42",
+      "path": "checkpoints/F_white_s42",
+      "config_sha256": "ef93e5c42d13410e",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_white_s42",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-5",
+        "sampler.selection=bernoulli",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/F_white_s42"
+      ],
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 283331865,
+          "modified": "2026-12-12T13:11:01+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_blue_s42",
+      "path": "checkpoints/L_blue_s42",
+      "config_sha256": "273868836b910c9b",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_blue_s42",
+        "datasets.train_tier=F",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_blue_s42"
+      ],
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-11T23:14:58+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_white_s42",
+      "path": "checkpoints/L_white_s42",
+      "config_sha256": "78af364a57a6598c",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_white_s42",
+        "datasets.train_tier=F",
+        "sampler.selection=bernoulli",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_white_s42"
+      ],
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-11T23:06:36+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "PYTHONPATH=. .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_table.py --out reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry.csv",
+    "bash reports/multistep_adaptivity__phase_fov_geometry/analysis/run_e1.sh 0",
+    ".venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/analyze_geometry.py --scores $R/scores --geometry $R/analysis/geometry.csv --stage1 $STAGE1 --out $R/results",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/realness_probe.py --snapshot $SNAPSHOT --run checkpoints/L_white_s42 --scores $R/scores --geometry $R/analysis/geometry.csv --results $R/results/geometry_results.json --out $R/results/realness",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/geometry_figures.py --snapshot $SNAPSHOT --runs checkpoints --scores $R/scores --results $R/results/geometry_results.json --geometry $R/analysis/geometry.csv --realness $R/results/realness.json --skip-volume file_brain_AXFLAIR_202_6000521.h5 --out $R/figures",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/warp_edge_share.py --snapshot $SNAPSHOT --runs checkpoints --scores $R/scores --geometry $R/analysis/geometry.csv --out $R/results/warp_edge_share.json",
+    ".venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/kspace_side_census.py --out $R/results/kspace_side_census",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/conj_flip_probe.py --snapshot $SNAPSHOT --geometry $R/analysis/geometry.csv --run checkpoints/F_white_s42 --name F_white_s42__conjflip --transform conjflip --out $R/scores --draw-seeds 1",
+    "CUDA_VISIBLE_DEVICES=0 .venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/conj_flip_probe.py --snapshot $SNAPSHOT --geometry $R/analysis/geometry.csv --run checkpoints/F_white_s42 --name F_white_s42__crop198 --transform crop198 --out $R/scores --draw-seeds 1",
+    ".venv/bin/python reports/multistep_adaptivity__phase_fov_geometry/analysis/side_probe_summary.py --scores $R/scores --geometry $R/analysis/geometry.csv --out $R/results/side_probes"
+  ],
+  "results": [
+    {
+      "path": "analysis/analyze_geometry.py",
+      "bytes": 12836,
+      "sha256": "3127a7acb350b9a2"
+    },
+    {
+      "path": "analysis/conj_flip_probe.py",
+      "bytes": 5257,
+      "sha256": "daf44bab9a1ee3d9"
+    },
+    {
+      "path": "analysis/geometry.csv",
+      "bytes": 6572,
+      "sha256": "ec5967d2b4ce4df0"
+    },
+    {
+      "path": "analysis/geometry_figures.py",
+      "bytes": 17191,
+      "sha256": "c1adb17d4aa627d1"
+    },
+    {
+      "path": "analysis/geometry_table.py",
+      "bytes": 4839,
+      "sha256": "98304b7d67469726"
+    },
+    {
+      "path": "analysis/kspace_side_census.py",
+      "bytes": 4203,
+      "sha256": "e05f3231586cec93"
+    },
+    {
+      "path": "analysis/realness_probe.py",
+      "bytes": 8405,
+      "sha256": "a7e55edc3cf4916d"
+    },
+    {
+      "path": "analysis/run_e1.sh",
+      "bytes": 1097,
+      "sha256": "cd9ebab98b139f71"
+    },
+    {
+      "path": "analysis/score_geometry.py",
+      "bytes": 10289,
+      "sha256": "32826cb545b36344"
+    },
+    {
+      "path": "analysis/side_probe_summary.py",
+      "bytes": 3364,
+      "sha256": "2fbeb55562d4efd7"
+    },
+    {
+      "path": "analysis/warp_edge_share.py",
+      "bytes": 5282,
+      "sha256": "72af44e4c89a1485"
+    },
+    {
+      "path": "figures/figure_slice.json",
+      "bytes": 983,
+      "sha256": "2cb8ce4cba6f745a"
+    },
+    {
+      "path": "figures/kspace_side.png",
+      "bytes": 58431,
+      "sha256": "27a9f42307638aa8"
+    },
+    {
+      "path": "figures/maps.png",
+      "bytes": 841514,
+      "sha256": "2ae6772879ea227a"
+    },
+    {
+      "path": "figures/masks.png",
+      "bytes": 196428,
+      "sha256": "ee7d7d4b34c21f66"
+    },
+    {
+      "path": "figures/per_volume.png",
+      "bytes": 81462,
+      "sha256": "cef17824e7ea1243"
+    },
+    {
+      "path": "figures/recons.png",
+      "bytes": 1121210,
+      "sha256": "b849c35ade83206d"
+    },
+    {
+      "path": "figures/training_curves.png",
+      "bytes": 167211,
+      "sha256": "cb5dd173d3170783"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 9786,
+      "sha256": "6ff81d4774277395"
+    },
+    {
+      "path": "results/geometry_results.json",
+      "bytes": 218801,
+      "sha256": "4e0f155da863697b"
+    },
+    {
+      "path": "results/geometry_results.md",
+      "bytes": 9907,
+      "sha256": "e9ebf5d389034542"
+    },
+    {
+      "path": "results/kspace_side_census.csv",
+      "bytes": 14421,
+      "sha256": "a78c9998c6cd4419"
+    },
+    {
+      "path": "results/kspace_side_census.json",
+      "bytes": 5087,
+      "sha256": "c650f47a947c91e5"
+    },
+    {
+      "path": "results/realness.csv",
+      "bytes": 5972,
+      "sha256": "d5d53db4876ba993"
+    },
+    {
+      "path": "results/realness.json",
+      "bytes": 18223,
+      "sha256": "b6f7f1047431f2dc"
+    },
+    {
+      "path": "results/side_probes.json",
+      "bytes": 2288,
+      "sha256": "d46da597bf32c4b5"
+    },
+    {
+      "path": "results/side_probes.md",
+      "bytes": 774,
+      "sha256": "a014ffc25ba66f92"
+    },
+    {
+      "path": "results/warp_edge_share.json",
+      "bytes": 569,
+      "sha256": "f9618c66e9d3311c"
+    },
+    {
+      "path": "scores/F_blue_s42__none.json",
+      "bytes": 6057,
+      "sha256": "354239d319db66e4"
+    },
+    {
+      "path": "scores/F_blue_s42__none.npz",
+      "bytes": 17436,
+      "sha256": "5cb2d34e6f1ad561"
+    },
+    {
+      "path": "scores/F_blue_s42__none__hooks.json",
+      "bytes": 324,
+      "sha256": "efae1d91652ec676"
+    },
+    {
+      "path": "scores/F_blue_s42__none__side.npz",
+      "bytes": 4540,
+      "sha256": "3cb6f6c902c6a377"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip.json",
+      "bytes": 6029,
+      "sha256": "1807ca0b5078885b"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip.npz",
+      "bytes": 23441,
+      "sha256": "c8c231724e381d68"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip__hooks.json",
+      "bytes": 230,
+      "sha256": "e9eb26e462d2eded"
+    },
+    {
+      "path": "scores/F_white_s42__conjflip__side.npz",
+      "bytes": 4698,
+      "sha256": "a0eb285c78b074a8"
+    },
+    {
+      "path": "scores/F_white_s42__crop198.json",
+      "bytes": 6030,
+      "sha256": "708583c58bf7c6c5"
+    },
+    {
+      "path": "scores/F_white_s42__crop198.npz",
+      "bytes": 23247,
+      "sha256": "25df57c03ded31ae"
+    },
+    {
+      "path": "scores/F_white_s42__crop198__hooks.json",
+      "bytes": 207,
+      "sha256": "ba2864f82a6cfc12"
+    },
+    {
+      "path": "scores/F_white_s42__crop198__side.npz",
+      "bytes": 4574,
+      "sha256": "9745e5d678ee9e99"
+    },
+    {
+      "path": "scores/F_white_s42__none.json",
+      "bytes": 6098,
+      "sha256": "22fc25658e29217a"
+    },
+    {
+      "path": "scores/F_white_s42__none.npz",
+      "bytes": 67051,
+      "sha256": "ba8526a1c7dc9299"
+    },
+    {
+      "path": "scores/F_white_s42__none__hooks.json",
+      "bytes": 325,
+      "sha256": "9ed35dca38de658c"
+    },
+    {
+      "path": "scores/F_white_s42__none__side.npz",
+      "bytes": 13900,
+      "sha256": "1338a32617bf3727"
+    },
+    {
+      "path": "scores/L_blue_s42__extent.json",
+      "bytes": 5608,
+      "sha256": "213171f47553253e"
+    },
+    {
+      "path": "scores/L_blue_s42__extent.npz",
+      "bytes": 17259,
+      "sha256": "050f828987f83093"
+    },
+    {
+      "path": "scores/L_blue_s42__extent__hooks.json",
+      "bytes": 326,
+      "sha256": "4ef6c002690b9aa3"
+    },
+    {
+      "path": "scores/L_blue_s42__extent__side.npz",
+      "bytes": 2046,
+      "sha256": "32144c2880045c22"
+    },
+    {
+      "path": "scores/L_blue_s42__mirror.json",
+      "bytes": 5612,
+      "sha256": "7d0ba73c0d56603a"
+    },
+    {
+      "path": "scores/L_blue_s42__mirror.npz",
+      "bytes": 17250,
+      "sha256": "340896aa03ae3ad0"
+    },
+    {
+      "path": "scores/L_blue_s42__mirror__hooks.json",
+      "bytes": 326,
+      "sha256": "816652c8e0105545"
+    },
+    {
+      "path": "scores/L_blue_s42__mirror__side.npz",
+      "bytes": 2045,
+      "sha256": "fe89ecce39520c3d"
+    },
+    {
+      "path": "scores/L_blue_s42__none.json",
+      "bytes": 5606,
+      "sha256": "629717d7eef55cf7"
+    },
+    {
+      "path": "scores/L_blue_s42__none.npz",
+      "bytes": 17258,
+      "sha256": "db540745448ed4a6"
+    },
+    {
+      "path": "scores/L_blue_s42__none__hooks.json",
+      "bytes": 324,
+      "sha256": "1aa283a1bacf4376"
+    },
+    {
+      "path": "scores/L_blue_s42__none__side.npz",
+      "bytes": 2046,
+      "sha256": "09401b32ea129d0a"
+    },
+    {
+      "path": "scores/L_blue_s42__phys.json",
+      "bytes": 5606,
+      "sha256": "5d25f8a502545a84"
+    },
+    {
+      "path": "scores/L_blue_s42__phys.npz",
+      "bytes": 17245,
+      "sha256": "89bf6243a44e115d"
+    },
+    {
+      "path": "scores/L_blue_s42__phys__hooks.json",
+      "bytes": 324,
+      "sha256": "33b91040b4e306af"
+    },
+    {
+      "path": "scores/L_blue_s42__phys__side.npz",
+      "bytes": 2057,
+      "sha256": "181450c5a20f468f"
+    },
+    {
+      "path": "scores/L_white_s42__extent.json",
+      "bytes": 5659,
+      "sha256": "bedb187801475aa4"
+    },
+    {
+      "path": "scores/L_white_s42__extent.npz",
+      "bytes": 55002,
+      "sha256": "a874c0c3f0f9d8ba"
+    },
+    {
+      "path": "scores/L_white_s42__extent__hooks.json",
+      "bytes": 327,
+      "sha256": "d442f673c1f4a2df"
+    },
+    {
+      "path": "scores/L_white_s42__extent__side.npz",
+      "bytes": 12416,
+      "sha256": "3d22e2704587a9fe"
+    },
+    {
+      "path": "scores/L_white_s42__mirror.json",
+      "bytes": 5655,
+      "sha256": "2e235795b4c697df"
+    },
+    {
+      "path": "scores/L_white_s42__mirror.npz",
+      "bytes": 55493,
+      "sha256": "38f19c250699e602"
+    },
+    {
+      "path": "scores/L_white_s42__mirror__hooks.json",
+      "bytes": 327,
+      "sha256": "aa4766faef685226"
+    },
+    {
+      "path": "scores/L_white_s42__mirror__side.npz",
+      "bytes": 13027,
+      "sha256": "934574894d666b54"
+    },
+    {
+      "path": "scores/L_white_s42__none.json",
+      "bytes": 5657,
+      "sha256": "f32074328db0071a"
+    },
+    {
+      "path": "scores/L_white_s42__none.npz",
+      "bytes": 54902,
+      "sha256": "f8428b5bcd81e980"
+    },
+    {
+      "path": "scores/L_white_s42__none__hooks.json",
+      "bytes": 325,
+      "sha256": "d5e39496af404bcc"
+    },
+    {
+      "path": "scores/L_white_s42__none__side.npz",
+      "bytes": 12342,
+      "sha256": "df6442e096b7e605"
+    },
+    {
+      "path": "scores/L_white_s42__phys.json",
+      "bytes": 5659,
+      "sha256": "2acee94384aa9f05"
+    },
+    {
+      "path": "scores/L_white_s42__phys.npz",
+      "bytes": 54964,
+      "sha256": "93f155247e8c73c1"
+    },
+    {
+      "path": "scores/L_white_s42__phys__hooks.json",
+      "bytes": 325,
+      "sha256": "0e5e23d53ce2d64e"
+    },
+    {
+      "path": "scores/L_white_s42__phys__side.npz",
+      "bytes": 12453,
+      "sha256": "62bcc3f8b7f7ee6f"
+    },
+    {
+      "path": "scores/logs/F_blue_s42__none.log",
+      "bytes": 2495,
+      "sha256": "6bdfebe37843483e"
+    },
+    {
+      "path": "scores/logs/F_white_s42__conjflip.log",
+      "bytes": 2443,
+      "sha256": "487e9a55b122cbb9"
+    },
+    {
+      "path": "scores/logs/F_white_s42__crop198.log",
+      "bytes": 2442,
+      "sha256": "7eef79d66ab197d3"
+    },
+    {
+      "path": "scores/logs/F_white_s42__none.log",
+      "bytes": 2495,
+      "sha256": "dd42048abcbd0b05"
+    },
+    {
+      "path": "scores/logs/L_blue_s42__extent.log",
+      "bytes": 2495,
+      "sha256": "a6afe7e9d2584c30"
+    },
+    {
+      "path": "scores/logs/L_blue_s42__mirror.log",
+      "bytes": 2495,
+      "sha256": "af0d41f542ad8a45"
+    },
+    {
+      "path": "scores/logs/L_blue_s42__none.log",
+      "bytes": 2493,
+      "sha256": "075d350f297cfa58"
+    },
+    {
+      "path": "scores/logs/L_blue_s42__phys.log",
+      "bytes": 2493,
+      "sha256": "26a6b3c396ed237d"
+    },
+    {
+      "path": "scores/logs/L_white_s42__extent.log",
+      "bytes": 2497,
+      "sha256": "d46ff5f169c78e17"
+    },
+    {
+      "path": "scores/logs/L_white_s42__mirror.log",
+      "bytes": 2497,
+      "sha256": "dce47b5c3feb817a"
+    },
+    {
+      "path": "scores/logs/L_white_s42__none.log",
+      "bytes": 2495,
+      "sha256": "e96d4e526ccedc72"
+    },
+    {
+      "path": "scores/logs/L_white_s42__phys.log",
+      "bytes": 2495,
+      "sha256": "9d98eef428d40e9f"
+    },
+    {
+      "path": "scores/logs/e1_queue.log",
+      "bytes": 689,
+      "sha256": "f7c748f33d636f0e"
+    }
+  ]
+}
