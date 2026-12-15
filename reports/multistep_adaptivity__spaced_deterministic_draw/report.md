@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Code | results produced at `8e3c90e` (stage1_strata.py: write no bytecode into the report folder); branch `exp/multistep_adaptivity__spaced_deterministic_draw` |
+| Code | results produced at `f87ec16` (stage 1 seeds 43-44 (LOUPE white / blue): CoreHPC scores; per-stratum tables over seeds 42-44); branch `exp/multistep_adaptivity__spaced_deterministic_draw` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
-| Runs | 6 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
-| Results | 80 files next to this report, hashed in `manifest.json` |
+| Runs | 10 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
+| Results | 96 files next to this report, hashed in `manifest.json` |
 | Reproduce | `bash run.sh` from the repo root |
 
 - **Branch:** `exp/multistep_adaptivity__spaced_deterministic_draw`. Training code `e47b7a7` (run state 2), scorer fix
@@ -140,8 +140,23 @@ pair are as good as the control when drawn the way they trained and lose 0.2 and
 ### Stage 1 by acquisition stratum (`stage1/strata.md`, `reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_strata.py`)
 
 Per volume from its own header: encoded phase-encode FOV, scanner, field and coil count. The loader zero-pads a narrow
-phase-encode axis onto the 320 grid, so a reduced-FOV scan keeps its own k-space step (1 / FOV). Seed 42 only; strata
-of 2–4 volumes give wide or degenerate CIs, so read their direction, not their width.
+phase-encode axis onto the 320 grid, so a reduced-FOV scan keeps its own k-space step (1 / FOV). Strata of 2–4 volumes
+give wide or degenerate CIs, so read their direction, not their width.
+
+**Criterion 1 per seed.** Seeds 43–44 (jobs 3656895–98, run state 4 `0f4bea0`) trained `L_white` and `L_blue` only.
+F, capped and pair stay seed 42, so criterion 2 (`F_blue − F_white`) has one seed.
+
+| `L_blue − L_white`, PSNR dB [95% volume CI] | pooled (20) | standard FOV (12) | reduced FOV 181 mm (4) | 4-coil TrioTim (2) | mid FOV (2) |
+|---|---|---|---|---|---|
+| seed 42 | +0.175 [+0.135, +0.220] | +0.144 [+0.097, +0.210] | +0.172 [+0.135, +0.209] | +0.321 | +0.229 |
+| seed 43 | +0.134 [+0.098, +0.174] | +0.109 [+0.069, +0.166] | +0.117 [+0.077, +0.154] | +0.248 | +0.211 |
+| seed 44 | +0.160 [+0.120, +0.205] | +0.125 [+0.085, +0.175] | +0.130 [+0.102, +0.151] | +0.314 | +0.294 |
+| mean of the three seeds' per-slice differences | **+0.156 [+0.119, +0.198]** | +0.126 [+0.085, +0.183] | +0.140 [+0.109, +0.171] | +0.294 | +0.245 |
+
+- Criterion 1 (≥ +0.10 dB, CI above 0) is met in each seed.
+- `L_white` itself spreads over seeds by 0.05 dB pooled (33.326–33.375 dB).
+
+The seed-42 stratum table:
 
 | Contrast, PSNR dB [95% volume CI] (volumes) | standard FOV ≥ 215 mm (12) | reduced FOV 181 mm, 16–20 coils (4) | reduced FOV 183 mm, 4 coils (2) | mid FOV 202 mm (2) |
 |---|---|---|---|---|
@@ -164,7 +179,8 @@ of 2–4 volumes give wide or degenerate CIs, so read their direction, not their
   energy right of centre (22 of 22 such files on local disk), so LOUPE's left-sided map samples their weaker side.
   Warping LOUPE's map to the scan's frequency or extent frame does not help (−0.08 to −0.16 dB).
 - Blue noise narrows F − L on the reduced-FOV stratum only from +0.81 to +0.72 dB: F's lead there is not spacing.
-- Full tables (by scanner, field, coils; capped and pair contrasts; every non-standard volume): `stage1/strata.md`.
+- Full tables (by scanner, field, coils; per-seed rows for seeds 42–44; capped and pair contrasts; every non-standard
+  volume): `stage1/strata.md`.
 
 ### Mask spacing (`stage1/mask_spacing.json`, dev slice 150)
 
