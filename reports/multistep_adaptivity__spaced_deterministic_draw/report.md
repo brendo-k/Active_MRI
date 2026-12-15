@@ -9,10 +9,12 @@
 | Reproduce | `bash run.sh` from the repo root |
 
 - **Branch:** `exp/multistep_adaptivity__spaced_deterministic_draw`. Training code `e47b7a7` (run state 2), scorer fix
-  `3ed462c`, results and figures `1d952f3`, per-stratum tables `1aedc9d` / `8e3c90e`. Seeds 43–44 of `L_white` / `L_blue` launched from `0f4bea0` (run state 4).
-- **Status:** seed 42 complete; awaiting the verdict. Every Stage 1 verdict below is **provisional** until seeds 43–44.
+  `3ed462c`, results and figures `1d952f3`, per-stratum tables `1aedc9d` / `8e3c90e`. Seeds 43–44 of `L_white` / `L_blue` launched from `0f4bea0` (run state 4);
+  their scores and the 3-seed strata tables `f87ec16`, per-seed table and manifest `3aad176`.
+- **Status:** complete; awaiting the verdict. Criterion 1 has 3 seeds (42–44, met in each); every other criterion has
+  seed 42 only.
 - **Recommendation:** keep blue noise as the draw for LOUPE and F (criteria 1 and 2 met, deterministic at no cost); park
-  `capped` and `capped_pair` as evaluation rules. Merge after seeds 43–44 confirm criterion 1.
+  `capped` and `capped_pair` as evaluation rules. Merge: criterion 1 is met in all 3 seeds (+0.134 to +0.175 dB).
 
 ## Proposal vs outcome
 
@@ -22,7 +24,7 @@ New arms are scored on their deterministic mask (draw seed 0) unless marked "ran
 
 | # | Frozen criterion | Number, dB [95% CI] | Verdict |
 |---|---|---|---|
-| 1 (primary) | `L_blue − L_white` ≥ +0.10, CI > 0 | **+0.175 [+0.135, +0.220]** | **met** (seed 42) |
+| 1 (primary) | `L_blue − L_white` ≥ +0.10, CI > 0 | **+0.175 [+0.135, +0.220]** (s42); s43 +0.134 [+0.098, +0.174]; s44 +0.160 [+0.120, +0.205]; 3-seed mean +0.156 [+0.119, +0.198] | **met** (each of 3 seeds) |
 | 2 | `F_blue − F_white` ≥ +0.10, CI > 0 | **+0.117 [+0.083, +0.151]** | **met** (seed 42) |
 | 3 | F's lead is "mostly spacing" if `F_blue − L_blue` ≤ ½ (`F_white − L_white`) | +0.137 vs ½ × +0.195 = +0.098 | **not mostly spacing** (blue closes ~30% of the gap) |
 | 4 | Determinism free if `L_capped − L_white` within ±0.05 | −0.224 [−0.334, −0.127] | **costly** by the frozen readout; see the split below |
@@ -214,7 +216,8 @@ widening the gap to the top-k mask.
 ## Conclusions
 
 - Blue noise is the deterministic draw that works: +0.175 dB on LOUPE and +0.117 dB on F at seed 42, with the fixed mask
-  within 0.001 dB of random shifts. Criteria 1, 2 and 6 (blue) met; provisional until seeds 43–44.
+  within 0.001 dB of random shifts. Criteria 1, 2 and 6 (blue) met; criterion 1 holds in 3 of 3 seeds (+0.134 to +0.175 dB), criteria 2 and 6 rest on
+  seed 42.
 - Removing the multiply-down normalization is free when the rule still draws at random (`L_capped` random −0.023 dB,
   `L_pair` random −0.006 dB, both CIs include 0) but buys nothing either.
 - Top-k is not a usable deterministic evaluation for maps trained with coin flips: −0.20 dB (capped), −1.37 dB (pair),
@@ -225,8 +228,8 @@ widening the gap to the top-k mask.
 
 ## Caveats
 
-- One seed (42). The seed-spread floor at R = 8 is about 0.05 dB; criteria 1 and 2 clear it at seed 42 but are
-  provisional. Seeds 43–44 of `L_white` / `L_blue` are running from `0f4bea0`.
+- Seeds: criterion 1 has seeds 42–44 (`L_white` pooled PSNR spreads 33.326–33.375 dB over them). F, capped and pair
+  have seed 42 only, so criteria 2–6 are one seed against a ~0.05 dB seed-spread floor.
 - Criterion 4's split (`L_capped` random), the `L_pair` random readout and the sparse-part g1 were added after seeing
   the data. The frozen verdicts above use the frozen readouts.
 - The `L_pair` random readout comes from the fixed scorer (`3ed462c`). The CoreHPC random-draw scores of `L_pair` were
@@ -253,11 +256,12 @@ widening the gap to the top-k mask.
 
 ## Next steps
 
-1. Seeds 43–44 of `L_white` / `L_blue` (running); then confirm criterion 1 over 3 seeds.
-2. Per-stratum tables (scanner, phase FOV / PE width, coil group) for the blue and F − L contrasts.
+1. Seeds 43–44 of `F_white` / `F_blue` to put criterion 2 on 3 seeds.
+2. The rest of F's lead is an extent → side rule on one protocol (`reports/multistep_adaptivity__phase_fov_geometry/report.md`):
+   a protocol-routed LOUPE with a free k-space side (E2) should recover it.
 3. Train a deterministic rule end to end without a coin flip in training: blue noise already is one. For capped, train
    with top-k straight through (no coin) so the evaluation mask is the training mask.
-4. What the remaining ~70% of F's lead is (adaptivity vs schedule): the F twin with blue noise.
+4. Whether the F twin with blue noise ties F once the side rule is routed in LOUPE.
 
 ## Reproduce
 
