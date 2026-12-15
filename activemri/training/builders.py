@@ -147,6 +147,7 @@ def build_train_config(cfg: DictConfig) -> TrainConfig:
         seqmri_input_scale=cfg.sampler.get('seqmri_input_scale', 'raw'),
         seqmri_step_bias=cfg.sampler.get('seqmri_step_bias', False),
         seqmri_union_route=cfg.sampler.get('seqmri_union_route', False),
+        extent_routes=[[int(span) for span in route] for route in cfg.sampler.get('extent_routes', None) or []],
         save_epochs=list(cfg.training.get('save_epochs', None) or []),
         sense_mask_method=cfg.sampler.get('sense_mask_method', 'pre_network'),
         with_recon=cfg.sampler.get('with_recon', False),
@@ -230,6 +231,7 @@ def build_manifest_loaders(cfg: DictConfig, image_shape: list, shuffle_seed=None
         val_anatomies=list(cfg.datasets.get('val_anatomies', None) or []),
         val_limit_volumes=cfg.datasets.get('val_limit_volumes', None),
         val_half=cfg.datasets.get('val_half', 'all'),
+        val_split=cfg.datasets.get('val_split', 'val'),
         train_slice_stride=cfg.datasets.get('train_slice_stride', 1),
     )
 

@@ -1524,6 +1524,7 @@ def build_model(options: TrainConfig):
         seqmri_step_bias=getattr(options, 'seqmri_step_bias', False),
         seqmri_union_route=getattr(options, 'seqmri_union_route', False),
         echo_train=getattr(options, 'echo_train', None),
+        extent_routes=getattr(options, 'extent_routes', ()),
     )
     replace_instance_norms(model.reconstructor, getattr(recon_cfg, 'norm', 'instance'))
     replace_instance_norms(model.sensetivity_net, getattr(options, 'sens_norm', 'instance'))

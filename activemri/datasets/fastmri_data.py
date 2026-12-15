@@ -757,17 +757,21 @@ def _limit_volume_rows(rows: List[Dict], fraction: Optional[float], seed: int = 
 def _manifest_split_rows(rows: List[Dict], train_tier: str = 'S', train_anatomies: Sequence[str] = (),
                          limit_volumes: Optional[float] = None, val_anatomies: Sequence[str] = (),
                          val_limit_volumes: Optional[float] = None,
-                         val_half: str = 'all') -> Tuple[List[Dict], List[Dict]]:
+                         val_half: str = 'all', val_split: str = 'val') -> Tuple[List[Dict], List[Dict]]:
     """Train and val rows of a manifest.
 
     Train keeps `train_tier` rows of `train_anatomies` (empty = all) and `limit_volumes` of each condition. Val keeps
-    the val rows of `val_anatomies` (empty = all) and `val_limit_volumes` of each condition, or `limit_volumes` when
-    that is `None`. Pinning `val_limit_volumes` keeps one val set across runs whose training data differs. `val_half`
-    then keeps one fixed half of each condition's val volumes (`_val_half_rows`).
+    the `val_split` rows ('val', or 'test' to score the held-out test volumes) of `val_anatomies` (empty = all) and
+    `val_limit_volumes` of each condition, or `limit_volumes` when that is `None`. Pinning `val_limit_volumes` keeps one
+    val set across runs whose training data differs. `val_half` then keeps one fixed half of each condition's volumes
+    (`_val_half_rows`).
     """
+    if val_split not in VAL_SPLITS:
+        raise ValueError(f"val_split must be one of {VAL_SPLITS}, got {val_split!r}")
     train_rows = [row for row in rows if row['split'] == 'train' and row['tier'] in MANIFEST_TRAIN_TIERS[train_tier]
                   and (not train_anatomies or row['anatomy'] in train_anatomies)]
-    val_rows = [row for row in rows if row['split'] == 'val' and (not val_anatomies or row['anatomy'] in val_anatomies)]
+    val_rows = [row for row in rows
+                if row['split'] == val_split and (not val_anatomies or row['anatomy'] in val_anatomies)]
     val_fraction = limit_volumes if val_limit_volumes is None else val_limit_volumes
     train_rows = _limit_volume_rows(train_rows, limit_volumes)
     val_rows = _limit_volume_rows(val_rows, val_fraction)
@@ -782,6 +786,7 @@ def _manifest_split_rows(rows: List[Dict], train_tier: str = 'S', train_anatomie
 
 
 VAL_HALVES = ('all', 'dev', 'holdout')
+VAL_SPLITS = ('val', 'test')
 VAL_HALF_SEED = 20261111
 
 
@@ -863,13 +868,14 @@ def build_manifest_dataloaders(
     val_anatomies: Sequence[str] = (),
     val_limit_volumes: Optional[float] = None,
     val_half: str = 'all',
+    val_split: str = 'val',
     train_slice_stride: int = 1,
     exclude_files: Collection[str] = (),
 ) -> Tuple[torch.utils.data.DataLoader, torch.utils.data.DataLoader]:
     """Train and val loaders over the raw h5 volumes a subset manifest lists (scripts/data/select_fastmri_subset.py).
 
     Train is `train_tier` (S; L = S plus the L-only rows; F = L plus the F-only rows, which exist for FLAIR only) of each class in `classes` (the manifest's `cls`: knee, T2,
-    FLAIR); val is its val rows. Test rows are never loaded. `roots` maps the manifest's `source` to the directory its
+    FLAIR); val is its val rows, or its test rows with `val_split='test'` (for scoring only; training never sets it). `roots` maps the manifest's `source` to the directory its
     `hpc_relpath` is relative to, with `{anatomy}` filled in. Every slice keeps all its coils (zero-padded to `num_coils`)
     and has its readout oversampling cropped away. A relative `manifest` is relative to the repository root.
     `train_anatomies`, when given, trains on those anatomies' rows alone while val keeps every class.
@@ -894,7 +900,7 @@ def build_manifest_dataloaders(
         if unknown:
             raise ValueError(f"{name} {sorted(unknown)} are not among the anatomies of classes {list(classes)}")
     train_rows, val_rows = _manifest_split_rows(rows, train_tier, train_anatomies, limit_volumes, val_anatomies,
-                                                val_limit_volumes, val_half)
+                                                val_limit_volumes, val_half, val_split)
     if exclude_files:
         dropped = sorted(row['file'] for row in train_rows + val_rows if row['file'] in exclude_files)
         train_rows = [row for row in train_rows if row['file'] not in exclude_files]

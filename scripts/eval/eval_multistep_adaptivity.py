@@ -82,6 +82,9 @@ def parse_args():
     scoring.add_argument('--draw-seeds', type=int, nargs='+', default=list(DRAW_SEEDS))
     scoring.add_argument('--val-half', choices=('all', 'dev', 'holdout'), default=None,
                          help="score this half of the val volumes instead of the run's own datasets.val_half")
+    scoring.add_argument('--val-split', choices=('val', 'test'), default=None,
+                         help="score the manifest's test volumes (test) instead of its val volumes; --val-half then "
+                              "halves those")
     scoring.add_argument('--chunk', type=int, default=8)
     scoring.add_argument('--workers', type=int, default=4)
     scoring.add_argument('--limit', type=int, default=None, help='N evenly spaced val slices only (smoke tests)')
@@ -165,11 +168,13 @@ def named_runs(specs, flag):
 
 
 def datasets_config(run, args):
-    """The run's config, its datasets set by this eval's --workers, --val-half and any --data-root."""
+    """The run's config, its datasets set by this eval's --workers, --val-half, --val-split and any --data-root."""
     cfg = OmegaConf.load(run / '.hydra' / 'config.yaml')
     cfg.datasets.num_workers = args.workers
     if args.val_half is not None:
         cfg.datasets.val_half = args.val_half
+    if getattr(args, 'val_split', None) is not None:
+        cfg.datasets.val_split = args.val_split
     for spec in getattr(args, 'data_root', []):
         source, _, root = spec.partition('=')
         if not (source and root):
@@ -498,6 +503,8 @@ def score(args):
         'options': {key: getattr(options, key, None) for key in (
             'sampler_type', 'num_step', 'data_blind', 'accelerations', 'budget_over', 'seed', 'residual_chans',
             'residual_depth', 'residual_limit', 'residual_lr', 'anatomy_conditioning', 'loss_type')},
+        'extent_routes': [list(map(int, route)) for route in getattr(options, 'extent_routes', None) or []],
+        'val_half': args.val_half, 'val_split': args.val_split or 'val',
         'draw_seeds': list(args.draw_seeds), 'slices': {'count': len(indices), 'hash': slices_hash(meta, indices)},
         **summary,
     }

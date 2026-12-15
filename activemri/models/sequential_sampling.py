@@ -128,6 +128,7 @@ class SequentialSampling(nn.Module):
             seqmri_step_bias=False,
             seqmri_union_route=False,
             echo_train=None,
+            extent_routes=(),
             ):
         """`budget_over='acquired'` makes `sparsity` a fraction of each slice's acquired k-space (`mask_budget`);
         'grid' (the default, as older runs trained) a fraction of the whole grid, all of it spent inside the acquired
@@ -305,6 +306,7 @@ class SequentialSampling(nn.Module):
             complex_coils=virtual_coils if sampler_input == 'seqmri' else 0,
             seqmri_input_scale=seqmri_input_scale,
             seqmri_step_bias_steps=num_step if seqmri_step_bias else 0,
+            extent_routes=extent_routes,
         )
 
         if loupe_same_start:

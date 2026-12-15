@@ -21,6 +21,31 @@ from activemri.utils.mask_binarization import floored_grad_sigmoid
 VD_CENTER_OFFSET = 0.05  # radius (as a fraction of the k-space half-extent) below which the prior stops growing
 
 
+def _acquired_span(acquired):
+    """last - first + 1 of the True entries along the last axis of a bool [B, N] tensor; 0 where none is True."""
+    index = torch.arange(acquired.shape[-1], device=acquired.device)
+    first = torch.where(acquired, index, acquired.shape[-1]).min(dim=-1).values
+    last = torch.where(acquired, index, -1).max(dim=-1).values
+    return (last - first + 1).clamp(min=0)
+
+
+def extent_route(valid_mask, routes):
+    """Each slice's route from its acquired k-space extent, a long tensor [B].
+
+    `valid_mask` [B, 1, H, W] marks the acquired locations. A slice's extent is the span of the phase-encode columns (W)
+    and of the readout rows (H) that hold any acquired point. `routes` lists (columns, rows) spans: a slice takes route
+    1 + the index of the first one its extent equals exactly, and route 0 when it equals none.
+    """
+    acquired = valid_mask[:, 0] > 0
+    column_span = _acquired_span(acquired.any(dim=-2))
+    row_span = _acquired_span(acquired.any(dim=-1))
+    route = torch.zeros(valid_mask.shape[0], dtype=torch.long, device=valid_mask.device)
+    for index in reversed(range(len(routes))):
+        columns, rows = routes[index]
+        route = torch.where((column_span == columns) & (row_span == rows), index + 1, route)
+    return route
+
+
 def _variable_density_logits(radius, power):
     """log p(r) = -power * log(r + offset): density falling off as a power of the radius."""
     return -power * torch.log(radius + VD_CENTER_OFFSET)

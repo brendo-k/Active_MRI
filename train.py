@@ -145,6 +145,9 @@ def run_sequential(cfg: DictConfig):
     from activemri.training.trainer import Sequential_Trainer
 
     print(OmegaConf.to_yaml(cfg))
+    if cfg.datasets.get('val_split', 'val') != 'val':
+        raise ValueError(f"datasets.val_split={cfg.datasets.val_split!r} would validate (and pick best_model.pt) on "
+                         "held-out test volumes; it is for scoring only")
     config = build_train_config(cfg)
     record_run_info(cfg.output.out_dir)
     seed_everything(cfg.training.seed)

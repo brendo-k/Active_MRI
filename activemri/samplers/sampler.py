@@ -11,7 +11,7 @@ from torch import nn
 from activemri.samplers.autosamp import AutoSampCoordinates
 from activemri.samplers.caipi import caipi_mask
 from activemri.samplers.conv import KspaceLineConstrainedSampler, SampProb2D
-from activemri.samplers.loupe import LineConstrainedProbMask, ProbMask
+from activemri.samplers.loupe import LineConstrainedProbMask, ProbMask, extent_route
 from activemri.samplers.oracle import plackett_luce_sample_and_logprob
 from activemri.samplers.mask_bank import MaskBank
 from activemri.samplers.seq_adapt import DATA_CHANNEL_NAMES, SequentialAdaptiveMask
@@ -108,6 +108,9 @@ class Sampler(nn.Module):
     anatomy of each sample: the conv families take a learned embedding as extra
     network input, and the LOUPE families keep one free mask per anatomy. Without
     it a mixed-anatomy run collapses to a single dataset-average pattern.
+
+    `extent_routes` (straight-through `loupe_2d` only) gives LOUPE one free mask per route instead: each slice's
+    route comes from its own acquired k-space extent (`extent_route`), not from a label.
     """
 
     def __init__(
@@ -160,6 +163,7 @@ class Sampler(nn.Module):
         complex_coils=0,
         seqmri_input_scale='raw',
         seqmri_step_bias_steps=0,
+        extent_routes=(),
         ):
         super().__init__()
 
@@ -184,6 +188,14 @@ class Sampler(nn.Module):
             raise ValueError(f"data_channels selects seq_adapt_2d's data inputs, got sampler_type={sampler_type!r}")
         if (reads_reconstruction or complex_coils) and sampler_type != "seq_adapt_2d":
             raise ValueError(f"a reconstruction input is seq_adapt_2d's, got sampler_type={sampler_type!r}")
+        self.extent_routes = tuple((int(columns), int(rows)) for columns, rows in extent_routes)
+        if self.extent_routes:
+            if sampler_type != "loupe_2d" or mask_train_mode != "straight_through":
+                raise ValueError("extent_routes route a straight-through loupe_2d mask, "
+                                 f"got {sampler_type!r} with mask_train_mode={mask_train_mode!r}")
+            if num_conditioning_classes:
+                raise ValueError("extent_routes replace anatomy conditioning; set one or the other")
+            num_conditioning_classes = len(self.extent_routes) + 1
 
         self.sampler_type = sampler_type
         self.line_constrained = is_line_constrained(sampler_type)
@@ -605,6 +617,10 @@ class Sampler(nn.Module):
         """
         if self.detach_kspace:
             observed_kspace = observed_kspace.detach()
+        if self.extent_routes:
+            if valid_mask is None:
+                raise ValueError("extent_routes read each slice's acquired region from valid_mask, got None")
+            anatomy_labels = extent_route(valid_mask, self.extent_routes)
         if threshold is not None and (self.sampler_type in ("caipi_2d", "poisson_2d", "autosamp_2d")
                                       or self.mask_train_mode != 'straight_through'):
             raise ValueError(f"a threshold replaces a Bernoulli draw's noise; {self.sampler_type} with "
