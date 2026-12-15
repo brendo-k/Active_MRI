@@ -1,0 +1,65 @@
+{
+  "routes": [
+    [
+      198,
+      320
+    ]
+  ],
+  "route_protocol": [
+    "198",
+    "640"
+  ],
+  "train_tier": "F",
+  "files": 419,
+  "mismatches": [],
+  "by_split": {
+    "train": {
+      "route0": {
+        "volumes": 288,
+        "kept_slices": 4360
+      },
+      "route1": {
+        "volumes": 51,
+        "kept_slices": 779
+      }
+    },
+    "val": {
+      "route0": {
+        "volumes": 34,
+        "kept_slices": 512
+      },
+      "route1": {
+        "volumes": 6,
+        "kept_slices": 93
+      }
+    },
+    "test": {
+      "route0": {
+        "volumes": 34,
+        "kept_slices": 520
+      },
+      "route1": {
+        "volumes": 6,
+        "kept_slices": 95
+      }
+    }
+  },
+  "spans": {
+    "Skyra 224/640 -> 224x320 route 0": 160,
+    "Skyra 184/640 -> 184x320 route 0": 6,
+    "Skyra 192/640 -> 192x320 route 0": 3,
+    "Skyra 208/640 -> 208x320 route 0": 1,
+    "Aera 234/640 -> 234x320 route 0": 2,
+    "Aera 198/640 -> 198x320 route 1": 63,
+    "Aera 256/512 -> 256x256 route 0": 5,
+    "Aera 192/512 -> 192x256 route 0": 1,
+    "Aera 176/512 -> 176x256 route 0": 14,
+    "Aera 160/512 -> 160x256 route 0": 6,
+    "TrioTim 170/512 -> 170x256 route 0": 16,
+    "TrioTim 221/512 -> 221x256 route 0": 48,
+    "TrioTim 187/512 -> 187x256 route 0": 2,
+    "Aera 224/640 -> 224x320 route 0": 8,
+    "Biograph_mMR 256/640 -> 256x320 route 0": 28,
+    "Prisma_fit 224/640 -> 224x320 route 0": 56
+  }
+}
