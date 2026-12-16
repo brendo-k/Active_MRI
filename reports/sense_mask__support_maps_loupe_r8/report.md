@@ -14,14 +14,16 @@
 - **Status:** complete; awaiting the verdict. All 6 runs are valid (checks below).
 - **Recommendation:** park. Zeroing the VarNet's maps outside the support costs 1.6–3.4 dB per protocol in every seed
   (C3 "worse" everywhere), and the learned mask moves toward the centre, not toward a lattice (C2 not met; C1 met by a
-  thin margin). Keep `sense_mask_method=null` as the default.
+  thin margin). Keep `sense_mask_method=null` as the default. That default lives only in `configs/config.yaml`; the
+  dataclass default in `activemri/config.py` (line 146) is still `'pre_network'`, so options built without the yaml get
+  the losing arm. Changing it is a separate small fix on `main`, not part of this branch.
 
 ## Proposal vs outcome
 
 | # | Frozen criterion | Number | Verdict |
 |---|---|---|---|
-| C1 (different pattern) | smooth-band correlation of p, `pre_s` vs `null_s` (same seed), below the lowest within-arm between-seed correlation, 3 of 3 seeds | same-seed 0.973 / 0.978 / 0.978 (s42 / s43 / s44) vs floor 0.983 (within-arm range 0.983–0.994) | **met** (3 of 3), margin 0.005–0.011 |
-| C2 (lattice / conditioning) | κ_pre < κ_null on both T2 slices in 3 of 3 seeds, **and** κ_pre < 500 somewhere | κ 976–983 for every run, slice and seed (ceiling ≈ 1/μ = 1,000); κ_pre < κ_null on slice 1 only (by 2–3 units), never on slice 14 | **not met** (both parts) |
+| C1 (different pattern) | smooth-band correlation of p, `pre_s` vs `null_s` (same seed), below the lowest within-arm between-seed correlation, 3 of 3 seeds | same-seed 0.973 / 0.978 / 0.978 (s42 / s43 / s44) vs floor 0.983 (within-arm range 0.983–0.994) | **met** (3 of 3), margin 0.005–0.011; two of the three values fall inside the 0.977–0.989 between-seed range of the 20% coin-flip recipe, so the pass rests on this recipe's tighter seed agreement |
+| C2 (lattice / conditioning) | κ_pre < κ_null on both T2 slices in 3 of 3 seeds, **and** κ_pre < 500 somewhere | with the object support (the frozen operator): κ 976–983 for every run, slice and seed (ceiling ≈ 1/μ = 1,000); κ_pre < κ_null on slice 1 only (by 2–3 units), never on slice 14 | **not met** (both parts) |
 | C3 (cost), brain FLAIR | `pre − null` PSNR, mean of 3 paired seeds; worse if ≤ −0.10 dB and all 3 < 0 | **−3.36 dB** (−2.45 / −4.05 / −3.56) | **worse** |
 | C3, knee PD | same | **−1.57 dB** (−1.60 / −1.51 / −1.61) | **worse** |
 | C3, knee PDFS | same | **−1.67 dB** (−1.80 / −1.66 / −1.55) | **worse** |
