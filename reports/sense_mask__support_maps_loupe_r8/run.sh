@@ -7,12 +7,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH=/export/scratch/bkadota/envs/dl/bin:$PATH
-analysis=reports/sense_mask__support_maps_loupe_r8/analysis
-CUDA_VISIBLE_DEVICES=0 python $analysis/score.py --device cuda:0 --arms null_s42 pre_s42 null_s43 &
-CUDA_VISIBLE_DEVICES=1 python $analysis/score.py --device cuda:0 --arms pre_s43 null_s44 pre_s44
+CUDA_VISIBLE_DEVICES=0 python reports/sense_mask__support_maps_loupe_r8/analysis/score.py --device cuda:0 --arms null_s42 pre_s42 null_s43 &
+CUDA_VISIBLE_DEVICES=1 python reports/sense_mask__support_maps_loupe_r8/analysis/score.py --device cuda:0 --arms pre_s43 null_s44 pre_s44
 wait
-python $analysis/masks.py
-python $analysis/compare.py
-CUDA_VISIBLE_DEVICES=0 python $analysis/kappa.py --device cuda:0
-CUDA_VISIBLE_DEVICES=0 python $analysis/kappa.py --device cuda:0 --slices file_brain_AXFLAIR_201_6003015.h5:1 file_brain_AXFLAIR_201_6003015.h5:14 --out kappa_flair.json
-python $analysis/figures.py
+python reports/sense_mask__support_maps_loupe_r8/analysis/masks.py
+python reports/sense_mask__support_maps_loupe_r8/analysis/compare.py
+CUDA_VISIBLE_DEVICES=0 python reports/sense_mask__support_maps_loupe_r8/analysis/kappa.py --device cuda:0
+CUDA_VISIBLE_DEVICES=0 python reports/sense_mask__support_maps_loupe_r8/analysis/kappa.py --device cuda:0 --slices file_brain_AXFLAIR_201_6003015.h5:1 file_brain_AXFLAIR_201_6003015.h5:14 --out kappa_flair.json
+python reports/sense_mask__support_maps_loupe_r8/analysis/figures.py
