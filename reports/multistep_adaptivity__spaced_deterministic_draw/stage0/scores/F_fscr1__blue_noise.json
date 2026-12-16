@@ -1,0 +1,109 @@
+{
+  "name": "F_fscr1__blue_noise",
+  "run": "/export/scratch/bkadota/lrb_r8_sync/runs/F_4_s42_fscr1_tF_r150",
+  "checkpoint": "last_model.pt",
+  "selection": "blue_noise",
+  "epoch": 149,
+  "training_code": null,
+  "eval_code": {
+    "commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+    "branch": "exp/multistep_adaptivity__spaced_deterministic_draw",
+    "dirty_tracked_files": []
+  },
+  "echo_world": null,
+  "echo_train": null,
+  "options": {
+    "sampler_type": "seqmri_2d",
+    "num_step": 4,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "l1"
+  },
+  "draw_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "means": {
+    "psnr": {
+      "brain": 33.53267389201531,
+      "all": 33.53267389201531
+    },
+    "ssim": {
+      "brain": 0.8974594009534402,
+      "all": 0.8974594009534402
+    },
+    "nmse": {
+      "brain": 0.004291468914655528,
+      "all": 0.004291468914655528
+    },
+    "realised_fraction": {
+      "brain": 0.125,
+      "all": 0.125
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ],
+      "all": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ],
+      "all": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ]
+    }
+  },
+  "donors": {
+    "matched": 245,
+    "unmatched": {
+      "brain": 62
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.8974594009534402,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  }
+}

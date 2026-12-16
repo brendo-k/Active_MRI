@@ -1,6 +1,7 @@
 """Diagnostics of K-step sampling runs, shared by the trainer's logging and scripts/eval/eval_multistep_adaptivity.py.
 
     step_thresholds       one U(0, 1) map per (draw seed, slice, step), so runs scored on the same slices share draws
+    selection_thresholds  the same for a sampler's selection rule (blue-noise shifts; draw seed 0 = the fixed mask)
     masked_slice_metrics  PSNR_Masked, SSIM_Masked and NMSE per slice, as the trainer scores them
     cross_decode          one run's masks reconstructed by other runs' sensitivity nets and VarNets (kscr2's leak check)
     cluster_bootstrap     slice-weighted mean with a CI from resampling volumes within each condition
@@ -19,6 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
+from activemri.utils.blue_noise import shifted
 from activemri.utils.image_processing import ifft_2d_img
 from activemri.utils.metrics import masked_ssim
 
@@ -38,6 +40,36 @@ def step_thresholds(seed, slice_ids, num_steps, shape, device='cpu'):
     """
     return [torch.stack([torch.rand(shape, generator=torch.Generator().manual_seed(_draw_seed(seed, int(s), step)))
                          for s in slice_ids]).unsqueeze(1).to(device) for step in range(num_steps)]
+
+
+FIXED_DRAW = 0  # draw seed of a blue_noise / capped sampler's deterministic evaluation mask
+
+
+def selection_thresholds(sampler, seed, slice_ids, num_steps, shape, device='cpu'):
+    """`step_thresholds` for the sampler's selection rule. Coin flips (bernoulli): the shared U(0, 1) maps. blue_noise: its
+    map at a wrapped shift drawn from (seed, slice), the same for every step, or at zero shift for `FIXED_DRAW`.
+    capped / capped_pair: None (top-k) for `FIXED_DRAW`, else coin flips from p with the shared maps, one map per selection
+    round stacked as channels ([B, rounds, H, W]); this sets the sampler's `draw_at_eval` accordingly.
+    """
+    selection = getattr(sampler, 'selection', 'bernoulli')
+    if selection == 'blue_noise':
+        if seed == FIXED_DRAW:
+            shifts = torch.zeros(len(slice_ids), 2, dtype=torch.long)
+        else:
+            shifts = torch.stack([torch.stack([torch.randint(size, (), generator=torch.Generator().manual_seed(
+                _draw_seed(seed, int(s), axis))) for axis, size in enumerate(shape)]) for s in slice_ids])
+        return [shifted(sampler.blue_noise, shifts).to(device)] * num_steps
+    if selection in ('capped', 'capped_pair'):
+        sampler.draw_at_eval = seed != FIXED_DRAW
+        if seed == FIXED_DRAW:
+            return None
+        rounds = sampler.pair_rounds
+        maps = step_thresholds(seed, slice_ids, num_steps * rounds, shape, device)
+        return [torch.cat(maps[step * rounds:(step + 1) * rounds], dim=1) for step in range(num_steps)]
+    elif seed == FIXED_DRAW:
+        raise ValueError(f"draw seed {FIXED_DRAW} is the fixed mask of a blue_noise or capped sampler; "
+                         f"selection={selection!r} draws at random")
+    return step_thresholds(seed, slice_ids, num_steps, shape, device)
 
 
 def masked_slice_metrics(output, target, mask):

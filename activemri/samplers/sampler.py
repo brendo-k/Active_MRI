@@ -18,16 +18,20 @@ from activemri.samplers.seq_adapt import DATA_CHANNEL_NAMES, SequentialAdaptiveM
 from activemri.samplers.seqmri import SeqMRISampler2D
 from activemri.samplers.cnn_router import CNNRoutedMaskBank
 from activemri.samplers.smooth_adapt import SmoothAdaptiveMask
+from activemri.utils.blue_noise import blue_noise_thresholds, shifted
 from activemri.utils.image_processing import ifft_2d_img
 from activemri.utils.mask_binarization import (
-    RescaleProbMap, stratified_thresholds, threshold_random_mask, topk_straight_through)
+    RescaleProbMap, capped_probabilities, count_matching_scale, logit_scores, stratified_thresholds, threshold_random_mask, topk_per_slice,
+    topk_straight_through)
 
 
 SAMPLER_TYPES = ("conv_2d", "conv_1d", "loupe_2d", "loupe_1d", "caipi_2d", "poisson_2d", "autosamp_2d", "mnet_2d", "smooth_adapt_2d", "bank_adapt_2d", "cnn_router_2d", "seq_adapt_2d", "seqmri_2d")
 CONTEXT_SAMPLERS = ("seq_adapt_2d", "seqmri_2d")  # samplers that read a StepContext
 MASK_TRAIN_MODES = ("straight_through", "reinforce", "random")
 FLAT_PROBABILITY = 0.5  # any constant below 1 rescales to the same uniform map; 1 makes RescaleProbMap divide by zero
-SELECTIONS = ("bernoulli", "dcm")
+SELECTIONS = ("bernoulli", "dcm", "blue_noise", "capped", "capped_pair")
+CAPPED_SELECTIONS = ("capped", "capped_pair")
+SPACED_SELECTION_SAMPLERS = ("loupe_2d", "seqmri_2d")
 
 
 def variable_density_prior(shape, power):
@@ -150,6 +154,9 @@ class Sampler(nn.Module):
         selection="bernoulli",
         dcm_vd_power=4.0,
         dcm_tau=5.0,
+        capped_tau=1.0,
+        pair_kernel_size=9,
+        pair_rounds=4,
         residual_chans=16,
         residual_depth=4,
         residual_limit=6.0,
@@ -172,6 +179,12 @@ class Sampler(nn.Module):
         if selection == "dcm" and (sampler_type != "loupe_2d" or mask_train_mode != "straight_through" or mask_draws > 1):
             raise ValueError("selection='dcm' replaces the Bernoulli draw of a straight-through loupe_2d mask, "
                              f"got {sampler_type!r}, {mask_train_mode!r}, mask_draws={mask_draws}")
+        if selection in ("blue_noise",) + CAPPED_SELECTIONS and (
+                sampler_type not in SPACED_SELECTION_SAMPLERS or mask_train_mode != "straight_through" or mask_draws > 1):
+            raise ValueError(f"selection={selection!r} replaces the straight-through draw of {SPACED_SELECTION_SAMPLERS}, "
+                             f"got {sampler_type!r}, {mask_train_mode!r}, mask_draws={mask_draws}")
+        if selection == "capped_pair" and (pair_kernel_size % 2 == 0 or pair_rounds < 1):
+            raise ValueError(f"capped_pair needs an odd kernel and >= 1 round, got {pair_kernel_size}, {pair_rounds}")
         if reinforce_eval not in REINFORCE_EVAL_MODES:
             raise ValueError(f"Unknown reinforce_eval {reinforce_eval!r}; expected one of {REINFORCE_EVAL_MODES}")
         if data_blind and sampler_type not in CONTEXT_SAMPLERS:
@@ -292,6 +305,34 @@ class Sampler(nn.Module):
         self.dcm_tau = dcm_tau
         if selection == "dcm":
             self.register_buffer("dcm_acceptance", variable_density_prior(shape, dcm_vd_power), persistent=False)
+        if selection == "blue_noise":
+            self.register_buffer("blue_noise", blue_noise_thresholds(shape), persistent=False)
+        # capped / capped_pair: the trainer anneals the temperature per epoch; a checkpoint keeps its last value. In
+        # evaluation they take the top-k (the temperature -> 0 limit) unless `draw_at_eval` asks for coin flips from p.
+        self.draw_at_eval = False
+        if selection in CAPPED_SELECTIONS:
+            self.register_buffer("selection_temperature", torch.tensor(float(capped_tau)))
+        self.pair_rounds = pair_rounds if selection == "capped_pair" else 1
+        if selection == "capped_pair":
+            self.pair_kernel = nn.Parameter(torch.zeros(1, 1, pair_kernel_size, pair_kernel_size))
+            support = torch.ones(1, 1, pair_kernel_size, pair_kernel_size)
+            support[..., pair_kernel_size // 2, pair_kernel_size // 2] = 0
+            self.register_buffer("pair_kernel_support", support, persistent=False)
+
+    def blue_noise_maps(self, batch, device, generator=None):
+        """[batch, 1, H, W] blue-noise thresholds: each slice's map at a random wrapped shift in training (from
+        `generator` if given), every slice at zero shift in evaluation, so the evaluation mask is a fixed function of p."""
+        if self.training or generator is not None:
+            shifts = torch.stack([torch.randint(size, (batch,), generator=generator) for size in self.blue_noise.shape], 1)
+        else:
+            shifts = torch.zeros(batch, 2, dtype=torch.long)
+        return shifted(self.blue_noise, shifts).to(device)
+
+    def interaction(self, taken):
+        """capped_pair: the learned kernel applied to the locations taken so far, subtracted from the scores (positive
+        entries push samples apart, negative ones pull them together)."""
+        kernel = self.pair_kernel * self.pair_kernel_support
+        return nn.functional.conv2d(taken, kernel.to(taken.dtype), padding=kernel.shape[-1] // 2)
 
     def fixed_pattern(self, valid_mask=None):
         """The caipi_2d / poisson_2d pattern [B or 1, 1, H, W] confined to each slice's acquired k-space (`valid_mask`).
@@ -556,8 +597,15 @@ class Sampler(nn.Module):
         if self.selection == "dcm":
             return self._decoupled_comparison(samp_prob_unscaled, old_mask, single_budget(budget, "selection='dcm'"),
                                               available)
+        if self.selection in CAPPED_SELECTIONS:
+            return self._capped_selection(samp_prob_unscaled, old_mask, budget, available, valid_mask, threshold)
+        if self.selection == "blue_noise" and threshold is None:
+            threshold = self.blue_noise_maps(len(samp_prob_unscaled), samp_prob_unscaled.device).to(samp_prob_unscaled.dtype)
 
         samp_prob = self.rescale(samp_prob_unscaled, sparsity, available)
+        if self.selection == "blue_noise":
+            scale = count_matching_scale(samp_prob, threshold, budget, available)
+            samp_prob = (samp_prob * scale.view(-1, *[1] * (samp_prob.dim() - 1))).clamp(max=1)
         if self.exact_budget:
             binary_mask = topk_straight_through(samp_prob, int(round(single_budget(budget, self.sampler_type))), available)
         else:
@@ -567,6 +615,38 @@ class Sampler(nn.Module):
             binary_mask = binary_mask * valid_mask
 
         return samp_prob, torch.clamp(old_mask + binary_mask, min=0, max=1)
+
+    def _capped_selection(self, unscaled, old_mask, budget, available, valid_mask, threshold):
+        """capped / capped_pair: `capped_probabilities` of the logits of the unscaled map, no multiply-down rescale. Coin
+        flips from p in training (straight-through), the top-k in evaluation. capped_pair selects in `pair_rounds` rounds
+        of budget / rounds, each after subtracting `interaction` of the mask so far (the old mask and earlier rounds).
+
+        Returns (the summed per-round probabilities, old_mask union the chosen locations), as `select_locations` does.
+        """
+        scores = logit_scores(unscaled)
+        available = available.expand_as(scores).to(scores.dtype)
+        temperature = float(self.selection_temperature)
+        share = budget / self.pair_rounds
+        if threshold is not None and threshold.shape[1] != self.pair_rounds:
+            raise ValueError(f"{self.selection} draws each of its {self.pair_rounds} rounds from its own U(0, 1) map "
+                             f"(channel), got a threshold of shape {tuple(threshold.shape)}")
+        new = torch.zeros_like(scores)
+        expected = torch.zeros_like(scores)
+        for round_index in range(self.pair_rounds):
+            round_scores = scores
+            if self.selection == "capped_pair":
+                round_scores = scores - self.interaction(old_mask.detach() + new.detach())
+            round_available = available * (1 - new.detach())
+            probabilities = capped_probabilities(round_scores, share, round_available, temperature)
+            if self.training or self.draw_at_eval:
+                chosen = self.binarize(probabilities, threshold=None if threshold is None else threshold[:, round_index:round_index + 1])
+            else:
+                chosen = topk_per_slice(round_scores, share, round_available)
+            new = new + chosen * round_available
+            expected = expected + probabilities
+        if valid_mask is not None:
+            new = new * valid_mask
+        return expected, torch.clamp(old_mask + new, min=0, max=1)
 
     def _decoupled_comparison(self, rejection_preference, old_mask, budget, available):
         """Deterministic mask of Sun et al. (IEEE TCI 2024): the `budget` available locations with the highest
@@ -649,7 +729,7 @@ class Sampler(nn.Module):
 
         samp_prob, binary_mask = self.select_locations(samp_prob_unscaled, old_mask, budget, valid_mask, threshold=threshold)
         if details is not None:
-            details.update(unscaled=samp_prob_unscaled, rescaled=samp_prob)
+            details.update(unscaled=samp_prob_unscaled, rescaled=samp_prob, threshold=threshold)
 
         data_to_vis_sampler = {
             'prob_mask': samp_prob_unscaled[0, 0, :, :].detach(),

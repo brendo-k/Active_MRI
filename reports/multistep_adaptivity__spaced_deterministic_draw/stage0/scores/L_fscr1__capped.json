@@ -1,0 +1,89 @@
+{
+  "name": "L_fscr1__capped",
+  "run": "/export/scratch/bkadota/lrb_r8_sync/runs/L_1_s42_fscr1_tF_r150",
+  "checkpoint": "last_model.pt",
+  "selection": "capped",
+  "epoch": 149,
+  "training_code": null,
+  "eval_code": {
+    "commit": "07fbfa613def7918b140ca446a91ff894be99faf",
+    "branch": "exp/multistep_adaptivity__spaced_deterministic_draw",
+    "dirty_tracked_files": []
+  },
+  "echo_world": null,
+  "echo_train": null,
+  "options": {
+    "sampler_type": "loupe_2d",
+    "num_step": 1,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "l1"
+  },
+  "draw_seeds": [
+    0
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "means": {
+    "psnr": {
+      "brain": 32.36583499100775,
+      "all": 32.36583499100775
+    },
+    "ssim": {
+      "brain": 0.885635395826458,
+      "all": 0.885635395826458
+    },
+    "nmse": {
+      "brain": 0.005758121906603756,
+      "all": 0.005758121906603756
+    },
+    "realised_fraction": {
+      "brain": 0.125,
+      "all": 0.125
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        7857.263843648208
+      ],
+      "all": [
+        7857.263843648208
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        7857.263843648208
+      ],
+      "all": [
+        7857.263843648208
+      ]
+    }
+  },
+  "donors": {
+    "matched": 245,
+    "unmatched": {
+      "brain": 62
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.885635395826458,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  }
+}

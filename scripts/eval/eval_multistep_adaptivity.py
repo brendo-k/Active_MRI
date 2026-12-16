@@ -55,7 +55,7 @@ from activemri.training.builders import build_dataloaders  # noqa: E402
 from activemri.training.trainer import build_model  # noqa: E402
 from activemri.utils.metric_mask import metric_mask_from_real_kspace  # noqa: E402
 from activemri.utils.multistep import (StepRecorder, cluster_bootstrap, cross_decode, header_signature,  # noqa: E402
-                                       masked_slice_metrics, match_donors, step_grid_figure, step_panels, step_thresholds)
+                                       masked_slice_metrics, match_donors, step_grid_figure, step_panels, selection_thresholds)
 
 DRAW_SEEDS = (1234, 4321)
 DIAGONAL_TOLERANCE_DB = 0.01
@@ -79,7 +79,10 @@ def parse_args():
     scoring.add_argument('--echo-world', type=Path, default=None, metavar='RUN',
                          help="score in RUN's echo-train acquisition (its echo_train settings replace the run's own), "
                               'e.g. an echo-unaware run on echo-train data')
-    scoring.add_argument('--draw-seeds', type=int, nargs='+', default=list(DRAW_SEEDS))
+    scoring.add_argument('--draw-seeds', type=int, nargs='+', default=list(DRAW_SEEDS),
+                         help='draw seed 0 = the fixed mask of a blue_noise / capped sampler (selection_thresholds)')
+    scoring.add_argument('--selection', default=None, choices=('bernoulli', 'blue_noise', 'capped', 'capped_pair'),
+                         help="swap the run's selection rule at evaluation only (default: the run's own)")
     scoring.add_argument('--val-half', choices=('all', 'dev', 'holdout'), default=None,
                          help="score this half of the val volumes instead of the run's own datasets.val_half")
     scoring.add_argument('--chunk', type=int, default=8)
@@ -134,9 +137,14 @@ def git_state(path):
             'dirty_tracked_files': git('status', '--short', '--untracked-files=no').splitlines()}
 
 
-def load_run(run, checkpoint_name, device, echo_world=None):
+SELECTION_STATE = ('sampler.selection_temperature', 'sampler.pair_kernel')
+
+
+def load_run(run, checkpoint_name, device, echo_world=None, selection=None):
     """(model in eval mode with every weight frozen, checkpoint). With `echo_world` (a run directory) the model reads
-    that run's echo-train acquisition instead of its own; the simulator holds no weights, so the checkpoint still loads."""
+    that run's echo-train acquisition instead of its own; the simulator holds no weights, so the checkpoint still loads.
+    `selection` swaps the sampler's selection rule at evaluation only (a capped or capped_pair swap starts its
+    temperature and a zero kernel, as a run that never trained them)."""
     checkpoint = torch.load(run / checkpoint_name, map_location='cpu', weights_only=False)
     options = checkpoint['options']
     if echo_world is not None:
@@ -146,8 +154,12 @@ def load_run(run, checkpoint_name, device, echo_world=None):
         raise ValueError(f"{run} trains on pseudo targets or scrambled phase; this eval scores the dataset's targets")
     if getattr(options, 'budget_over', 'grid') != 'acquired':
         raise ValueError(f"{run} counts R over the grid; the realised-fraction guard counts it over acquired k-space")
+    if selection is not None:
+        options.selection = selection
     model = build_model(options)
-    model.load_state_dict(checkpoint['model'])
+    missing, unexpected = model.load_state_dict(checkpoint['model'], strict=selection is None)
+    if set(missing) - set(SELECTION_STATE) or unexpected:
+        raise ValueError(f"{run}: the {selection} swap leaves weights unloaded: missing {missing}, unexpected {unexpected}")
     model = model.to(device).eval()
     model.requires_grad_(False)
     return model, checkpoint
@@ -301,7 +313,7 @@ def score_slices(model, options, dataset, collate, indices, donors, args):
         calibration, valid = model._initial_masks(part['kspace'])
         budget = (model.mask_budget(calibration, valid) / steps).float()
         for s, seed in enumerate(args.draw_seeds):
-            thresholds = step_thresholds(seed, indices[rows], steps, model.shape, args.device)
+            thresholds = selection_thresholds(model.sampler, seed, indices[rows], steps, model.shape, args.device)
             masks, details = model.sample_trajectory(part['kspace'], part['labels'], thresholds,
                                                      **echo_inputs(model, part))
             previous = [calibration] + masks[:-1]
@@ -339,14 +351,14 @@ def score_slices(model, options, dataset, collate, indices, donors, args):
 
                 for step in range(steps):
                     swap = model.counterfactual_step(part['kspace'], previous[step], step, donor['kspace'],
-                                                     thresholds[step], part['labels'], recon_mask=recon_mask(step))
+                                                     details[step].get('threshold'), part['labels'], recon_mask=recon_mask(step))
                     own_new = (masks[step] - previous[step]) > 0
                     moved = moved_fraction(own_new, swap['new'])
                     arrays['moved'][rows, step, s] = np.where(matched, moved.cpu().numpy(), np.nan)
                     if zero_probe:
                         with zeroed_data_channels(model.sampler.mask_net):
                             zeroed = model.counterfactual_step(part['kspace'], previous[step], step, part['kspace'],
-                                                               thresholds[step], part['labels'],
+                                                               details[step].get('threshold'), part['labels'],
                                                                recon_mask=recon_mask(step))
                         arrays['zero_moved'][rows, step, s] = moved_fraction(own_new, zeroed['new']).cpu().numpy()
                     if 'residual' in details[step]:
@@ -355,7 +367,7 @@ def score_slices(model, options, dataset, collate, indices, donors, args):
                 if self_check is None:
                     self_check = all(torch.equal(
                         model.counterfactual_step(part['kspace'], previous[step], step, part['kspace'],
-                                                  thresholds[step], part['labels'], recon_mask=recon_mask(step))['new'],
+                                                  details[step].get('threshold'), part['labels'], recon_mask=recon_mask(step))['new'],
                         masks[step] - previous[step]) for step in range(steps))
         print(f'  scored {start}/{count} slices', flush=True)
     return arrays, self_check
@@ -430,7 +442,8 @@ def render_figures(model, options, dataset, collate, indices, meta, args, out_di
     blind = getattr(options, 'data_blind', False)
     for label, position in figure_positions(meta, args.figures).items():
         part = labelled(collate([dataset[int(indices[position])]]), options, args.device)
-        thresholds = step_thresholds(args.draw_seeds[0], [indices[position]], model.num_step, model.shape, args.device)
+        thresholds = selection_thresholds(model.sampler, args.draw_seeds[0], [indices[position]], model.num_step, model.shape,
+                                          args.device)
         recorder = StepRecorder(slices=[0])
         with torch.set_grad_enabled(args.gradients):
             model.sampler.requires_grad_(args.gradients)
@@ -478,7 +491,7 @@ def flat_scalars(tree, prefix):
 def score(args):
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
-    model, checkpoint = load_run(args.run, args.checkpoint, args.device, args.echo_world)
+    model, checkpoint = load_run(args.run, args.checkpoint, args.device, args.echo_world, args.selection)
     options = checkpoint['options']
     dataset, collate = val_data(args.echo_world or args.run, args)
     indices = scored_indices(dataset, args)
@@ -490,7 +503,7 @@ def score(args):
     summary = summarise(arrays, meta, options, donors >= 0, self_check, args)
     run_info_path = args.run / 'run_info.json'
     summary = {
-        'name': args.name, 'run': str(args.run), 'checkpoint': args.checkpoint, 'epoch': int(checkpoint['epoch']),
+        'name': args.name, 'run': str(args.run), 'checkpoint': args.checkpoint, 'selection': model.sampler.selection, 'epoch': int(checkpoint['epoch']),
         'training_code': json.loads(run_info_path.read_text()) if run_info_path.exists() else None,
         'eval_code': git_state(REPO),
         'echo_world': str(args.echo_world) if args.echo_world else None,
@@ -565,7 +578,7 @@ def cross_slices(mask_runs, decoders, options, dataset, collate, indices, donors
         for s, seed in enumerate(args.draw_seeds):
             own, swapped, echo = {}, {}, {'': {}, 'swap_': {}}
             for name, run in mask_runs.items():
-                thresholds = step_thresholds(seed, indices[rows], run.num_step, run.shape, args.device)
+                thresholds = selection_thresholds(run.sampler, seed, indices[rows], run.num_step, run.shape, args.device)
                 own_steps = run.sample_trajectory(part['kspace'], part['labels'], thresholds,
                                                   **echo_inputs(run, part))[0]
                 own[name] = own_steps[-1]

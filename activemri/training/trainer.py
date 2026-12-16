@@ -26,6 +26,7 @@ from activemri.utils.metric_mask import metric_mask_from_real_kspace
 from activemri.physics.echo_train import slice_contrast
 from activemri.utils.multistep import StepRecorder, step_grid_figure, step_panels
 from activemri.samplers.seq_adapt import SequentialAdaptiveMask
+from activemri.samplers.sampler import CAPPED_SELECTIONS
 from activemri.models.sequential_sampling import SequentialSampling, reinforce_group_size
 from activemri.samplers.autosamp import annealed_kernel_sigma
 from activemri.samplers.loupe import LineConstrainedProbMask, ProbMask
@@ -371,6 +372,16 @@ class Sequential_Trainer:
         if options.flat_mask_decay_epochs is not None and options.flat_mask_decay_epochs <= 0:
             raise ValueError(f"flat_mask_decay_epochs must be > 0 or None, got {options.flat_mask_decay_epochs}")
 
+    def _anneal_selection_temperature(self, epoch):
+        """capped / capped_pair: the selection temperature falls geometrically from capped_tau_start to capped_tau_end
+        over capped_tau_epochs epochs, then stays."""
+        if getattr(self.options, 'selection', 'bernoulli') not in CAPPED_SELECTIONS:
+            return
+        sampler = _unwrapped(self.model).sampler
+        start, end = self.options.capped_tau_start, self.options.capped_tau_end
+        progress = min(1.0, epoch / self.options.capped_tau_epochs) if self.options.capped_tau_epochs > 0 else 1.0
+        sampler.selection_temperature.fill_(start * (end / start) ** progress)
+
     def _flat_mask_fraction(self, epoch):
         """Share of training batches with a flat-mask draw at fractional `epoch`: constant, or falling linearly to 0 over
         flat_mask_decay_epochs."""
@@ -407,6 +418,7 @@ class Sequential_Trainer:
         for epoch in range(self.start_epoch, self.end_epoch):
             self.epoch = epoch
             self.scheduler.step(epoch)
+            self._anneal_selection_temperature(epoch)
 
             train_loss, train_time, train_metrics = self.train_epoch()
             if self._is_every(getattr(self.options, 'val_every', 1)):
@@ -1503,6 +1515,9 @@ def build_model(options: TrainConfig):
         selection=getattr(options, 'selection', 'bernoulli'),
         dcm_vd_power=getattr(options, 'dcm_vd_power', 4.0),
         dcm_tau=getattr(options, 'dcm_tau', 5.0),
+        capped_tau=getattr(options, 'capped_tau_start', 1.0),
+        pair_kernel_size=getattr(options, 'pair_kernel_size', 9),
+        pair_rounds=getattr(options, 'pair_rounds', 4),
         ppo_policy=getattr(options, 'ppo_policy', None),
         fixed_mask_path=getattr(options, 'fixed_mask_path', None),
         loupe_vd_init_power=getattr(options, 'loupe_vd_init_power', 0.0),

@@ -1,0 +1,1002 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-15T21:42:53+00:00",
+  "code": {
+    "produced_at": "f87ec164a50157d511b07059c6a665e1cb4ee4d8",
+    "produced_at_subject": "stage 1 seeds 43-44 (LOUPE white / blue): CoreHPC scores; per-stratum tables over seeds 42-44",
+    "head": "f87ec164a50157d511b07059c6a665e1cb4ee4d8",
+    "branch": "exp/multistep_adaptivity__spaced_deterministic_draw",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_score.sh",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_contrasts.sh",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_masks_figure.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/selection_contrasts.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_rescore_pair.sh",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_contrasts.sh",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_figures.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/eval/eval_multistep_adaptivity.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_strata.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/fastmri_local_v1/manifest.csv",
+      "roots": {
+        "local_batch2": "/export/scratch/bkadota/fastmri_raw/knee",
+        "hpc": "/export/scratch/bkadota/fastmri_raw/{anatomy}"
+      },
+      "train_tier": "S",
+      "limit_volumes": 1,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": null,
+      "val_half": "dev",
+      "train_slice_stride": 1,
+      "condition_classes": [
+        "brain"
+      ],
+      "classes": [
+        "FLAIR"
+      ],
+      "anatomy": [
+        "brain"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "FLAIR tier F (fastmri_local_v1_flair), R=8; scored on the dev half of val: 307 slices, 20 volumes; Stage 0 checkpoints L_1_s42_fscr1_tF_r150, F_4_s42_lrs_tF, F_4_s42_fscr1_tF_r150 from /export/scratch/bkadota/lrb_r8_sync/runs (not in checkpoints/); seeds 43-44 of L_white / L_blue trained and scored on CoreHPC at run state 4 (0f4bea0), jobs 3656895-98"
+  },
+  "runs": [
+    {
+      "name": "F_blue_s42",
+      "path": "checkpoints/F_blue_s42",
+      "config_sha256": "b2b3a65b8198eb02",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_blue_s42",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/F_blue_s42"
+      ],
+      "wandb_run_id": "yqbtmlf3",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 283331865,
+          "modified": "2026-12-12T13:57:12+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 283331865,
+          "modified": "2026-12-12T13:57:12+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_white_s42",
+      "path": "checkpoints/F_white_s42",
+      "config_sha256": "d89bec534c924215",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_white_s42",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-5",
+        "sampler.selection=bernoulli",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/F_white_s42"
+      ],
+      "wandb_run_id": "gpoe8384",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 283331865,
+          "modified": "2026-12-12T12:59:35+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 283331865,
+          "modified": "2026-12-12T13:11:01+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_blue_s42",
+      "path": "checkpoints/L_blue_s42",
+      "config_sha256": "66c5093751a94c2c",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_blue_s42",
+        "datasets.train_tier=F",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_blue_s42"
+      ],
+      "wandb_run_id": "dq5ngpni",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-11T22:57:06+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-11T23:14:58+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_blue_s43",
+      "path": "checkpoints/L_blue_s43",
+      "config_sha256": "ccf04c86f88d0e65",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_blue_s43",
+        "datasets.train_tier=F",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_blue_s43"
+      ],
+      "trained_at_commit": "0f4bea00a63371f2026ff5e6523714e9171a1307",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-15T21:07:41+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_blue_s44",
+      "path": "checkpoints/L_blue_s44",
+      "config_sha256": "4e697ea88205abd1",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_blue_s44",
+        "datasets.train_tier=F",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_blue_s44"
+      ],
+      "trained_at_commit": "0f4bea00a63371f2026ff5e6523714e9171a1307",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-15T21:06:04+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_capped_s42",
+      "path": "checkpoints/L_capped_s42",
+      "config_sha256": "777d1b7d1589fe27",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_capped_s42",
+        "datasets.train_tier=F",
+        "sampler.selection=capped",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_capped_s42"
+      ],
+      "wandb_run_id": "fyobitf9",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123817258,
+          "modified": "2026-12-11T22:14:01+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123817258,
+          "modified": "2026-12-11T23:11:41+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_pair_s42",
+      "path": "checkpoints/L_pair_s42",
+      "config_sha256": "da2107cf3c7a1295",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_pair_s42",
+        "datasets.train_tier=F",
+        "sampler.selection=capped_pair",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_pair_s42"
+      ],
+      "wandb_run_id": "0nharjep",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123819518,
+          "modified": "2026-12-11T22:01:15+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123819518,
+          "modified": "2026-12-11T23:14:42+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_white_s42",
+      "path": "checkpoints/L_white_s42",
+      "config_sha256": "29253985d5baad71",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_white_s42",
+        "datasets.train_tier=F",
+        "sampler.selection=bernoulli",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_white_s42"
+      ],
+      "wandb_run_id": "v147c4dg",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-11T22:09:54+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-11T23:06:36+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_white_s43",
+      "path": "checkpoints/L_white_s43",
+      "config_sha256": "6809c005e4a01d84",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_white_s43",
+        "datasets.train_tier=F",
+        "sampler.selection=bernoulli",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_white_s43"
+      ],
+      "trained_at_commit": "0f4bea00a63371f2026ff5e6523714e9171a1307",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-15T20:52:54+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_white_s44",
+      "path": "checkpoints/L_white_s44",
+      "config_sha256": "28c649ccdc9f3a55",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_white_s44",
+        "datasets.train_tier=F",
+        "sampler.selection=bernoulli",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_white_s44"
+      ],
+      "trained_at_commit": "0f4bea00a63371f2026ff5e6523714e9171a1307",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-15T21:01:14+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_score.sh 1 L_fscr1 F_lrs F_fscr1",
+    "bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_contrasts.sh",
+    "python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage0_masks_figure.py",
+    "bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_rescore_pair.sh 1",
+    "bash reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_contrasts.sh",
+    "python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_figures.py",
+    "python reports/multistep_adaptivity__spaced_deterministic_draw/analysis/stage1_strata.py --scores reports/multistep_adaptivity__spaced_deterministic_draw/stage1/scores --seeds 42 43 44 --out reports/multistep_adaptivity__spaced_deterministic_draw/stage1/strata"
+  ],
+  "results": [
+    {
+      "path": "analysis/selection_contrasts.py",
+      "bytes": 4382,
+      "sha256": "bdc5e39321543a84"
+    },
+    {
+      "path": "analysis/stage0_contrasts.sh",
+      "bytes": 932,
+      "sha256": "be60bf4dfaf271d7"
+    },
+    {
+      "path": "analysis/stage0_masks_figure.py",
+      "bytes": 7039,
+      "sha256": "68b799e7c25ffb57"
+    },
+    {
+      "path": "analysis/stage0_score.sh",
+      "bytes": 1151,
+      "sha256": "da837b26abf2c6ec"
+    },
+    {
+      "path": "analysis/stage1_contrasts.sh",
+      "bytes": 917,
+      "sha256": "d3b08232413e94cf"
+    },
+    {
+      "path": "analysis/stage1_figures.py",
+      "bytes": 7220,
+      "sha256": "69e0a95357e8794d"
+    },
+    {
+      "path": "analysis/stage1_rescore_pair.sh",
+      "bytes": 817,
+      "sha256": "db8ea1e12e0a731b"
+    },
+    {
+      "path": "analysis/stage1_strata.py",
+      "bytes": 7429,
+      "sha256": "04b2e06819ab354d"
+    },
+    {
+      "path": "jobs.txt",
+      "bytes": 374,
+      "sha256": "8e1d832271521bb7"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 9154,
+      "sha256": "c51b2daa272d2967"
+    },
+    {
+      "path": "stage0/contrasts.json",
+      "bytes": 18390,
+      "sha256": "ee277c83e7881d4a"
+    },
+    {
+      "path": "stage0/contrasts.md",
+      "bytes": 2836,
+      "sha256": "dbac0a88e088e22e"
+    },
+    {
+      "path": "stage0/figures/blue_noise_map.png",
+      "bytes": 329293,
+      "sha256": "e9170f3abe92c489"
+    },
+    {
+      "path": "stage0/figures/stage0_masks.png",
+      "bytes": 202098,
+      "sha256": "b46aca27168d7e36"
+    },
+    {
+      "path": "stage0/mask_spacing.json",
+      "bytes": 737,
+      "sha256": "49fb7ede269ff98b"
+    },
+    {
+      "path": "stage0/scores/F_fscr1__bernoulli.json",
+      "bytes": 2333,
+      "sha256": "a02c6533fbb6625e"
+    },
+    {
+      "path": "stage0/scores/F_fscr1__bernoulli.npz",
+      "bytes": 65881,
+      "sha256": "1a2fd83de76cf91a"
+    },
+    {
+      "path": "stage0/scores/F_fscr1__blue_noise.json",
+      "bytes": 2314,
+      "sha256": "5351d2a284323127"
+    },
+    {
+      "path": "stage0/scores/F_fscr1__blue_noise.npz",
+      "bytes": 47883,
+      "sha256": "7bcba4cd9aad2d92"
+    },
+    {
+      "path": "stage0/scores/F_fscr1__capped.json",
+      "bytes": 2252,
+      "sha256": "5af2cedeaee04ef0"
+    },
+    {
+      "path": "stage0/scores/F_fscr1__capped.npz",
+      "bytes": 11362,
+      "sha256": "ee24134028298156"
+    },
+    {
+      "path": "stage0/scores/F_lrs__bernoulli.json",
+      "bytes": 2321,
+      "sha256": "5cd2cf5ff10d2a9c"
+    },
+    {
+      "path": "stage0/scores/F_lrs__bernoulli.npz",
+      "bytes": 65723,
+      "sha256": "33f3e3f2d1b63f4c"
+    },
+    {
+      "path": "stage0/scores/F_lrs__blue_noise.json",
+      "bytes": 2304,
+      "sha256": "71267bb47b70bbd4"
+    },
+    {
+      "path": "stage0/scores/F_lrs__blue_noise.npz",
+      "bytes": 48027,
+      "sha256": "4e99815d65cb68b4"
+    },
+    {
+      "path": "stage0/scores/F_lrs__capped.json",
+      "bytes": 2239,
+      "sha256": "25f3ddd5d56ce419"
+    },
+    {
+      "path": "stage0/scores/F_lrs__capped.npz",
+      "bytes": 11363,
+      "sha256": "cf94793891098299"
+    },
+    {
+      "path": "stage0/scores/L_fscr1__bernoulli.json",
+      "bytes": 2005,
+      "sha256": "bf5c9eb7677d2853"
+    },
+    {
+      "path": "stage0/scores/L_fscr1__bernoulli.npz",
+      "bytes": 53723,
+      "sha256": "3d69ba6da27d7acd"
+    },
+    {
+      "path": "stage0/scores/L_fscr1__blue_noise.json",
+      "bytes": 2017,
+      "sha256": "1c841ced1360ad2d"
+    },
+    {
+      "path": "stage0/scores/L_fscr1__blue_noise.npz",
+      "bytes": 47212,
+      "sha256": "00c7a113da46aa19"
+    },
+    {
+      "path": "stage0/scores/L_fscr1__capped.json",
+      "bytes": 1922,
+      "sha256": "38270d5f8d6519e8"
+    },
+    {
+      "path": "stage0/scores/L_fscr1__capped.npz",
+      "bytes": 11177,
+      "sha256": "34ca5c98569b0546"
+    },
+    {
+      "path": "stage0/superseded_overbudget/F_fscr1__blue_noise.json",
+      "bytes": 2349,
+      "sha256": "128472b751dcb2e5"
+    },
+    {
+      "path": "stage0/superseded_overbudget/F_fscr1__blue_noise.npz",
+      "bytes": 75006,
+      "sha256": "50f58d9593bafc7d"
+    },
+    {
+      "path": "stage0/superseded_overbudget/F_lrs__blue_noise.json",
+      "bytes": 2341,
+      "sha256": "70645c67e9cce880"
+    },
+    {
+      "path": "stage0/superseded_overbudget/F_lrs__blue_noise.npz",
+      "bytes": 75579,
+      "sha256": "e48254570d80b5c0"
+    },
+    {
+      "path": "stage0/superseded_overbudget/L_fscr1__blue_noise.json",
+      "bytes": 2014,
+      "sha256": "dc53296e64815a8e"
+    },
+    {
+      "path": "stage0/superseded_overbudget/L_fscr1__blue_noise.npz",
+      "bytes": 58613,
+      "sha256": "7fbf04f636158432"
+    },
+    {
+      "path": "stage0/superseded_overbudget/contrasts.json",
+      "bytes": 18250,
+      "sha256": "9bb9e61093f8301d"
+    },
+    {
+      "path": "stage0/superseded_overbudget/contrasts.md",
+      "bytes": 2660,
+      "sha256": "ffeec6af465dea10"
+    },
+    {
+      "path": "stage1/contrasts.json",
+      "bytes": 14919,
+      "sha256": "54b071b075ef25cf"
+    },
+    {
+      "path": "stage1/contrasts.md",
+      "bytes": 2102,
+      "sha256": "b99c2379ddb2a966"
+    },
+    {
+      "path": "stage1/figures/recon_F_blue_s42.png",
+      "bytes": 3008050,
+      "sha256": "14ab41dfd0b08c0f"
+    },
+    {
+      "path": "stage1/figures/recon_F_white_s42.png",
+      "bytes": 3111650,
+      "sha256": "fe848edcc7caa3aa"
+    },
+    {
+      "path": "stage1/figures/recon_L_blue_s42.png",
+      "bytes": 927298,
+      "sha256": "4636c9d84015db95"
+    },
+    {
+      "path": "stage1/figures/recon_L_capped_s42.png",
+      "bytes": 875323,
+      "sha256": "ec12b310774d74a8"
+    },
+    {
+      "path": "stage1/figures/recon_L_pair_s42.png",
+      "bytes": 889919,
+      "sha256": "1650a8c69eebd268"
+    },
+    {
+      "path": "stage1/figures/recon_L_white_s42.png",
+      "bytes": 918507,
+      "sha256": "aca1bbab81b02348"
+    },
+    {
+      "path": "stage1/figures/stage1_masks.png",
+      "bytes": 289445,
+      "sha256": "976d7e2b24143832"
+    },
+    {
+      "path": "stage1/figures/training_curves.png",
+      "bytes": 241742,
+      "sha256": "f6800e9596a683cc"
+    },
+    {
+      "path": "stage1/mask_spacing.json",
+      "bytes": 1576,
+      "sha256": "074f6a23140ae5e4"
+    },
+    {
+      "path": "stage1/scores/F_blue_s42.json",
+      "bytes": 8407,
+      "sha256": "f91539d0fc22d7fd"
+    },
+    {
+      "path": "stage1/scores/F_blue_s42.npz",
+      "bytes": 26664,
+      "sha256": "264d21b6668aa27a"
+    },
+    {
+      "path": "stage1/scores/F_blue_s42__draws.json",
+      "bytes": 6184,
+      "sha256": "0f92ef48dfcbd85d"
+    },
+    {
+      "path": "stage1/scores/F_blue_s42__draws.npz",
+      "bytes": 43442,
+      "sha256": "9f34a6f9063c0d45"
+    },
+    {
+      "path": "stage1/scores/F_white_s42.json",
+      "bytes": 8407,
+      "sha256": "03f8297ede77cea9"
+    },
+    {
+      "path": "stage1/scores/F_white_s42.npz",
+      "bytes": 34752,
+      "sha256": "52d95c0540f67e15"
+    },
+    {
+      "path": "stage1/scores/F_white_s42__draws.json",
+      "bytes": 6192,
+      "sha256": "b1e0f3a3cdee9686"
+    },
+    {
+      "path": "stage1/scores/F_white_s42__draws.npz",
+      "bytes": 65998,
+      "sha256": "9cfbdc91517a1449"
+    },
+    {
+      "path": "stage1/scores/L_blue_s42.json",
+      "bytes": 6925,
+      "sha256": "f35c8a3cc3a95287"
+    },
+    {
+      "path": "stage1/scores/L_blue_s42.npz",
+      "bytes": 15163,
+      "sha256": "bcc3fe85922e117b"
+    },
+    {
+      "path": "stage1/scores/L_blue_s42__draws.json",
+      "bytes": 5716,
+      "sha256": "2b1cc8a6294604f4"
+    },
+    {
+      "path": "stage1/scores/L_blue_s42__draws.npz",
+      "bytes": 42846,
+      "sha256": "e7bd6cf0dcbecdce"
+    },
+    {
+      "path": "stage1/scores/L_blue_s43.json",
+      "bytes": 6926,
+      "sha256": "15a1597b48cd8c1f"
+    },
+    {
+      "path": "stage1/scores/L_blue_s43.npz",
+      "bytes": 15153,
+      "sha256": "b77bfeeed8089e5b"
+    },
+    {
+      "path": "stage1/scores/L_blue_s43__draws.json",
+      "bytes": 5721,
+      "sha256": "684e11df3e1e5297"
+    },
+    {
+      "path": "stage1/scores/L_blue_s43__draws.npz",
+      "bytes": 42908,
+      "sha256": "65fe36ba5ae02a17"
+    },
+    {
+      "path": "stage1/scores/L_blue_s44.json",
+      "bytes": 6925,
+      "sha256": "d7527208f848b185"
+    },
+    {
+      "path": "stage1/scores/L_blue_s44.npz",
+      "bytes": 15143,
+      "sha256": "cd29085285d2dc9c"
+    },
+    {
+      "path": "stage1/scores/L_blue_s44__draws.json",
+      "bytes": 5749,
+      "sha256": "84ebf789d418756c"
+    },
+    {
+      "path": "stage1/scores/L_blue_s44__draws.npz",
+      "bytes": 42974,
+      "sha256": "4a3f0be4b37ffc18"
+    },
+    {
+      "path": "stage1/scores/L_capped_s42.json",
+      "bytes": 6927,
+      "sha256": "6015da900250a4ad"
+    },
+    {
+      "path": "stage1/scores/L_capped_s42.npz",
+      "bytes": 15151,
+      "sha256": "9c92fe3bf31b8148"
+    },
+    {
+      "path": "stage1/scores/L_capped_s42__draws.json",
+      "bytes": 5749,
+      "sha256": "b2cfaca62895d253"
+    },
+    {
+      "path": "stage1/scores/L_capped_s42__draws.npz",
+      "bytes": 53346,
+      "sha256": "a7c343cc12f91312"
+    },
+    {
+      "path": "stage1/scores/L_pair_s42.json",
+      "bytes": 6929,
+      "sha256": "eb74b1cb09d59199"
+    },
+    {
+      "path": "stage1/scores/L_pair_s42.npz",
+      "bytes": 15144,
+      "sha256": "5c81143af53f53b6"
+    },
+    {
+      "path": "stage1/scores/L_pair_s42__draws.json",
+      "bytes": 6146,
+      "sha256": "2f596989f5b47dc6"
+    },
+    {
+      "path": "stage1/scores/L_pair_s42__draws.npz",
+      "bytes": 54213,
+      "sha256": "ce9e30d68fd50609"
+    },
+    {
+      "path": "stage1/scores/L_white_s42.json",
+      "bytes": 6957,
+      "sha256": "1f2549061825554d"
+    },
+    {
+      "path": "stage1/scores/L_white_s42.npz",
+      "bytes": 16758,
+      "sha256": "81ce308111b7f7a8"
+    },
+    {
+      "path": "stage1/scores/L_white_s42__draws.json",
+      "bytes": 5751,
+      "sha256": "8dc410fd107cb686"
+    },
+    {
+      "path": "stage1/scores/L_white_s42__draws.npz",
+      "bytes": 53777,
+      "sha256": "d9f63c20d899c1f9"
+    },
+    {
+      "path": "stage1/scores/L_white_s43.json",
+      "bytes": 6957,
+      "sha256": "9715e96c48a81dbd"
+    },
+    {
+      "path": "stage1/scores/L_white_s43.npz",
+      "bytes": 16825,
+      "sha256": "51fb611384be48da"
+    },
+    {
+      "path": "stage1/scores/L_white_s43__draws.json",
+      "bytes": 5749,
+      "sha256": "f0c9afd58dced12d"
+    },
+    {
+      "path": "stage1/scores/L_white_s43__draws.npz",
+      "bytes": 53765,
+      "sha256": "4db4ed4358f9bac5"
+    },
+    {
+      "path": "stage1/scores/L_white_s44.json",
+      "bytes": 6953,
+      "sha256": "42100042eeab7210"
+    },
+    {
+      "path": "stage1/scores/L_white_s44.npz",
+      "bytes": 16772,
+      "sha256": "927d39ac945aeba2"
+    },
+    {
+      "path": "stage1/scores/L_white_s44__draws.json",
+      "bytes": 5751,
+      "sha256": "e7c0c55023cb4439"
+    },
+    {
+      "path": "stage1/scores/L_white_s44__draws.npz",
+      "bytes": 53681,
+      "sha256": "4b39094445d3d05f"
+    },
+    {
+      "path": "stage1/strata.json",
+      "bytes": 37602,
+      "sha256": "f49d6810b2a46c5f"
+    },
+    {
+      "path": "stage1/strata.md",
+      "bytes": 8268,
+      "sha256": "a254aed65f7c516b"
+    },
+    {
+      "path": "stage1/superseded_shared_round_map/L_pair_s42__draws.json",
+      "bytes": 5752,
+      "sha256": "d0b19013d4100aa8"
+    },
+    {
+      "path": "stage1/superseded_shared_round_map/L_pair_s42__draws.npz",
+      "bytes": 54997,
+      "sha256": "e8d4909286ac5445"
+    }
+  ]
+}

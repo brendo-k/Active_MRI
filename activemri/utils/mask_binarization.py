@@ -148,3 +148,84 @@ def topk_straight_through(probabilities, k, available=None):
     if available is not None:
         chosen = chosen * available.to(chosen.dtype)
     return chosen + (probabilities - probabilities.detach())
+
+
+CAPPED_BISECTION_STEPS = 60
+SCORE_CLAMP = 1e-6
+
+
+def logit_scores(probabilities):
+    """Logits of a sampler's unscaled map in [0, 1]: LOUPE's sigmoid(slope * logits) gives back slope * logits."""
+    clamped = probabilities.clamp(SCORE_CLAMP, 1 - SCORE_CLAMP)
+    return torch.log(clamped) - torch.log1p(-clamped)
+
+
+def _per_slice(budget, batch, like):
+    budget = torch.as_tensor(budget, dtype=like.dtype, device=like.device)
+    return budget.expand(batch) if budget.dim() == 0 else budget.to(like.dtype)
+
+
+def capped_probabilities(scores, budget, available, temperature):
+    """p = sigmoid((scores - lam) / temperature) over the `available` locations, 0 elsewhere, with lam per slice chosen
+    by bisection so p sums to `budget` (a count, or one per slice). Unlike `RescaleProbMap`, which multiplies every
+    probability down by the same factor, a confident location can reach exactly 1 and the rest share what is left.
+
+    lam's gradient is the implicit one: d lam / d score_i = w_i / sum(w), w = p (1 - p) on the available locations,
+    so a uniform shift of the scores leaves p unchanged, as the budget requires.
+    """
+    batch = scores.shape[0]
+    available = available.expand_as(scores).to(scores.dtype)
+    target = torch.minimum(_per_slice(budget, batch, scores), available.flatten(1).sum(1))
+    detached = scores.detach().flatten(1)
+    free = available.flatten(1) > 0
+    low = detached.masked_fill(~free, float('inf')).amin(1) - 40 * temperature
+    high = detached.masked_fill(~free, float('-inf')).amax(1) + 40 * temperature
+    low, high = torch.where(free.any(1), low, torch.zeros_like(low)), torch.where(free.any(1), high, torch.ones_like(high))
+    for _ in range(CAPPED_BISECTION_STEPS):
+        middle = 0.5 * (low + high)
+        count = (torch.sigmoid((detached - middle[:, None]) / temperature) * free).sum(1)
+        too_many = count > target
+        low, high = torch.where(too_many, middle, low), torch.where(too_many, high, middle)
+    shift = 0.5 * (low + high)
+
+    settled = torch.sigmoid((detached - shift[:, None]) / temperature) * free
+    weights = settled * (1 - settled)
+    moved = ((scores.flatten(1) - detached) * weights).sum(1) / weights.sum(1).clamp(min=1e-12)
+    shift = shift + moved
+    return torch.sigmoid((scores - shift.view(-1, *[1] * (scores.dim() - 1))) / temperature) * available
+
+
+def topk_per_slice(scores, budget, available):
+    """Binary mask of the round(budget) highest-scoring `available` locations of each slice (`budget` a count, or one per
+    slice), with the straight-through identity on `scores` in backward."""
+    batch = scores.shape[0]
+    counts = _per_slice(budget, batch, scores).round().long()
+    available = available.expand_as(scores)
+    ranked = scores.detach().flatten(1).masked_fill(available.flatten(1) <= 0, float('-inf'))
+    order = ranked.argsort(dim=1, descending=True)
+    keep = torch.arange(ranked.shape[1], device=scores.device)[None] < counts[:, None]
+    chosen = torch.zeros_like(ranked).scatter_(1, order, keep.to(ranked.dtype)).view_as(scores)
+    chosen = chosen * (available > 0).to(chosen.dtype)
+    return chosen + (scores - scores.detach())
+
+
+COUNT_BISECTION_STEPS = 40
+
+
+def count_matching_scale(probabilities, threshold, budget, available):
+    """[B] factors s such that min(1, s * p) > threshold takes round(budget) of the `available` locations (`budget` a
+    count, or one per slice), the closest count from above where ties prevent an exact match. With a fixed threshold
+    map (blue noise) a data-dependent p can correlate with the thresholds, so the count is no longer sum(p); this puts
+    it back on the budget. Found by bisection on log s; carries no gradient."""
+    batch = probabilities.shape[0]
+    target = _per_slice(budget, batch, probabilities).round()
+    p = probabilities.detach().flatten(1) * (available.expand_as(probabilities).flatten(1) > 0)
+    t = threshold.detach().expand_as(probabilities).flatten(1)
+    low = torch.full((batch,), -12.0, device=p.device, dtype=p.dtype)
+    high = torch.full((batch,), 12.0, device=p.device, dtype=p.dtype)
+    for _ in range(COUNT_BISECTION_STEPS):
+        middle = 0.5 * (low + high)
+        count = ((p * middle.exp()[:, None]).clamp(max=1) > t).sum(1)
+        enough = count >= target
+        low, high = torch.where(enough, low, middle), torch.where(enough, middle, high)
+    return high.exp()

@@ -64,9 +64,14 @@ class TrainConfig:
     mask_grad_floor: float = 0.0  # straight_through only: floor on the mask sigmoid's derivative (LOUPE and conv samplers), as a fraction of its peak
     ste_grad_floor: float = 0.0  # straight_through only: floor on the STE surrogate's derivative, as a fraction of its peak
     mask_draws: int = 1  # straight_through only: K stratified (rotated-threshold) mask draws per slice, their losses averaged; the batch is tiled K times, so memory scales by K
-    selection: str = 'bernoulli'  # loupe_2d straight_through: 'bernoulli' draws, or 'dcm' = deterministic top-M of a VD prior minus the learned map (Sun et al., TCI 2024)
+    selection: str = 'bernoulli'  # loupe_2d straight_through: 'bernoulli' draws, or 'dcm' = deterministic top-M of a VD prior minus the learned map (Sun et al., TCI 2024); loupe_2d / seqmri_2d: 'blue_noise' = rescale + blue-noise thresholds, 'capped' = no rescale, budget by a shifted sigmoid, top-k in eval, 'capped_pair' = capped in rounds with a learned interaction kernel (multistep_adaptivity__spaced_deterministic_draw)
     dcm_vd_power: float = 4.0  # selection=dcm: exponent p of the acceptance prior ((D - r) / D)^p
     dcm_tau: float = 5.0  # selection=dcm: softmax temperature of the straight-through backward
+    capped_tau_start: float = 1.0  # selection=capped/capped_pair: temperature of p = sigmoid((logit - lam) / tau) at epoch 0
+    capped_tau_end: float = 0.05  # ... after capped_tau_epochs (geometric), then constant
+    capped_tau_epochs: float = 50.0
+    pair_kernel_size: int = 9  # selection=capped_pair: side of the learned interaction kernel (centre fixed at 0)
+    pair_rounds: int = 4  # selection=capped_pair: rounds per step, budget / rounds each
     logit_limit: float = 6.0  # conv_2d: scores are soft-clamped to +/- this before the sigmoid
     logit_leak: float = 0.01  # conv_2d: slope of the score beyond the clamp (keeps the gradient of pinned locations alive)
     flat_mask_fraction: float = 0.0  # loupe_2d straight-through: fraction of training batches masked by a flat-probability draw at the same budget (reconstructor-only update)
