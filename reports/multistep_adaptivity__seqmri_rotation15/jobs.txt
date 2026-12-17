@@ -10,3 +10,12 @@ validate 3403919
 F_4_s42_rot15_tF 3403920
 Fb_4_s42_rot15_tF 3403921
 L_1_s42_rot15_tF 3403922
+# 2026-12-07 run state 3 (0275b81), exploratory, outside the frozen proposal: F at sampler.lr=1e-5, no twin (user)
+F_4_s42_rot15_lrs1e5 3461956
+# 2026-12-09 run state 4 (6b60cd0), exploratory: F sampler.lr=1e-6; LOUPE logits at 1e-4 / 1e-5
+F_4_s42_rot15_lrs1e6 3550689
+L_1_s42_rot15_lrs1e4 3550690
+L_1_s42_rot15_lrs1e5 3550691
+# 2026-12-10 run state 5 (7f942e6), exploratory: random-mask warm-up (25% flat batches -> 0 by epoch 30)
+F_4_s42_rot15_lrs1e5_mixdecay 3556842
+L_1_s42_rot15_mixdecay 3556843

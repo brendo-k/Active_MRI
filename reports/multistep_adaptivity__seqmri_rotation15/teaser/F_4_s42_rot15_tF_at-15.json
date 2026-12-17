@@ -1,0 +1,140 @@
+{
+  "name": "F_4_s42_rot15_tF_at-15",
+  "run": "/export/scratch/bkadota/seqmri_rotation15_sync/runs_local/F_4_s42_rot15_tF",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": {
+    "commit": "0360c91a0f3e4f6d5b144a4087150b1672a896e0",
+    "branch": "exp/multistep_adaptivity__seqmri_rotation15",
+    "dirty_tracked_files": [],
+    "started_at": "2026-12-04T23:12:18+00:00",
+    "argv": [
+      "train.py",
+      "hydra.job.name=train_sequential",
+      "recon=varnet",
+      "datasets=fastmri_local_v1_flair",
+      "training.batch_size=16",
+      "training.seed=42",
+      "sampler.accelerations=[8.0]",
+      "training.num_step=4",
+      "training.num_epochs=100",
+      "training.lr_step_size=90",
+      "recon.num_cascades=6",
+      "recon.chans=18",
+      "recon.checkpoint_cascades=true",
+      "sampler.preselect_num=10",
+      "sampler.anatomy_conditioning=false",
+      "output.run_name=F_4_s42_rot15_tF",
+      "sampler.sampler_type=seqmri_2d",
+      "sampler.seqmri_input_scale=signed_log",
+      "training.save_epochs=[10]",
+      "datasets.train_tier=F",
+      "sampler.lr=1e-4",
+      "datasets.rotation_max_deg=15",
+      "datasets.num_workers=14",
+      "misc.resolution=[320,320]",
+      "sampler.budget_over=acquired",
+      "datasets.limit_volumes=1",
+      "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+      "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+      "datasets.val_half=dev",
+      "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_rotation15/runs/F_4_s42_rot15_tF"
+    ]
+  },
+  "eval_code": {
+    "commit": "60822fdf3cbdb549165ff3f31f994a39e738cec7",
+    "branch": "exp/multistep_adaptivity__seqmri_rotation15",
+    "dirty_tracked_files": []
+  },
+  "options": {
+    "sampler_type": "seqmri_2d",
+    "num_step": 4,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "l1"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": -15.0
+  },
+  "means": {
+    "psnr": {
+      "brain": 33.5674764620753,
+      "all": 33.5674764620753
+    },
+    "ssim": {
+      "brain": 0.9002237297541672,
+      "all": 0.9002237297541672
+    },
+    "nmse": {
+      "brain": 0.004117161558079457,
+      "all": 0.004117161558079457
+    },
+    "realised_fraction": {
+      "brain": 0.12500534074362793,
+      "all": 0.12500534074362793
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        1596.157980456026,
+        1594.885993485342,
+        1598.9820846905538,
+        1596.672638436482
+      ],
+      "all": [
+        1596.157980456026,
+        1594.885993485342,
+        1598.9820846905538,
+        1596.672638436482
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        1596.5706433224755,
+        1596.5706433224755,
+        1596.5706433224755,
+        1596.5706433224755
+      ],
+      "all": [
+        1596.5706433224755,
+        1596.5706433224755,
+        1596.5706433224755,
+        1596.5706433224755
+      ]
+    }
+  },
+  "donors": {
+    "matched": 245,
+    "unmatched": {
+      "brain": 62
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.9002237297541672,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  }
+}
