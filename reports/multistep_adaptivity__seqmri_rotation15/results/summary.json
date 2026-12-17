@@ -1,0 +1,1463 @@
+{
+ "readouts": {
+  "F": {
+   "run": "F_4_s42_rot15_tF",
+   "description": "4-step SeqMRI sampler, tilt-trained, sampler lr 1e-4 (frozen arm)",
+   "psnr": {
+    "mean": 33.756709515077674,
+    "ci95": [
+     33.16646212805917,
+     34.333015234135836
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.902852411464905,
+    "ci95": [
+     0.8815166345825632,
+     0.9183121324616452
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12496508543868018,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.16664364873146525,
+    "ci95": [
+     0.1272144828187792,
+     0.20934500402286524
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "Fb": {
+   "run": "Fb_4_s42_rot15_tF",
+   "description": "F's data-blind twin, tilt-trained (frozen arm)",
+   "psnr": {
+    "mean": 33.34483794047701,
+    "ci95": [
+     32.64142042305383,
+     34.01142627895865
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.8965655380093259,
+    "ci95": [
+     0.8703629545569459,
+     0.9163757856340413
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12497158088882117,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "L": {
+   "run": "L_1_s42_rot15_tF",
+   "description": "one-step LOUPE, tilt-trained, logits lr 1e-3 (frozen arm)",
+   "psnr": {
+    "mean": 33.69357784407923,
+    "ci95": [
+     33.00430165625699,
+     34.35096999014128
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.89889807308541,
+    "ci95": [
+     0.8740078075386357,
+     0.9173104250925841
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.1250782348336925,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "F_up": {
+   "run": "F_4_s42_lrs_tF",
+   "description": "F trained upright (lr_bias F_lrs), scored tilted",
+   "psnr": {
+    "mean": 33.58511836831655,
+    "ci95": [
+     33.00230164673396,
+     34.155955452286086
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.9012289078016928,
+    "ci95": [
+     0.880022106656946,
+     0.9166276464701609
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12502213538372556,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.19132669020672233,
+    "ci95": [
+     0.14480596266765983,
+     0.23791741796588797
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15.0,
+    "rotation_angle_deg": null
+   }
+  },
+  "Fb_up": {
+   "run": "Fb_4_s42_lrs_tF",
+   "description": "Fb trained upright (lr_bias Fb_lrs), scored tilted",
+   "psnr": {
+    "mean": 33.367731610027896,
+    "ci95": [
+     32.789302007603304,
+     33.94093689887713
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.8986576840975387,
+    "ci95": [
+     0.8766615976617198,
+     0.9145825093587937
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12498565343381528,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15.0,
+    "rotation_angle_deg": null
+   }
+  },
+  "L_up": {
+   "run": "L_1_s42_fscr1_tF",
+   "description": "LOUPE trained upright (fscr1), scored tilted",
+   "psnr": {
+    "mean": 33.38928456570504,
+    "ci95": [
+     32.732655788873494,
+     34.02076590201924
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.8954045794825097,
+    "ci95": [
+     0.8707202379349538,
+     0.9135992826203508
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12508173881505133,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15.0,
+    "rotation_angle_deg": null
+   }
+  },
+  "F_1e5": {
+   "run": "F_4_s42_rot15_lrs1e5",
+   "description": "F, tilt-trained, sampler lr 1e-5 (exploratory)",
+   "psnr": {
+    "mean": 33.86778447216419,
+    "ci95": [
+     33.26206674881306,
+     34.45912512869905
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.904460896857606,
+    "ci95": [
+     0.8831948044128092,
+     0.9199059166597247
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12505175180563322,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.17160745737503985,
+    "ci95": [
+     0.12768293737379974,
+     0.21822259504726393
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "F_1e6": {
+   "run": "F_4_s42_rot15_lrs1e6",
+   "description": "F, tilt-trained, sampler lr 1e-6 (exploratory)",
+   "psnr": {
+    "mean": 33.810421114247475,
+    "ci95": [
+     33.208654800435454,
+     34.402491123453515
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.9025092003163123,
+    "ci95": [
+     0.8808154193738278,
+     0.9182116691281371
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12499840193540343,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.1463574740351463,
+    "ci95": [
+     0.11575839301980671,
+     0.17734298272519608
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "L_1e4": {
+   "run": "L_1_s42_rot15_lrs1e4",
+   "description": "LOUPE, tilt-trained, logits lr 1e-4 (exploratory)",
+   "psnr": {
+    "mean": 33.589066983822505,
+    "ci95": [
+     32.95286264978713,
+     34.20310161715863
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.897403778777882,
+    "ci95": [
+     0.8737902590771641,
+     0.9148469417133068
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12497291400883019,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "L_1e5": {
+   "run": "L_1_s42_rot15_lrs1e5",
+   "description": "LOUPE, tilt-trained, logits lr 1e-5 (exploratory)",
+   "psnr": {
+    "mean": 32.93342252352338,
+    "ci95": [
+     32.36258571229008,
+     33.5125360121362
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.88896056550708,
+    "ci95": [
+     0.8661890846447753,
+     0.9059994512591794
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12500150269959182,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "F_1e5_warm": {
+   "run": "F_4_s42_rot15_lrs1e5_mixdecay",
+   "description": "F_1e5 with random-mask warm-up (exploratory)",
+   "psnr": {
+    "mean": 33.880914619768866,
+    "ci95": [
+     33.27286676563259,
+     34.47120992371293
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.9044276621736502,
+    "ci95": [
+     0.8829938803111617,
+     0.919976512827296
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12500509374596008,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.1792122510014748,
+    "ci95": [
+     0.13529585059848107,
+     0.2248332710003605
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  },
+  "L_warm": {
+   "run": "L_1_s42_rot15_mixdecay",
+   "description": "LOUPE with random-mask warm-up (exploratory)",
+   "psnr": {
+    "mean": 33.72876173820868,
+    "ci95": [
+     33.05864421995145,
+     34.3688813706041
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.8993116314936133,
+    "ci95": [
+     0.8751279065870871,
+     0.917189197468034
+    ],
+    "n_volumes": 20
+   },
+   "realised_fraction": 0.12503912206435824,
+   "draws": 2,
+   "swap_cost_psnr": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_volumes": 16
+   },
+   "guards_pass": true,
+   "rotation": {
+    "rotation_max_deg": 15,
+    "rotation_angle_deg": null
+   }
+  }
+ },
+ "contrasts": {
+  "F - Fb": {
+   "family": "criterion 2 (frozen)",
+   "psnr": {
+    "mean": 0.41187157460066703,
+    "ci95": [
+     0.20875131018719395,
+     0.6723382405395921
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.006286873455578972,
+    "ci95": [
+     0.0004943386608337869,
+     0.013073402931089275
+    ],
+    "n_volumes": 20
+   }
+  },
+  "Fb - L": {
+   "family": "twin vs LOUPE",
+   "psnr": {
+    "mean": -0.34873990360222734,
+    "ci95": [
+     -0.43904475909071183,
+     -0.27868206226751996
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": -0.0023325350760839665,
+    "ci95": [
+     -0.0048148088343383695,
+     -0.00030054721718007684
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F - L": {
+   "family": "adaptive vs LOUPE",
+   "psnr": {
+    "mean": 0.06313167099843972,
+    "ci95": [
+     -0.09559410775371203,
+     0.261232883046327
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.003954338379495006,
+    "ci95": [
+     0.00010785809589382296,
+     0.008598438826124157
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_up - Fb_up": {
+   "family": "upright-trained, scored tilted",
+   "psnr": {
+    "mean": 0.21738675828865375,
+    "ci95": [
+     0.17347934149894778,
+     0.26543948632126074
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.0025712237041542936,
+    "ci95": [
+     0.0017149490455801864,
+     0.0035161104961269605
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_up - L_up": {
+   "family": "upright-trained, scored tilted",
+   "psnr": {
+    "mean": 0.19583380261150943,
+    "ci95": [
+     0.07191463042288972,
+     0.35002851088613834
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.005824328319183236,
+    "ci95": [
+     0.0023586042421460647,
+     0.010020840957888851
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F - F_up": {
+   "family": "tilt training",
+   "psnr": {
+    "mean": 0.17159114676112072,
+    "ci95": [
+     0.1444931886484159,
+     0.19946494656224406
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.001623503663212135,
+    "ci95": [
+     0.0012464758589163147,
+     0.002013793126264178
+    ],
+    "n_volumes": 20
+   }
+  },
+  "Fb - Fb_up": {
+   "family": "tilt training",
+   "psnr": {
+    "mean": -0.022893669550892583,
+    "ci95": [
+     -0.28485117649799063,
+     0.18778795313835142
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": -0.002092146088212544,
+    "ci95": [
+     -0.008174823366264657,
+     0.0029469443339614674
+    ],
+    "n_volumes": 20
+   }
+  },
+  "L - L_up": {
+   "family": "tilt training",
+   "psnr": {
+    "mean": 0.30429327837419046,
+    "ci95": [
+     0.24349720874127814,
+     0.3600787057935214
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.0034934936029003653,
+    "ci95": [
+     0.002831342336659648,
+     0.004133590288001319
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_1e5 - F": {
+   "family": "sampler lr",
+   "psnr": {
+    "mean": 0.11107495708651963,
+    "ci95": [
+     0.08131245229434614,
+     0.1380773921766681
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.00160848539270096,
+    "ci95": [
+     0.0012408462795143872,
+     0.0019779450768823773
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_1e6 - F_1e5": {
+   "family": "sampler lr",
+   "psnr": {
+    "mean": -0.05736335791671703,
+    "ci95": [
+     -0.08291700093026055,
+     -0.03253215951980654
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": -0.001951696541293867,
+    "ci95": [
+     -0.0024730269649918092,
+     -0.0014728436738281798
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_1e5 - L": {
+   "family": "sampler lr",
+   "psnr": {
+    "mean": 0.17420662808495935,
+    "ci95": [
+     0.0309382416590066,
+     0.35581977097920175
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.005562823772195967,
+    "ci95": [
+     0.0018194897109128528,
+     0.01007464703454421
+    ],
+    "n_volumes": 20
+   }
+  },
+  "L_1e4 - L": {
+   "family": "LOUPE logits lr",
+   "psnr": {
+    "mean": -0.10451086025672937,
+    "ci95": [
+     -0.17000935480192111,
+     -0.027463735654516184
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": -0.0014942943075279586,
+    "ci95": [
+     -0.0028227306515601984,
+     4.795102390689564e-05
+    ],
+    "n_volumes": 20
+   }
+  },
+  "L_1e5 - L": {
+   "family": "LOUPE logits lr",
+   "psnr": {
+    "mean": -0.7601553205558453,
+    "ci95": [
+     -0.9318937514461065,
+     -0.5558006221487811
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": -0.009937507578330009,
+    "ci95": [
+     -0.012987222425320497,
+     -0.006366241863037214
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_1e5 - L_1e4": {
+   "family": "sampler lr",
+   "psnr": {
+    "mean": 0.27871748834168875,
+    "ci95": [
+     0.181875413675268,
+     0.39371595487277017
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.007057118079723926,
+    "ci95": [
+     0.004369242332656863,
+     0.010194773635215296
+    ],
+    "n_volumes": 20
+   }
+  },
+  "L_warm - L": {
+   "family": "warm-up",
+   "psnr": {
+    "mean": 0.03518389412945179,
+    "ci95": [
+     0.00918672985448754,
+     0.06644302415142368
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.00041355840820336007,
+    "ci95": [
+     -0.0002787928887173485,
+     0.0012184334701694065
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_1e5_warm - F_1e5": {
+   "family": "warm-up",
+   "psnr": {
+    "mean": 0.013130147604678274,
+    "ci95": [
+     -0.0013197662004458357,
+     0.027619120782927463
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": -3.323468395581704e-05,
+    "ci95": [
+     -0.00021027305362285352,
+     0.00012137002791879755
+    ],
+    "n_volumes": 20
+   }
+  },
+  "F_1e5_warm - L_warm": {
+   "family": "warm-up",
+   "psnr": {
+    "mean": 0.15215288156018583,
+    "ci95": [
+     0.034399819085206104,
+     0.30214997551026634
+    ],
+    "n_volumes": 20
+   },
+   "ssim": {
+    "mean": 0.005116030680036789,
+    "ci95": [
+     0.0021379278944777887,
+     0.00869337869675647
+    ],
+    "n_volumes": 20
+   }
+  }
+ },
+ "by_stratum": {
+  "F - L": {
+   "scanner: Aera": {
+    "mean": 0.49562264514225784,
+    "ci95": [
+     0.1303419237551482,
+     0.909323920806249
+    ],
+    "n_volumes": 6
+   },
+   "scanner: Prisma_fit": {
+    "mean": -0.12675857543945312,
+    "ci95": [
+     -0.12675857543945312,
+     -0.12675857543945312
+    ],
+    "n_volumes": 1
+   },
+   "scanner: Skyra": {
+    "mean": -0.15992831556420578,
+    "ci95": [
+     -0.18163557885131543,
+     -0.13832068312122095
+    ],
+    "n_volumes": 10
+   },
+   "scanner: TrioTim": {
+    "mean": -0.008135691933009935,
+    "ci95": [
+     -0.09974455833435059,
+     0.11073468526204427
+    ],
+    "n_volumes": 3
+   },
+   "field: 1.5T": {
+    "mean": 0.49562264514225784,
+    "ci95": [
+     0.1303419237551482,
+     0.909323920806249
+    ],
+    "n_volumes": 6
+   },
+   "field: 3T": {
+    "mean": -0.1248200140266775,
+    "ci95": [
+     -0.16100955881454326,
+     -0.07906117215205266
+    ],
+    "n_volumes": 14
+   },
+   "coils: 16 coils": {
+    "mean": 0.14497236162424088,
+    "ci95": [
+     -0.17330975085496902,
+     0.5683546736836433
+    ],
+    "n_volumes": 8
+   },
+   "coils: 18 coils": {
+    "mean": -0.1243349484034947,
+    "ci95": [
+     -0.1243349484034947,
+     -0.1243349484034947
+    ],
+    "n_volumes": 1
+   },
+   "coils: 20 coils": {
+    "mean": 0.024704973236853334,
+    "ci95": [
+     -0.12151908874511719,
+     0.22670284150138734
+    ],
+    "n_volumes": 8
+   },
+   "coils: 4 coils": {
+    "mean": -0.008135691933009935,
+    "ci95": [
+     -0.09974455833435059,
+     0.11073468526204427
+    ],
+    "n_volumes": 3
+   },
+   "grid: full grid": {
+    "mean": -0.14120561735970633,
+    "ci95": [
+     -0.17637376255402262,
+     -0.09203605916878993
+    ],
+    "n_volumes": 11
+   },
+   "grid: narrow grid": {
+    "mean": 0.3101004799492925,
+    "ci95": [
+     0.018429062420264233,
+     0.6472921371459961
+    ],
+    "n_volumes": 9
+   },
+   "protocol: Aera, 198 lines, 640 readout": {
+    "mean": 0.9220562974611918,
+    "ci95": [
+     0.6183028221130371,
+     1.3130411505699158
+    ],
+    "n_volumes": 3
+   },
+   "protocol: other protocols": {
+    "mean": -0.09605127135759155,
+    "ci95": [
+     -0.13949265811865574,
+     -0.045234036891479194
+    ],
+    "n_volumes": 17
+   }
+  },
+  "F_1e5 - L": {
+   "scanner: Aera": {
+    "mean": 0.5464574854861024,
+    "ci95": [
+     0.17860641686812692,
+     0.9436785547356856
+    ],
+    "n_volumes": 6
+   },
+   "scanner: Prisma_fit": {
+    "mean": 0.07041525840759277,
+    "ci95": [
+     0.07041525840759277,
+     0.07041525840759277
+    ],
+    "n_volumes": 1
+   },
+   "scanner: Skyra": {
+    "mean": -0.011921612839949759,
+    "ci95": [
+     -0.0379286795653306,
+     0.02001525147965078
+    ],
+    "n_volumes": 10
+   },
+   "scanner: TrioTim": {
+    "mean": 0.0727462975875191,
+    "ci95": [
+     0.008324503898620605,
+     0.15949942270914713
+    ],
+    "n_volumes": 3
+   },
+   "field: 1.5T": {
+    "mean": 0.5464574854861024,
+    "ci95": [
+     0.17860641686812692,
+     0.9436785547356856
+    ],
+    "n_volumes": 6
+   },
+   "field: 3T": {
+    "mean": 0.012434059214369159,
+    "ci95": [
+     -0.017790024912322188,
+     0.04731361196973703
+    ],
+    "n_volumes": 14
+   },
+   "coils: 16 coils": {
+    "mean": 0.289894662797451,
+    "ci95": [
+     0.00033198297023773193,
+     0.659545384347438
+    ],
+    "n_volumes": 8
+   },
+   "coils: 18 coils": {
+    "mean": -0.007296970912388393,
+    "ci95": [
+     -0.007296970912388393,
+     -0.007296970912388393
+    ],
+    "n_volumes": 1
+   },
+   "coils: 20 coils": {
+    "mean": 0.11034240241812057,
+    "ci95": [
+     -0.015754322480347194,
+     0.29367481072743734
+    ],
+    "n_volumes": 8
+   },
+   "coils: 4 coils": {
+    "mean": 0.0727462975875191,
+    "ci95": [
+     0.008324503898620605,
+     0.15949942270914713
+    ],
+    "n_volumes": 3
+   },
+   "grid: full grid": {
+    "mean": -0.011727418218340193,
+    "ci95": [
+     -0.03401505453180924,
+     0.01166498399378437
+    ],
+    "n_volumes": 11
+   },
+   "grid: narrow grid": {
+    "mean": 0.3989326696601703,
+    "ci95": [
+     0.12560287203107562,
+     0.7120384280255806
+    ],
+    "n_volumes": 9
+   },
+   "protocol: Aera, 198 lines, 640 readout": {
+    "mean": 0.9653599858283997,
+    "ci95": [
+     0.6525198221206665,
+     1.3169375658035278
+    ],
+    "n_volumes": 3
+   },
+   "protocol: other protocols": {
+    "mean": 0.027583611978066934,
+    "ci95": [
+     -0.004274793827237107,
+     0.06368563594283931
+    ],
+    "n_volumes": 17
+   }
+  },
+  "F - Fb": {
+   "scanner: Aera": {
+    "mean": 0.945592911012711,
+    "ci95": [
+     0.4262361526489258,
+     1.4543640867192695
+    ],
+    "n_volumes": 6
+   },
+   "scanner: Prisma_fit": {
+    "mean": 0.12765395641326904,
+    "ci95": [
+     0.12765395641326904,
+     0.12765395641326904
+    ],
+    "n_volumes": 1
+   },
+   "scanner: Skyra": {
+    "mean": 0.17631599150205912,
+    "ci95": [
+     0.12065024530732786,
+     0.23283621238276322
+    ],
+    "n_volumes": 10
+   },
+   "scanner: TrioTim": {
+    "mean": 0.21004214494124704,
+    "ci95": [
+     0.07868639628092448,
+     0.283783495426178
+    ],
+    "n_volumes": 3
+   },
+   "field: 1.5T": {
+    "mean": 0.945592911012711,
+    "ci95": [
+     0.4262361526489258,
+     1.4543640867192695
+    ],
+    "n_volumes": 6
+   },
+   "field: 3T": {
+    "mean": 0.17992725550571334,
+    "ci95": [
+     0.13466983411240485,
+     0.22709337556517237
+    ],
+    "n_volumes": 14
+   },
+   "coils: 16 coils": {
+    "mean": 0.5630796030163765,
+    "ci95": [
+     0.1307370290160179,
+     1.1643001411110145
+    ],
+    "n_volumes": 8
+   },
+   "coils: 18 coils": {
+    "mean": 0.02979898452758789,
+    "ci95": [
+     0.02979898452758789,
+     0.02979898452758789
+    ],
+    "n_volumes": 1
+   },
+   "coils: 20 coils": {
+    "mean": 0.3721954602153361,
+    "ci95": [
+     0.2434890762182435,
+     0.565423067410787
+    ],
+    "n_volumes": 8
+   },
+   "coils: 4 coils": {
+    "mean": 0.21004214494124704,
+    "ci95": [
+     0.07868639628092448,
+     0.283783495426178
+    ],
+    "n_volumes": 3
+   },
+   "grid: full grid": {
+    "mean": 0.1814167102177938,
+    "ci95": [
+     0.12406396923294986,
+     0.24597125169707507
+    ],
+    "n_volumes": 11
+   },
+   "grid: narrow grid": {
+    "mean": 0.690406950257665,
+    "ci95": [
+     0.2838628526310177,
+     1.1549452198175356
+    ],
+    "n_volumes": 9
+   },
+   "protocol: Aera, 198 lines, 640 readout": {
+    "mean": 1.525277356306712,
+    "ci95": [
+     0.9481688141822815,
+     1.8151962757110596
+    ],
+    "n_volumes": 3
+   },
+   "protocol: other protocols": {
+    "mean": 0.20552610154317613,
+    "ci95": [
+     0.15899092405129236,
+     0.25453121489593933
+    ],
+    "n_volumes": 17
+   }
+  },
+  "F_up - L_up": {
+   "scanner: Aera": {
+    "mean": 0.5292682750250703,
+    "ci95": [
+     0.24576287628501975,
+     0.8406224802920693
+    ],
+    "n_volumes": 6
+   },
+   "scanner: Prisma_fit": {
+    "mean": 0.03869593143463135,
+    "ci95": [
+     0.03869593143463135,
+     0.03869593143463135
+    ],
+    "n_volumes": 1
+   },
+   "scanner: Skyra": {
+    "mean": 0.010644912719726562,
+    "ci95": [
+     -0.026776689564510858,
+     0.053056963284810334
+    ],
+    "n_volumes": 10
+   },
+   "scanner: TrioTim": {
+    "mean": 0.1883014388706373,
+    "ci95": [
+     0.11853843927383423,
+     0.30165284474690757
+    ],
+    "n_volumes": 3
+   },
+   "field: 1.5T": {
+    "mean": 0.5292682750250703,
+    "ci95": [
+     0.24576287628501975,
+     0.8406224802920693
+    ],
+    "n_volumes": 6
+   },
+   "field: 3T": {
+    "mean": 0.05093003656262549,
+    "ci95": [
+     0.004127178097902079,
+     0.10474212604119355
+    ],
+    "n_volumes": 14
+   },
+   "coils: 16 coils": {
+    "mean": 0.2642503157258034,
+    "ci95": [
+     0.022584378719329834,
+     0.5752672336995599
+    ],
+    "n_volumes": 8
+   },
+   "coils: 18 coils": {
+    "mean": -0.04360737119402204,
+    "ci95": [
+     -0.04360737119402204,
+     -0.04360737119402204
+    ],
+    "n_volumes": 1
+   },
+   "coils: 20 coils": {
+    "mean": 0.1533241512394753,
+    "ci95": [
+     0.016348745097284748,
+     0.3193988528494107
+    ],
+    "n_volumes": 8
+   },
+   "coils: 4 coils": {
+    "mean": 0.1883014388706373,
+    "ci95": [
+     0.11853843927383423,
+     0.30165284474690757
+    ],
+    "n_volumes": 3
+   },
+   "grid: full grid": {
+    "mean": 0.005119454293023972,
+    "ci95": [
+     -0.023748352293662567,
+     0.0320571388689503
+    ],
+    "n_volumes": 11
+   },
+   "grid: narrow grid": {
+    "mean": 0.4263374753993192,
+    "ci95": [
+     0.22528263505375037,
+     0.662603303364345
+    ],
+    "n_volumes": 9
+   },
+   "protocol: Aera, 198 lines, 640 readout": {
+    "mean": 0.8337071935335795,
+    "ci95": [
+     0.5969167351722717,
+     1.1759865283966064
+    ],
+    "n_volumes": 3
+   },
+   "protocol: other protocols": {
+    "mean": 0.07761788460278603,
+    "ci95": [
+     0.026698795916083682,
+     0.13460838374170292
+    ],
+    "n_volumes": 17
+   }
+  },
+  "L_1e5 - L": {
+   "scanner: Aera": {
+    "mean": -0.3997763151763588,
+    "ci95": [
+     -0.7699469576825152,
+     0.041091386895430716
+    ],
+    "n_volumes": 6
+   },
+   "scanner: Prisma_fit": {
+    "mean": -0.5309199094772339,
+    "ci95": [
+     -0.5309199094772339,
+     -0.5309199094772339
+    ],
+    "n_volumes": 1
+   },
+   "scanner: Skyra": {
+    "mean": -0.8624180367118434,
+    "ci95": [
+     -0.9672485325787519,
+     -0.7527388191345411
+    ],
+    "n_volumes": 10
+   },
+   "scanner: TrioTim": {
+    "mean": -1.2305701297262441,
+    "ci95": [
+     -1.4275221506754556,
+     -1.0745715459187826
+    ],
+    "n_volumes": 3
+   },
+   "field: 1.5T": {
+    "mean": -0.3997763151763588,
+    "ci95": [
+     -0.7699469576825152,
+     0.041091386895430716
+    ],
+    "n_volumes": 6
+   },
+   "field: 3T": {
+    "mean": -0.9167686266319774,
+    "ci95": [
+     -1.0452964446502608,
+     -0.7906252326891775
+    ],
+    "n_volumes": 14
+   },
+   "coils: 16 coils": {
+    "mean": -0.6030000895261765,
+    "ci95": [
+     -0.8575694741681218,
+     -0.25376278162002563
+    ],
+    "n_volumes": 8
+   },
+   "coils: 18 coils": {
+    "mean": -0.6090401240757534,
+    "ci95": [
+     -0.6090401240757534,
+     -0.6090401240757534
+    ],
+    "n_volumes": 1
+   },
+   "coils: 20 coils": {
+    "mean": -0.7651334810657662,
+    "ci95": [
+     -0.962902890080991,
+     -0.4988210022760817
+    ],
+    "n_volumes": 8
+   },
+   "coils: 4 coils": {
+    "mean": -1.2305701297262441,
+    "ci95": [
+     -1.4275221506754556,
+     -1.0745715459187826
+    ],
+    "n_volumes": 3
+   },
+   "grid: full grid": {
+    "mean": -0.7931791998091198,
+    "ci95": [
+     -0.8978324463039326,
+     -0.6928245711123833
+    ],
+    "n_volumes": 11
+   },
+   "grid: narrow grid": {
+    "mean": -0.7202415672137583,
+    "ci95": [
+     -1.0786687437213178,
+     -0.3090197009699686
+    ],
+    "n_volumes": 9
+   },
+   "protocol: Aera, 198 lines, 640 readout": {
+    "mean": -0.0696181853612264,
+    "ci95": [
+     -0.7399374842643738,
+     0.5014916658401489
+    ],
+    "n_volumes": 3
+   },
+   "protocol: other protocols": {
+    "mean": -0.8881313147231878,
+    "ci95": [
+     -1.0045244066549996,
+     -0.7783036566953444
+    ],
+    "n_volumes": 17
+   }
+  }
+ },
+ "strata": {
+  "file_brain_AXFLAIR_200_6002499.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "18 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_200_6002581.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "20 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6002868.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "20 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6002872.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "16 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6002873.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "16 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6002915.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "16 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6002968.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "16 coils",
+   "grid": "narrow grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6002979.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "20 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6003021.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "16 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_201_6003025.h5": {
+   "scanner": "Skyra",
+   "field": "3T",
+   "coils": "20 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_202_6000450.h5": {
+   "scanner": "Aera",
+   "field": "1.5T",
+   "coils": "20 coils",
+   "grid": "narrow grid",
+   "protocol": "Aera, 198 lines, 640 readout"
+  },
+  "file_brain_AXFLAIR_202_6000468.h5": {
+   "scanner": "Aera",
+   "field": "1.5T",
+   "coils": "16 coils",
+   "grid": "narrow grid",
+   "protocol": "Aera, 198 lines, 640 readout"
+  },
+  "file_brain_AXFLAIR_202_6000559.h5": {
+   "scanner": "Aera",
+   "field": "1.5T",
+   "coils": "16 coils",
+   "grid": "narrow grid",
+   "protocol": "Aera, 198 lines, 640 readout"
+  },
+  "file_brain_AXFLAIR_203_6000881.h5": {
+   "scanner": "TrioTim",
+   "field": "3T",
+   "coils": "4 coils",
+   "grid": "narrow grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_203_6000896.h5": {
+   "scanner": "TrioTim",
+   "field": "3T",
+   "coils": "4 coils",
+   "grid": "narrow grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_203_6000925.h5": {
+   "scanner": "TrioTim",
+   "field": "3T",
+   "coils": "4 coils",
+   "grid": "narrow grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_205_6000163.h5": {
+   "scanner": "Aera",
+   "field": "1.5T",
+   "coils": "20 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_206_6000230.h5": {
+   "scanner": "Aera",
+   "field": "1.5T",
+   "coils": "20 coils",
+   "grid": "narrow grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_206_6000243.h5": {
+   "scanner": "Aera",
+   "field": "1.5T",
+   "coils": "20 coils",
+   "grid": "narrow grid",
+   "protocol": "other protocols"
+  },
+  "file_brain_AXFLAIR_210_6001919.h5": {
+   "scanner": "Prisma_fit",
+   "field": "3T",
+   "coils": "16 coils",
+   "grid": "full grid",
+   "protocol": "other protocols"
+  }
+ }
+}

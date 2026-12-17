@@ -1,0 +1,65 @@
+{
+ "F_4_s42_rot15_tF": {
+  "label": "F, sampler lr 1e-4",
+  "final_val_psnr_db": 35.07,
+  "slope_60_90_db_per_10_epochs": 0.025604838709678973,
+  "gain_at_lr_step_db": 0.053333333333334565,
+  "slope_91_100_db_per_10_epochs": 0.030303030303049757
+ },
+ "Fb_4_s42_rot15_tF": {
+  "label": "Fb (data-blind twin)",
+  "final_val_psnr_db": 34.45,
+  "slope_60_90_db_per_10_epochs": -0.026048387096773012,
+  "gain_at_lr_step_db": 0.003333333333337407,
+  "slope_91_100_db_per_10_epochs": -0.048484848484835065
+ },
+ "L_1_s42_rot15_tF": {
+  "label": "LOUPE, logits lr 1e-3",
+  "final_val_psnr_db": 34.85,
+  "slope_60_90_db_per_10_epochs": 0.002983870967741958,
+  "gain_at_lr_step_db": 0.03999999999999915,
+  "slope_91_100_db_per_10_epochs": -0.023030303030277838
+ },
+ "F_4_s42_rot15_lrs1e5": {
+  "label": "F, sampler lr 1e-5",
+  "final_val_psnr_db": 35.16,
+  "slope_60_90_db_per_10_epochs": 0.0369354838709685,
+  "gain_at_lr_step_db": 0.046666666666666856,
+  "slope_91_100_db_per_10_epochs": 0.009696969696971291
+ },
+ "F_4_s42_rot15_lrs1e6": {
+  "label": "F, sampler lr 1e-6",
+  "final_val_psnr_db": 35.11,
+  "slope_60_90_db_per_10_epochs": 0.0565725806451608,
+  "gain_at_lr_step_db": 0.07333333333333059,
+  "slope_91_100_db_per_10_epochs": 0.02606060606062329
+ },
+ "L_1_s42_rot15_lrs1e4": {
+  "label": "LOUPE, logits lr 1e-4",
+  "final_val_psnr_db": 34.83,
+  "slope_60_90_db_per_10_epochs": 0.0224596774193559,
+  "gain_at_lr_step_db": 0.00999999999999801,
+  "slope_91_100_db_per_10_epochs": -0.003030303030290987
+ },
+ "L_1_s42_rot15_lrs1e5": {
+  "label": "LOUPE, logits lr 1e-5",
+  "final_val_psnr_db": 34.17,
+  "slope_60_90_db_per_10_epochs": 0.09923387096774193,
+  "gain_at_lr_step_db": 0.06333333333333968,
+  "slope_91_100_db_per_10_epochs": -0.01878787878785678
+ },
+ "F_4_s42_rot15_lrs1e5_mixdecay": {
+  "label": "F lr 1e-5 + warm-up",
+  "final_val_psnr_db": 35.17,
+  "slope_60_90_db_per_10_epochs": 0.031250000000000326,
+  "gain_at_lr_step_db": 0.06333333333333258,
+  "slope_91_100_db_per_10_epochs": -0.0012121212121213043
+ },
+ "L_1_s42_rot15_mixdecay": {
+  "label": "LOUPE + warm-up",
+  "final_val_psnr_db": 34.92,
+  "slope_60_90_db_per_10_epochs": 0.010362903225803799,
+  "gain_at_lr_step_db": 0.02666666666666373,
+  "slope_91_100_db_per_10_epochs": -0.016969696969690085
+ }
+}
