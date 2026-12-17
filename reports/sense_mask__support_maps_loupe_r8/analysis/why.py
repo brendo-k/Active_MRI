@@ -10,7 +10,10 @@ and the dataset manifest. Writes results/why_summary.json:
                 there over the slice max), pre's coil-image energy beyond the extent and background fill (mean of
                 3 seeds), and pre - null kept-region PSNR (dB, mean of 3 seeds)
   swap          per protocol and seed: kept-region PSNR (dB) of the four decodes; mask cost = null network on pre's
-                mask minus on its own; network cost = pre network minus null network, both on pre's mask
+                mask minus on its own; network cost = pre network minus null network, both on pre's mask. That split
+                depends on the order, so also the order-free 2 x 2 effects: network effect = pre minus null network,
+                averaged over both masks; mask effect = pre's minus null's mask, averaged over both networks;
+                interaction = the network effect on pre's mask minus on null's
   spearman      within non-Biograph brain slices, per seed: rank correlation of pre - null kept PSNR with pre's
                 coil-image energy beyond the extent and with the background level
 
@@ -96,9 +99,13 @@ def main():
             chosen = swap[slices.condition == protocol]
             kept = {name: float(chosen[f'{name}_kept_psnr'].mean()) for name in DECODES}
             entry = summary['swap'].setdefault(protocol, {})
-            entry[str(seed)] = {**kept, 'mask_cost_db': kept['null_net_pre_mask'] - kept['null_net_null_mask'],
-                                'network_cost_db': kept['pre_net_pre_mask'] - kept['null_net_pre_mask'],
-                                'own_vs_own_db': kept['pre_net_pre_mask'] - kept['null_net_null_mask']}
+            network_on = {mask: kept[f'pre_net_{mask}_mask'] - kept[f'null_net_{mask}_mask'] for mask in ('null', 'pre')}
+            mask_on = {net: kept[f'{net}_net_pre_mask'] - kept[f'{net}_net_null_mask'] for net in ('null', 'pre')}
+            entry[str(seed)] = {**kept, 'mask_cost_db': mask_on['null'], 'network_cost_db': network_on['pre'],
+                                'own_vs_own_db': kept['pre_net_pre_mask'] - kept['null_net_null_mask'],
+                                'network_effect_order_free_db': (network_on['null'] + network_on['pre']) / 2,
+                                'mask_effect_order_free_db': (mask_on['null'] + mask_on['pre']) / 2,
+                                'interaction_db': network_on['pre'] - network_on['null']}
 
     others = brain[brain.model != 'Biograph_mMR']
     for seed in SEEDS:
@@ -111,7 +118,8 @@ def main():
     print(json.dumps({'ceiling': summary['ceiling'], 'spearman': summary['spearman']}, indent=1))
     print(pd.DataFrame(summary['brain_scanner']).T.round(3).to_string())
     for protocol, seeds in summary['swap'].items():
-        print(protocol, pd.DataFrame(seeds).T[['mask_cost_db', 'network_cost_db', 'own_vs_own_db']].round(2).to_dict('list'))
+        print(protocol, pd.DataFrame(seeds).T[['mask_cost_db', 'network_cost_db', 'own_vs_own_db', 'network_effect_order_free_db',
+                                               'mask_effect_order_free_db', 'interaction_db']].round(2).to_dict('list'))
     for protocol, arms in summary['leakage'].items():
         print(protocol)
         print(pd.DataFrame(arms).T.round(4).to_string())
