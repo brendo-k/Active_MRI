@@ -2,19 +2,23 @@
 
 | | |
 |---|---|
-| Code | results produced at `f9a51e2` (analysis: C1 masks, C2 kappa, C3 per-protocol and strata comparison, report figures; run.sh); branch `exp/sense_mask__support_maps_loupe_r8` |
+| Code | results produced at `052b61d` (analysis: why pre_network costs dB (edge profile, support-only ceiling, leakage through the extent cut, mask swap); run.sh); branch `exp/sense_mask__support_maps_loupe_r8` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 6 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
-| Results | 29 files next to this report, hashed in `manifest.json` |
+| Results | 59 files next to this report, hashed in `manifest.json` |
 | Reproduce | `bash run.sh` from the repo root |
 
 - **Branch:** `exp/sense_mask__support_maps_loupe_r8`. Frozen proposal `0087f19`
   (`reports/sense_mask__support_maps_loupe_r8/proposal.md`); training code and scorer `5f8ff1d` (run state 1, all 6
-  runs); analysis scripts `f9a51e2`; results and this report in the commit after it.
+  runs); analysis scripts `f9a51e2`; results and this report in `b216952`; diagnostics of why `pre` costs dB
+  (evaluation only) `052b61d`, results in the commit after it.
 - **Status:** complete; awaiting the verdict. All 6 runs are valid (checks below).
 - **Recommendation:** park. Zeroing the VarNet's maps outside the support costs 1.6–3.4 dB per protocol in every seed
   (C3 "worse" everywhere), and the learned mask moves toward the centre, not toward a lattice (C2 not met; C1 met by a
-  thin margin). Keep `sense_mask_method=null` as the default. That default lives only in `configs/config.yaml`; the
+  thin margin). The support itself is not what costs: an exact `pre_network` model loses nothing measurable inside the
+  head. On brain the trained `pre` models leak signal into the background, which the whole-image training loss scores
+  and their maps cannot reach; on knee PDFS the cost is mostly the mask (see "Why `pre` costs dB"). Keep
+  `sense_mask_method=null` as the default. That default lives only in `configs/config.yaml`; the
   dataclass default in `activemri/config.py` (line 146) is still `'pre_network'`, so options built without the yaml get
   the losing arm. Changing it is a separate small fix on `main`, not part of this branch.
 
@@ -101,6 +105,25 @@ of `5f8ff1d`. Full-val numbers are the trainer's pooled metric over all 1,938 va
 5. **Training curves** (`reports/sense_mask__support_maps_loupe_r8/analysis/figures.py`) from wandb: per-epoch mean training loss and the trainer's own val
    readouts (every 5 epochs, on the 20%-limited val subset: 390 slices). The flat-batch schedule
    (`train/flat_mask_batch`) was read from the same runs for the validity check.
+
+Diagnostics of why `pre` costs dB (evaluation only, existing checkpoints, all 1,938 val slices):
+
+6. **Edge profile** (`reports/sense_mask__support_maps_loupe_r8/analysis/edge_profile.py`): every pixel's signed
+   distance to its slice's support edge (px; < 0 inside, holes count as outside), then per distance bin the mean
+   output − target, |output − target|, output and target, as fractions of the slice's target max. Biograph mMR scans
+   are kept apart.
+7. **Support-only ceiling** (`reports/sense_mask__support_maps_loupe_r8/analysis/ceiling.py`): the true coil images
+   of the fully sampled k-space, times the support, cut to the acquired extent, then RSS: the output of a
+   `pre_network` model with exact maps and the true image. Scored by region like method 1.
+8. **Leakage readouts** (`reports/sense_mask__support_maps_loupe_r8/analysis/leakage.py`), from each model's own
+   maps S and its decode x of its own mask: share of the coil images' k-space energy, Σ_c |FFT(S_c x)|², outside the
+   acquired extent (the part the output's extent cut deletes); the same share for the maps alone; background fill =
+   mean output / mean target outside the support; map coherence = Σ |Σ_c conj(S_c) c_c|² / Σ RSS(S)² RSS(c)² over the
+   kept region (c = true coil images; 1 = the maps span them).
+9. **Mask swap** (`reports/sense_mask__support_maps_loupe_r8/analysis/swap.py`): each seed's two models decode both
+   arms' evaluation masks through `reconstruct_from_mask`; kept-region PSNR. Own-mask decodes reproduce method 1
+   exactly (largest per-slice difference 0.000 dB). Tables: `reports/sense_mask__support_maps_loupe_r8/analysis/why.py` (`results/why_summary.json`);
+   figures: `reports/sense_mask__support_maps_loupe_r8/analysis/diagnostic_figures.py`.
 
 ## Results
 
@@ -193,6 +216,80 @@ than a near miss.
 32.4–32.6 dB at epoch 40; `pre`'s stays at 29.9–30.8 dB from epoch 10 on, and its SSIM flattens at 0.80–0.82. `pre`'s training loss
 (L1 over the whole FOV) is 2.8× `null`'s at epoch 40 (0.066 vs 0.024). The three seeds of each arm track each other.
 
+### Why `pre` costs dB (evaluation-only diagnostics)
+
+Three facts from the code frame these results. The training loss is L1 over the whole image, background included
+(`activemri/models/sequential_sampling.py:1079`); only the reported metric is limited to the head or knee outline.
+The output image is the RSS over coils of S_c x with each coil's k-space cut to the acquired extent (`_coil_rss`), and
+with `pre_network` maps S_c = 0 outside the support. The E2E VarNet's data-consistency step, M(k − y) on each coil's
+k-space (`activemri/reconstructors/VarNet.py:490–494`), does not use the maps at all; they enter only around each
+cascade's U-Net and in the output.
+
+**The support itself costs almost nothing inside the head** (`results/null_s42_ceiling_slices.json`, mean over slices):
+
+| Protocol | support-only ceiling, trainer region (dB) | kept region (dB) | trained arms (dB, trainer) |
+|---|---|---|---|
+| brain FLAIR | 57.5 | 61.0 | 28.1–32.2 |
+| knee PD | 65.4 | 140 (exact) | 33.0–34.7 |
+| knee PDFS | 80.8 | 142 (exact) | 30.1–31.9 |
+
+A `pre_network` model with exact maps and the true image would lose only the cut tissue and a little edge ringing
+(brain is acquired on 60–80% of the k-space columns; knee on all of them). The 2–4 dB the trained `pre` models lose
+inside the support is learned behaviour, not a limit of the support.
+
+**Mask swap: brain and knee PD lose in the network, knee PDFS in the mask** (kept-region PSNR, dB, s42 / s43 / s44):
+
+| Protocol | mask cost: `null` network on `pre`'s mask − on its own | network cost: `pre` − `null` network, both on `pre`'s mask | total (`pre − null`) | `pre` network on `null`'s mask − `null`/`null` |
+|---|---|---|---|---|
+| brain FLAIR | −0.35 / −0.16 / −0.20 | **−2.04 / −3.83 / −3.30** | −2.39 / −3.99 / −3.50 | −5.59 / −4.14 / −3.63 |
+| knee PD | −0.12 / −0.15 / −0.01 | −0.52 / −0.39 / −0.64 | −0.64 / −0.54 / −0.65 | −1.12 / −0.82 / −0.75 |
+| knee PDFS | **−1.37 / −0.69 / −0.65** | +0.24 / −0.29 / −0.23 | −1.13 / −0.98 / −0.88 | −1.22 / −1.11 / −1.04 |
+
+The `pre` network is co-adapted to its own mask (it is worse still on `null`'s), and `pre`'s mask costs the `null`
+network little except on knee PDFS (`figures/mask_swap.png`).
+
+**On brain, `pre` hides most of its coil-image energy in the unacquired columns, and that fills the background**
+(`results/why_summary.json`):
+
+| Brain readout | `null` (s42 / s43 / s44) | `pre` (s42 / s43 / s44) | exact `pre_network` model |
+|---|---|---|---|
+| coil-image energy outside the acquired extent (% of Σ_c \|FFT(S_c x)\|²) | 0.03 / 0.03 / 0.04 | **82.7 / 26.7 / 90.5** | 0.05 |
+| map energy outside the acquired extent (%) | 0.02 / 0.02 / 0.06 | 0.30 / **27.7** / 0.14 | 1.1 |
+| background fill outside the support (mean output / mean target) | 1.09 / 1.09 / 1.07 | 0.53 / 0.39 / 0.49 | 0 |
+| map coherence with the true coil images, kept region | 0.940 / 0.940 / 0.940 | 0.899 / 0.696 / 0.919 | 1 |
+
+On knee every `pre` run has 0% outside the extent (there are no unacquired columns), fills none of the background,
+and its maps are as coherent as `null`'s (PD 0.953–0.960 vs 0.957–0.961; PDFS 0.810–0.815 vs 0.810–0.814).
+
+Why the energy fills the background: outside the support S_c x = 0, so the output there is exactly minus the
+component of S_c x that lies in the unacquired columns, which the extent cut removes. A `pre` model can put signal
+into the background only by building that component, an out-of-band extrapolation that takes far more energy than
+the signal it paints. Seeds 42 and 44 build it in the image x, seed 43 in its maps (28% of map energy out of band,
+coherence 0.70). The cut runs along columns, so its residue rings along rows: the horizontal bands across the head
+and background in `figures/background_leak_example.png`.
+
+**Where the error sits** (`results/edge_bands.json`, brain without Biograph mMR, fraction of slice max): `pre`'s
+\|error\| is 1.3× `null`'s deeper than 20 px inside the support (0.023–0.025 vs 0.019) and 2.0–2.8× within 4 px of the
+edge (0.028–0.039 vs 0.014). Outside the support `pre`'s brain output falls from 0.06–0.08 at the edge to 0.02–0.03
+beyond 10 px (target 0.08); knee `pre` outputs exactly 0 there. On knee PD `pre`'s \|error\| equals `null`'s deeper
+than 20 px and is 1.5–1.7× within 4 px of the edge (`figures/edge_profile.png`).
+
+**Brain by scanner** (`pre` columns: mean of 3 seeds):
+
+| Scanner | Slices | Acquired columns (share of grid) | Background outside the support (share of slice max) | `pre` energy outside the extent | `pre` background fill | `pre − null`, kept (dB) |
+|---|---|---|---|---|---|---|
+| 3T TrioTim | 58 | 0.61 | **0.025** | 0.59 | 0.26 | **−0.99** |
+| 3T Skyra | 316 | 0.69 | 0.074 | 0.69 | 0.54 | −2.94 |
+| 1.5T Aera | 154 | 0.60 | 0.100 | 0.70 | 0.33 | −3.22 |
+| 3T Prisma fit | 47 | 0.70 | 0.061 | 0.68 | 0.66 | −3.27 |
+| 3T Biograph mMR | 30 | **0.80** | 0.077 | 0.41 | 0.60 | **−11.93** |
+
+The loss is smallest where there is least background to fill (TrioTim, 2.5% of max) and largest where the unacquired
+band is narrowest (Biograph mMR, 20% of columns; 2 volumes), where `pre_s44` overshoots by +0.33 to +0.60 of the
+slice max within 20 px inside the edge. Within the other brain slices the per-slice `pre − null` kept PSNR falls as
+the out-of-band energy rises (Spearman −0.29 / −0.50 / −0.06, s42 / s43 / s44) and as the background level rises
+(−0.25 / −0.19 / −0.33).
+
 ## Conclusions
 
 - **Support-restricted maps cost 1.6–3.4 dB per protocol at R = 8 with the current recipe** (C3 worse in all three
@@ -203,18 +300,34 @@ than a near miss.
   corners. κ is at the ceiling for both arms, and the PSF side peaks do not separate them.
 - **The support-restricted VarNet is fragile on some scans**: two Biograph mMR brain volumes lose 3.6–30 dB against
   `null`, worst in seed 44, with edge blow-ups inside the support. Removing them leaves brain at −2.9 dB.
-- **Hypothesis, untested:** the in-support loss comes from the hard support edge. Images show row-wise streaks leaving
-  the head edge across the background, and the FLAIR support has holes at dark CSF (the ventricles), where `pre`
-  outputs (nearly) zero. The VarNet's output is projected onto the acquired k-space extent, which turns a hard-edged S·x into
-  ringing along the phase-encode axis. Neither the streaks nor the edge-distance profile of the error was quantified.
+- **The support is not what costs; how the `pre` models were trained around it is.** An exact `pre_network` model
+  scores 57–61 dB inside the brain support and is exact inside the knee support. The trained brain `pre` models put
+  27–91% of their coil-image energy into k-space columns the scan never acquired (`null`: 0.03%) and so fill 39–53%
+  of the background that their zeroed maps cannot reach and the whole-image L1 loss scores. Knee has no unacquired
+  columns: no leak, and a network cost of −0.4 to −0.6 dB (PD) or about 0 (PDFS, whose −0.9 to −1.1 dB is mostly
+  the mask).
+- **Hypothesis, untested:** the leak is what costs the brain dB inside the head; its residue rings along rows from the
+  edge. The scanner pattern supports it (−1.0 dB where the background is faint, −11.9 dB where the unacquired band
+  is narrowest), but no intervention has removed the leak. The decisive test is training with the loss restricted to
+  the scored region, so there is no background to fill.
+- **The bounds-of-support conditioning gain cannot reach this VarNet.** Its data-consistency step works on each
+  coil's k-space and never uses the maps, and for LOUPE masks the support leaves κ at its cap (C2, and the
+  training-free study). The support only changes what each cascade's U-Net sees and writes, and what the output
+  shows.
 - The bounds-of-support argument is not refuted. LOUPE's straight-through training never moves toward a lattice, so
   the masks the support would help never arise; the test only shows that joint LOUPE training does not find one.
 
 ## Caveats
 
-- **C3 scores mask and VarNet together.** No cross-decode was run (the `pre` mask into the `null` VarNet and the
-  reverse, evaluation only), so this report cannot say how much of the cost comes from the different mask and how much
-  from the support-restricted VarNet.
+- **The diagnostics are evaluation-only and correlational.** They show that brain `pre` models leak signal through
+  the extent cut and that their loss tracks the background they have to fill; they do not show that removing the leak
+  would recover the dB. The diagnostics were added after the first version of this report; the frozen criteria are
+  unchanged.
+- The mask swap scores a co-adapted pair against a mismatched one, so the "mask cost" and "network cost" columns do
+  not add exactly to a unique split; the other order (`pre` network on `null`'s mask) is in the table.
+- The support-only ceiling uses exact maps and the true image. It bounds what the support alone costs, not what a
+  trained model can reach (even `null`'s maps have coherence 0.94 on brain).
+- The narrow-band (Biograph mMR) end of the scanner pattern rests on 2 volumes.
 - **New recipe without a measured noise floor**: blue noise + warm-up + knee had not been trained before. Each arm's
   own spread is reported; `null`'s is 0.09–0.18 dB per protocol, `pre`'s brain spread is 1.6 dB (mostly the
   Biograph collapse).
@@ -240,16 +353,23 @@ than a near miss.
 - `figures/masks.png`: mean learned p per arm and their difference; mean evaluation masks; sample shares by distance
   from DC for brain and knee PD (bars = seed range).
 - `figures/training_curves.png`: training loss and the trainer's val PSNR / SSIM for all 6 runs (grey = warm-up).
+- `figures/edge_profile.png`: \|error\| and mean output vs target against signed distance to the support edge, per
+  protocol, all seeds.
+- `figures/mask_swap.png`: kept-region PSNR of the four network × mask decodes minus `null`/`null`, per protocol.
+- `figures/background_leak_example.png`: the median brain slice (seed 43, −3.39 dB) at full window and at 0–0.15 of
+  the slice max, with the support edge: `pre`'s horizontal bands in the background and across the head.
 
 ## Next steps
 
-1. **Cross-decode** (evaluation only, existing checkpoints): `null` VarNet with `pre`'s mask and `pre` VarNet with
-   `null`'s mask, to split the cost into mask and reconstructor.
+1. **Loss-region test** (training, needs a small trainer change; no such option exists on `main`): `null` and `pre`
+   with the L1 loss restricted to the trainer metric mask, 3 seeds each, same recipe. Prediction if the leak is the
+   cause: brain `pre`'s out-of-band energy falls below 1% and its kept-region gap shrinks to knee PD's level
+   (about −0.6 dB) or less.
 2. **Test bounds-of-support where it applies**: a fixed lattice or CAIPI mask (where support cut κ 693 → 5 in the
-   training-free study) with a VarNet trained on `null` vs `pre_network` maps, 3 seeds.
-3. **Soft support**: taper the maps at the support edge instead of zeroing them, to test the edge-ringing hypothesis.
-4. Quantify the edge hypothesis on the existing outputs: `pre − null` error energy against distance from the support
-   edge.
+   training-free study) with a VarNet trained on `null` vs `pre_network` maps, 3 seeds; with the loss restricted as
+   in 1, or the same leak will confound it.
+3. **Soft support**: taper the maps at the support edge instead of zeroing them; a softer edge also narrows the leak
+   path.
 
 ## Reproduce
 
