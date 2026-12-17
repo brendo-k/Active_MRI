@@ -4,10 +4,15 @@ The scorer panel (`eval_multistep_adaptivity.py score --figures`, median-PSNR ti
 per step the sampling map, the new samples and the mask so far, then the zero-filled image, the reconstruction and
 the |error| map. It is copied to figures/recon_<run>.png.
 
+Also the proposal's convergence check, per run, from the trainer's validation PSNR (dB): the least-squares slope over
+epochs 60-90 (dB per 10 epochs), the gain at the lr step (mean of epochs 91-93 minus mean of 88-90), and the slope over
+epochs 91-100. Written to results/convergence.json.
+
     python reports/multistep_adaptivity__seqmri_rotation15/analysis/rot15_figures.py \\
         --sync /export/scratch/bkadota/seqmri_rotation15_sync --out reports/multistep_adaptivity__seqmri_rotation15
 """
 import argparse
+import json
 import re
 import shutil
 from pathlib import Path
@@ -52,8 +57,16 @@ def main():
     figures.mkdir(parents=True, exist_ok=True)
 
     figure, axes = plt.subplots(1, 3, figsize=(17, 4.5))
+    convergence = {}
     for run, (log, label) in LOGS.items():
         data = curves(args.sync / 'slurm_log' / f'{log}.log')
+        epoch, psnr = data[:, 0], data[:, 3]
+        before, after = (epoch >= 60) & (epoch <= 90), epoch >= 91
+        convergence[run] = {
+            'label': label, 'final_val_psnr_db': float(psnr[-1]),
+            'slope_60_90_db_per_10_epochs': float(np.polyfit(epoch[before], psnr[before], 1)[0] * 10),
+            'gain_at_lr_step_db': float(psnr[(epoch >= 91) & (epoch <= 93)].mean() - psnr[(epoch >= 88) & (epoch <= 90)].mean()),
+            'slope_91_100_db_per_10_epochs': float(np.polyfit(epoch[after], psnr[after], 1)[0] * 10)}
         style = '-' if run.startswith('F_') else ('--' if run.startswith('L_') else ':')
         axes[0].plot(data[:, 0], data[:, 3], style, label=f'{run} ({label})')
         axes[1].plot(data[:, 0], data[:, 1], style)
@@ -62,12 +75,17 @@ def main():
     for axis, title in zip(axes, titles):
         axis.set_xlabel('epoch')
         axis.set_title(title, fontsize=10)
-    axes[0].set_ylim(32.0, 35.0)
-    axes[1].set_ylim(0.022, 0.028)
-    axes[2].set_ylim(0.023, 0.032)
+    axes[0].set_ylim(33.0, 35.4)
+    axes[1].set_ylim(0.0205, 0.026)
+    axes[2].set_ylim(0.0225, 0.028)
     axes[0].legend(fontsize=6.5, loc='lower right')
     figure.tight_layout()
     figure.savefig(figures / 'training_curves.png', dpi=110)
+    (args.out / 'results').mkdir(exist_ok=True)
+    (args.out / 'results' / 'convergence.json').write_text(json.dumps(convergence, indent=1))
+    for run, row in convergence.items():
+        print(f"{run:32s} val {row['final_val_psnr_db']:.3f}  slope 60-90 {row['slope_60_90_db_per_10_epochs']:+.3f}"
+              f"  step {row['gain_at_lr_step_db']:+.3f}  slope 91-100 {row['slope_91_100_db_per_10_epochs']:+.3f}")
 
     for run in LOGS:
         shutil.copyfile(args.sync / 'scores' / 'figures' / run / 'brain_q50.png', figures / f'recon_{run}.png')
