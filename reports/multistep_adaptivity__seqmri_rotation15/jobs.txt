@@ -1,0 +1,21 @@
+validate 3390101
+F_4_s42_rot15_tF 3390102
+Fb_4_s42_rot15_tF 3390103
+L_1_s42_rot15_tF 3390104
+# 2026-12-03 run state 1 (fcccbd3), shipped by git push from the lab server into ~/scratch/multistep_adaptivity__seqmri_rotation15/code; training waits on afterok:3390101
+# 2026-12-04 validate 3390101 FAILED only its rotates check (a mixed batch holds several acquired boxes, so the
+# same-support-in-a-batch test was wrong); 3390102-04 cancelled. Run state 2 (0360c91) checks support per slice across
+# pinned angles; training code unchanged.
+validate 3403919
+F_4_s42_rot15_tF 3403920
+Fb_4_s42_rot15_tF 3403921
+L_1_s42_rot15_tF 3403922
+# 2026-12-07 run state 3 (0275b81), exploratory, outside the frozen proposal: F at sampler.lr=1e-5, no twin (user)
+F_4_s42_rot15_lrs1e5 3461956
+# 2026-12-09 run state 4 (6b60cd0), exploratory: F sampler.lr=1e-6; LOUPE logits at 1e-4 / 1e-5
+F_4_s42_rot15_lrs1e6 3550689
+L_1_s42_rot15_lrs1e4 3550690
+L_1_s42_rot15_lrs1e5 3550691
+# 2026-12-10 run state 5 (7f942e6), exploratory: random-mask warm-up (25% flat batches -> 0 by epoch 30)
+F_4_s42_rot15_lrs1e5_mixdecay 3556842
+L_1_s42_rot15_mixdecay 3556843
