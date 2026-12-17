@@ -5,7 +5,7 @@
 | Code | results produced at `052b61d` (analysis: why pre_network costs dB (edge profile, support-only ceiling, leakage through the extent cut, mask swap); run.sh); branch `exp/sense_mask__support_maps_loupe_r8` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 6 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
-| Results | 59 files next to this report, hashed in `manifest.json` |
+| Results | 56 files next to this report, hashed in `manifest.json` |
 | Reproduce | `bash run.sh` from the repo root |
 
 - **Branch:** `exp/sense_mask__support_maps_loupe_r8`. Frozen proposal `0087f19`
