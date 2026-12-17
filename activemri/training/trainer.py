@@ -846,8 +846,14 @@ class Sequential_Trainer:
         return inputs
 
     def _target_dict(self, batch, target, kspace):
-        """What the loss is scored against: the image target, plus the held-out k-space for self-supervised data."""
+        """What the loss is scored against: the image target, the metric mask when the loss is restricted to it, plus the
+        held-out k-space for self-supervised data."""
         target_dict = {'target': target, 'kspace': kspace}
+        loss_region = getattr(self.options, 'loss_region', 'whole')
+        if loss_region == 'metric':
+            target_dict['loss_mask'] = self._metric_mask(batch)
+        elif loss_region != 'whole':
+            raise ValueError(f"loss_region must be 'whole' or 'metric', not {loss_region!r}")
         anatomy_labels = self._anatomy_labels(batch)
         if anatomy_labels is not None:
             target_dict['anatomy_labels'] = anatomy_labels

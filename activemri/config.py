@@ -28,6 +28,7 @@ class TrainConfig:
 
     # Loss
     loss_type: str = 'l1'
+    loss_region: str = 'whole'  # whole = every pixel | metric = only inside the per-slice metric mask (l1 only)
     uncertainty_loss: bool = False
     uncertainty_weight: float = 0.0
     anatomy_weight: float = 0.0
