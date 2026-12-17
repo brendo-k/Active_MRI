@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Code | results produced at `052b61d` (analysis: why pre_network costs dB (edge profile, support-only ceiling, leakage through the extent cut, mask swap); run.sh); branch `exp/sense_mask__support_maps_loupe_r8` |
+| Code | results produced at `c15bff7` (analysis: order-free 2 x 2 split of the mask swap (network and mask effects averaged over the other factor, interaction)); branch `exp/sense_mask__support_maps_loupe_r8` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 6 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
 | Results | 56 files next to this report, hashed in `manifest.json` |
@@ -11,13 +11,14 @@
 - **Branch:** `exp/sense_mask__support_maps_loupe_r8`. Frozen proposal `0087f19`
   (`reports/sense_mask__support_maps_loupe_r8/proposal.md`); training code and scorer `5f8ff1d` (run state 1, all 6
   runs); analysis scripts `f9a51e2`; results and this report in `b216952`; diagnostics of why `pre` costs dB
-  (evaluation only) `052b61d`, results in the commit after it.
+  (evaluation only) `052b61d` and `c15bff7` (order-free swap split), results in the commits after them.
 - **Status:** complete; awaiting the verdict. All 6 runs are valid (checks below).
 - **Recommendation:** park. Zeroing the VarNet's maps outside the support costs 1.6–3.4 dB per protocol in every seed
   (C3 "worse" everywhere), and the learned mask moves toward the centre, not toward a lattice (C2 not met; C1 met by a
   thin margin). The support itself is not what costs: an exact `pre_network` model loses nothing measurable inside the
   head. On brain the trained `pre` models leak signal into the background, which the whole-image training loss scores
-  and their maps cannot reach; on knee PDFS the cost is mostly the mask (see "Why `pre` costs dB"). Keep
+  and their maps cannot reach; on knee PDFS the mask and the network both cost, with a strong interaction (see
+  "Why `pre` costs dB"). Keep
   `sense_mask_method=null` as the default. That default lives only in `configs/config.yaml`; the
   dataclass default in `activemri/config.py` (line 146) is still `'pre_network'`, so options built without the yaml get
   the losing arm. Changing it is a separate small fix on `main`, not part of this branch.
@@ -237,16 +238,20 @@ A `pre_network` model with exact maps and the true image would lose only the cut
 (brain is acquired on 60–80% of the k-space columns; knee on all of them). The 2–4 dB the trained `pre` models lose
 inside the support is learned behaviour, not a limit of the support.
 
-**Mask swap: brain and knee PD lose in the network, knee PDFS in the mask** (kept-region PSNR, dB, s42 / s43 / s44):
+**Mask swap: brain and knee PD lose in the network; on knee PDFS both mask and network cost** (kept-region PSNR, dB,
+s42 / s43 / s44; each model decodes both arms' masks):
 
-| Protocol | mask cost: `null` network on `pre`'s mask − on its own | network cost: `pre` − `null` network, both on `pre`'s mask | total (`pre − null`) | `pre` network on `null`'s mask − `null`/`null` |
-|---|---|---|---|---|
-| brain FLAIR | −0.35 / −0.16 / −0.20 | **−2.04 / −3.83 / −3.30** | −2.39 / −3.99 / −3.50 | −5.59 / −4.14 / −3.63 |
-| knee PD | −0.12 / −0.15 / −0.01 | −0.52 / −0.39 / −0.64 | −0.64 / −0.54 / −0.65 | −1.12 / −0.82 / −0.75 |
-| knee PDFS | **−1.37 / −0.69 / −0.65** | +0.24 / −0.29 / −0.23 | −1.13 / −0.98 / −0.88 | −1.22 / −1.11 / −1.04 |
+| Protocol | total (`pre − null`) | `null` network on `pre`'s mask − on its own | `pre` network on `null`'s mask − `null`/`null` | network effect, order-free | mask effect, order-free | interaction |
+|---|---|---|---|---|---|---|
+| brain FLAIR | −2.39 / −3.99 / −3.50 | −0.35 / −0.16 / −0.20 | −5.59 / −4.14 / −3.63 | **−3.82 / −3.98 / −3.46** | +1.42 / −0.01 / −0.03 | +3.55 / +0.32 / +0.33 |
+| knee PD | −0.64 / −0.54 / −0.65 | −0.12 / −0.15 / −0.01 | −1.12 / −0.82 / −0.75 | **−0.82 / −0.61 / −0.70** | +0.18 / +0.06 / +0.04 | +0.60 / +0.43 / +0.11 |
+| knee PDFS | −1.13 / −0.98 / −0.88 | −1.37 / −0.69 / −0.65 | −1.22 / −1.11 / −1.04 | **−0.49 / −0.70 / −0.64** | **−0.65 / −0.28 / −0.24** | +1.46 / +0.82 / +0.81 |
 
-The `pre` network is co-adapted to its own mask (it is worse still on `null`'s), and `pre`'s mask costs the `null`
-network little except on knee PDFS (`figures/mask_swap.png`).
+Order-free effects average over the other factor: network effect = `pre` minus `null` network, mean over both masks;
+mask effect = `pre`'s minus `null`'s mask, mean over both networks; interaction = the network effect on `pre`'s mask
+minus on `null`'s (> 0: each `pre` network is co-adapted to its own mask). Brain and knee PD are network-driven in
+either order. On knee PDFS the split depends on the order (on `pre`'s mask the networks tie; on `null`'s the `pre`
+network loses 1.0–1.2 dB), so both factors contribute (`figures/mask_swap.png`).
 
 **On brain, `pre` hides most of its coil-image energy in the unacquired columns, and that fills the background**
 (`results/why_summary.json`):
@@ -286,9 +291,12 @@ than 20 px and is 1.5–1.7× within 4 px of the edge (`figures/edge_profile.png
 
 The loss is smallest where there is least background to fill (TrioTim, 2.5% of max) and largest where the unacquired
 band is narrowest (Biograph mMR, 20% of columns; 2 volumes), where `pre_s44` overshoots by +0.33 to +0.60 of the
-slice max within 20 px inside the edge. Within the other brain slices the per-slice `pre − null` kept PSNR falls as
-the out-of-band energy rises (Spearman −0.29 / −0.50 / −0.06, s42 / s43 / s44) and as the background level rises
-(−0.25 / −0.19 / −0.33).
+slice max within 20 px inside the edge. This is consistent with the leak, not evidence for it: the pattern rests on
+its two ends (TrioTim: 4 volumes, also 4 coils and a row cut, rows 0.80 acquired; Biograph mMR: 2 volumes), and the
+middle three scanners do not follow the background level (Aera has the most background, 0.100, and costs about as
+much as Prisma fit, 0.061). Within the other brain slices the per-slice `pre − null` kept PSNR falls as the
+out-of-band energy rises in 2 of 3 seeds (Spearman −0.29 / −0.50 / −0.06, s42 / s43 / s44), and as the background
+level rises (−0.25 / −0.19 / −0.33).
 
 ## Conclusions
 
@@ -304,11 +312,11 @@ the out-of-band energy rises (Spearman −0.29 / −0.50 / −0.06, s42 / s43 / 
   scores 57–61 dB inside the brain support and is exact inside the knee support. The trained brain `pre` models put
   27–91% of their coil-image energy into k-space columns the scan never acquired (`null`: 0.03%) and so fill 39–53%
   of the background that their zeroed maps cannot reach and the whole-image L1 loss scores. Knee has no unacquired
-  columns: no leak, and a network cost of −0.4 to −0.6 dB (PD) or about 0 (PDFS, whose −0.9 to −1.1 dB is mostly
-  the mask).
+  columns: no leak, and a much smaller network effect (order-free −0.6 to −0.8 dB on PD; on PDFS −0.5 to −0.7 dB
+  plus a mask effect of −0.2 to −0.7 dB). Brain's network effect is −3.5 to −4.0 dB.
 - **Hypothesis, untested:** the leak is what costs the brain dB inside the head; its residue rings along rows from the
-  edge. The scanner pattern supports it (−1.0 dB where the background is faint, −11.9 dB where the unacquired band
-  is narrowest), but no intervention has removed the leak. The decisive test is training with the loss restricted to
+  edge. The scanner pattern is consistent with it (−1.0 dB where the background is faint, −11.9 dB where the
+  unacquired band is narrowest, both on few volumes), but no intervention has removed the leak. The decisive test is training with the loss restricted to
   the scored region, so there is no background to fill.
 - **The bounds-of-support conditioning gain cannot reach this VarNet.** Its data-consistency step works on each
   coil's k-space and never uses the maps, and for LOUPE masks the support leaves κ at its cap (C2, and the
@@ -323,8 +331,8 @@ the out-of-band energy rises (Spearman −0.29 / −0.50 / −0.06, s42 / s43 / 
   the extent cut and that their loss tracks the background they have to fill; they do not show that removing the leak
   would recover the dB. The diagnostics were added after the first version of this report; the frozen criteria are
   unchanged.
-- The mask swap scores a co-adapted pair against a mismatched one, so the "mask cost" and "network cost" columns do
-  not add exactly to a unique split; the other order (`pre` network on `null`'s mask) is in the table.
+- The mask swap scores co-adapted pairs against mismatched ones, and the interaction is large (+0.1 to +3.6 dB), so
+  any split into mask and network depends on the order; the table gives both orders and their average.
 - The support-only ceiling uses exact maps and the true image. It bounds what the support alone costs, not what a
   trained model can reach (even `null`'s maps have coherence 0.94 on brain).
 - The narrow-band (Biograph mMR) end of the scanner pattern rests on 2 volumes.
