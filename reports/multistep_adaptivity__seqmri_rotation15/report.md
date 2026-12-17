@@ -5,7 +5,7 @@
 | Code | results produced at `e8c7e85` (rotation15: run.sh; convergence check in rot15_figures.py); branch `exp/multistep_adaptivity__seqmri_rotation15` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 12 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
-| Results | 134 files next to this report, hashed in `manifest.json` |
+| Results | 96 files next to this report, hashed in `manifest.json` |
 | Reproduce | `bash run.sh` from the repo root |
 | Training commit | not recorded for these runs (they predate `run_info.json`) |
 
