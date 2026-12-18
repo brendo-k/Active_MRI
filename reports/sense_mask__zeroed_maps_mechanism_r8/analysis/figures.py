@@ -2,12 +2,15 @@
 
   figures/maps_and_errors.png   per protocol (rows): target with the support (0.1, white) and the looser 0.02 support
                                 (yellow) outlined; one coil of the ideal, null and pre raw maps (magnitude); pre vs null
-                                map overlap; |error| of null and pre (own decode); pre - null |error|
+                                map overlap; |error| of null and pre (own decode) and pre - null |error|, inside the
+                                metric mask (the scored region; zero outside)
   figures/depth_profile.png     mean squared error (units of peak^2) against depth inside the support, null and pre,
                                 per protocol, mean of 3 seeds; and each depth band's share of pre's extra kept error
   figures/probes.png            decode probes: change in trainer-region and kept-region PSNR (dB) against own decode,
                                 per protocol, mean of 3 seeds with the seed range
   figures/masks.png             learned sampling masks (seed 42) of null and pre with their difference
+  figures/offset_vs_noise.png   mean error inside the kept region (units of peak) of null and pre by the slice's
+                                background noise floor quartile, per protocol, seeds 42-44 pooled
 
     python reports/sense_mask__zeroed_maps_mechanism_r8/analysis/figures.py
 """
@@ -36,15 +39,16 @@ def maps_and_errors():
     conditions = source_slices('null', 42).condition
     keys = sorted(entries, key=lambda key: PROTOCOLS.index(conditions[key]))
     titles = ['target, support 0.1 (white) / 0.02 (yellow)', '|S| ideal, coil 0', '|S| null, coil 0', '|S| pre raw, coil 0',
-              'overlap |S_pre^H S_null|', '|error| null', '|error| pre', 'pre - null |error|']
+              'overlap |S_pre^H S_null|', '|error| null (metric mask)', '|error| pre (metric mask)', 'pre - null |error|']
     fig, axes = plt.subplots(len(keys), len(titles), figsize=(2.6 * len(titles), 2.8 * len(keys)))
     for row, key in enumerate(keys):
         e = entries[key]
         target, peak = e['target'].float(), float(e['target'].max())
         coil = int(e['ideal'].abs().pow(2).flatten(1).sum(dim=1).argmax())
         overlap = (e['pre_raw'].conj() * e['null_raw']).sum(dim=0).abs()
-        err_null = (e['null_own'] - target).abs() / peak
-        err_pre = (e['pre_own'] - target).abs() / peak
+        scored = e['trainer'].float()
+        err_null = (e['null_own'] - target).abs() / peak * scored
+        err_pre = (e['pre_own'] - target).abs() / peak * scored
         panels = [(target / peak, 'gray', 0, 1), (e['ideal'][coil].abs(), 'viridis', 0, 1),
                   (e['null_raw'][coil].abs(), 'viridis', 0, 1), (e['pre_raw'][coil].abs(), 'viridis', 0, 1),
                   (overlap * e['trainer'], 'magma', 0.9, 1), (err_null, 'inferno', 0, 0.1), (err_pre, 'inferno', 0, 0.1),
@@ -141,12 +145,34 @@ def masks():
     plt.close(fig)
 
 
+def offset_vs_noise():
+    summary = json.loads((RESULTS / 'offset.json').read_text())['summary']
+    fig, axes = plt.subplots(1, len(PROTOCOLS), figsize=(4.2 * len(PROTOCOLS), 3.6), sharey=True)
+    for ax, protocol in zip(axes, PROTOCOLS):
+        rows = pd.DataFrame(summary[protocol]['by_noise_quartile'])
+        x = np.arange(len(rows))
+        for shift, method in ((-0.2, 'null'), (0.2, 'pre')):
+            ax.bar(x + shift, rows[f'{method}_offset'], width=0.4, color=COLOURS[method], label=method)
+        ax.axhline(0, color='black', linewidth=0.6)
+        ax.set_xticks(x, [f'{q}\nfloor {f:.3f}' for q, f in zip(rows.quartile, rows.noise_floor)], fontsize=8)
+        rho = summary[protocol]['spearman_d_offset_vs_noise_floor']
+        ax.set_title(f'{protocol}: Spearman(pre - null offset, floor) {rho:.2f}', fontsize=9)
+        ax.set_xlabel('background noise floor quartile (floor in units of peak)')
+    axes[0].set_ylabel('mean error in kept region (units of peak)')
+    axes[0].legend(fontsize=8)
+    fig.suptitle('Per-slice brightness offset inside the support grows with the noise level, more for pre', fontsize=10)
+    fig.tight_layout()
+    fig.savefig(FIGURES / 'offset_vs_noise.png', dpi=130)
+    plt.close(fig)
+
+
 def main():
     FIGURES.mkdir(exist_ok=True)
     maps_and_errors()
     depth_profile()
     probes()
     masks()
+    offset_vs_noise()
 
 
 if __name__ == '__main__':

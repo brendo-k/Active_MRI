@@ -57,6 +57,22 @@ def coil_table():
     return rows.groupby(['condition', 'seed'])[columns].mean()
 
 
+def cg_sense_table():
+    """Mean kept- and trainer-region PSNR (dB) per protocol, map set, lambda and K of cg_sense.py (seed 42), and the
+    support - full difference."""
+    rows = pd.DataFrame(json.loads((RESULTS / 'cg_sense_s42_slices.json').read_text()))
+    means = rows.drop(columns=['key', 'seed']).groupby('condition').mean()
+    out = []
+    for column in means.columns:
+        maps, lam, k, region = column.split('_', 3)
+        for protocol in PROTOCOLS:
+            out.append({'protocol': protocol, 'maps': maps, 'lambda': float(lam[3:]), 'K': int(k[1:]),
+                        'region': region.replace('_psnr', ''), 'psnr': float(means.loc[protocol, column])})
+    frame = pd.DataFrame(out).pivot_table(index=['protocol', 'region', 'lambda', 'K'], columns='maps', values='psnr')
+    frame['support_minus_full'] = frame['support'] - frame['full']
+    return frame
+
+
 def main():
     pd.set_option('display.width', 250)
     probes = probe_table()
@@ -71,6 +87,9 @@ def main():
         print(coils.groupby('condition').mean().T.round(4).to_string())
     except FileNotFoundError:
         print('coil_state results not found; skipped')
+    cg = cg_sense_table()
+    summary['cg_sense_s42'] = cg.reset_index().to_dict('records')
+    print(cg.round(2).to_string())
     (RESULTS / 'maps_probes_summary.json').write_text(json.dumps(summary, indent=1) + '\n')
 
 
