@@ -9,7 +9,9 @@ Reads the saved val images (as output.py). Per slice and arm, e = (output - targ
   outside share  target energy outside the support / all target energy
 Per protocol, pooled over seeds 42-44: Spearman correlation of d_offset with the noise floor, the support area and the
 outside share; d_offset by noise-floor quartile; share of slices where |pre offset| > |null offset|; and the signed error
-and share of pre's extra squared error by target intensity (target / peak bins).
+and share of pre's extra squared error by target intensity (target / peak bins). Per scanner stratum (manifest model and
+field) with >= 30 slices: the same Spearman and mean offsets, so a noise link inside one scanner is told apart from a
+difference between scanners; 'within_scanner_spearman' is the slice-weighted mean of the per-stratum correlations.
 
     python reports/sense_mask__zeroed_maps_mechanism_r8/analysis/offset.py
 """
@@ -18,10 +20,34 @@ import json
 import numpy as np
 import pandas as pd
 
-from common import EXP_DIR, PROTOCOLS, RESULTS, SEEDS, arm, source_slices
+from common import EXP_DIR, MANIFEST, PROTOCOLS, RESULTS, SEEDS, arm, source_slices
 
 REFERENCE = '/export/scratch/bkadota/sense_mask__support_maps_loupe_r8/scores/reference_images.npz'
 INTENSITY_BINS = [0, 0.05, 0.1, 0.2, 0.4, 1.01]
+MIN_STRATUM_SLICES = 30
+
+
+def strata(keys):
+    manifest = pd.read_csv(MANIFEST, keep_default_na=False).set_index('file')
+    fnames = keys.str.rsplit(':', n=1).str[0]
+    return [f"{manifest.at[f, 'model']} {manifest.at[f, 'field']}" for f in fnames]
+
+
+def stratum_rows(group):
+    rows = []
+    for stratum, members in group.groupby('stratum'):
+        slices = members.key.nunique()
+        if slices < MIN_STRATUM_SLICES:
+            continue
+        rows.append({'stratum': stratum, 'slices': int(slices),
+                     'volumes': int(members.key.str.rsplit(':', n=1).str[0].nunique()),
+                     'noise_floor_median': float(members.noise_floor.median()),
+                     'null_offset': float(members.null_offset.mean()), 'pre_offset': float(members.pre_offset.mean()),
+                     'd_offset': float(members.d_offset.mean()),
+                     'mean_abs_offset_null': float(members.null_offset.abs().mean()),
+                     'mean_abs_offset_pre': float(members.pre_offset.abs().mean()),
+                     'spearman_d_offset_vs_noise_floor': float(members.d_offset.corr(members.noise_floor, method='spearman'))})
+    return rows
 
 
 def main():
@@ -54,10 +80,14 @@ def main():
                                      **{f'{m}_sq': float((errors[m][chosen] ** 2).sum()) for m in errors}})
     slices = pd.DataFrame(slice_rows)
     slices['d_offset'] = slices.pre_offset - slices.null_offset
+    slices['stratum'] = strata(slices.key)
     summary = {}
     for protocol in PROTOCOLS:
         group = slices[slices.protocol == protocol]
         quartile = pd.qcut(group.noise_floor, 4, labels=['lowest', 'q2', 'q3', 'highest'])
+        by_stratum = stratum_rows(group)
+        weights = np.array([row['slices'] for row in by_stratum], dtype=float)
+        within = np.array([row['spearman_d_offset_vs_noise_floor'] for row in by_stratum])
         summary[protocol] = {
             'slices': int(len(group)),
             'spearman_d_offset_vs_noise_floor': float(group.d_offset.corr(group.noise_floor, method='spearman')),
@@ -65,6 +95,8 @@ def main():
             'spearman_d_offset_vs_outside_share': float(group.d_offset.corr(group.outside_share, method='spearman')),
             'share_pre_offset_larger': float((group.pre_offset.abs() > group.null_offset.abs()).mean()),
             'mean_abs_offset': {'null': float(group.null_offset.abs().mean()), 'pre': float(group.pre_offset.abs().mean())},
+            'within_scanner_spearman': float((weights * within).sum() / weights.sum()) if len(by_stratum) else np.nan,
+            'by_scanner': by_stratum,
             'by_noise_quartile': [
                 {'quartile': str(name), **{k: float(v) for k, v in row.items()}}
                 for name, row in group.groupby(quartile, observed=True)[['noise_floor', 'null_offset', 'pre_offset',
@@ -79,7 +111,9 @@ def main():
     (RESULTS / 'offset.json').write_text(json.dumps(out, indent=1, default=float) + '\n')
     pd.set_option('display.width', 200)
     for protocol, values in summary.items():
-        print(protocol, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in values.items() if k != 'by_noise_quartile'})
+        print(protocol, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in values.items()
+                         if k not in ('by_noise_quartile', 'by_scanner')})
+        print(pd.DataFrame(values['by_scanner']).round(4).to_string())
         print(pd.DataFrame(values['by_noise_quartile']).round(5).to_string())
     print(bins[['pixel_share', 'null_signed', 'pre_signed', 'extra_sq_share']].round(5).to_string())
 

@@ -1,7 +1,7 @@
 """Figures of sense_mask__zeroed_maps_mechanism_r8 (seed 42 example slices, all-seed curves).
 
   figures/maps_and_errors.png   per protocol (rows): target with the support (0.1, white) and the looser 0.02 support
-                                (yellow) outlined; one coil of the ideal, null and pre raw maps (magnitude); pre vs null
+                                (yellow) outlined; null and pre outputs (trainer-region PSNR printed); one coil of the ideal, null and pre raw maps (magnitude); pre vs null
                                 map overlap; |error| of null and pre (own decode) and pre - null |error|, inside the
                                 metric mask (the scored region; zero outside)
   figures/depth_profile.png     mean squared error (units of peak^2) against depth inside the support, null and pre,
@@ -38,7 +38,8 @@ def maps_and_errors():
     entries = torch.load(SCRATCH / 'figure_slices_s42.pt')
     conditions = source_slices('null', 42).condition
     keys = sorted(entries, key=lambda key: PROTOCOLS.index(conditions[key]))
-    titles = ['target, support 0.1 (white) / 0.02 (yellow)', '|S| ideal, coil 0', '|S| null, coil 0', '|S| pre raw, coil 0',
+    titles = ['target, support 0.1 (white) / 0.02 (yellow)', 'null output', 'pre output',
+              '|S| ideal, coil 0', '|S| null, coil 0', '|S| pre raw, coil 0',
               'overlap |S_pre^H S_null|', '|error| null (metric mask)', '|error| pre (metric mask)', 'pre - null |error|']
     fig, axes = plt.subplots(len(keys), len(titles), figsize=(2.6 * len(titles), 2.8 * len(keys)))
     for row, key in enumerate(keys):
@@ -49,15 +50,20 @@ def maps_and_errors():
         scored = e['trainer'].float()
         err_null = (e['null_own'] - target).abs() / peak * scored
         err_pre = (e['pre_own'] - target).abs() / peak * scored
-        panels = [(target / peak, 'gray', 0, 1), (e['ideal'][coil].abs(), 'viridis', 0, 1),
+        psnr = {m: -10 * np.log10(float(((e[f'{m}_own'] - target) / peak).pow(2)[e['trainer']].mean())) for m in ('null', 'pre')}
+        panels = [(target / peak, 'gray', 0, 1), (e['null_own'] / peak, 'gray', 0, 1), (e['pre_own'] / peak, 'gray', 0, 1),
+                  (e['ideal'][coil].abs(), 'viridis', 0, 1),
                   (e['null_raw'][coil].abs(), 'viridis', 0, 1), (e['pre_raw'][coil].abs(), 'viridis', 0, 1),
                   (overlap * e['trainer'], 'magma', 0.9, 1), (err_null, 'inferno', 0, 0.1), (err_pre, 'inferno', 0, 0.1),
                   (err_pre - err_null, 'RdBu_r', -0.05, 0.05)]
         for col, (image, cmap, vmin, vmax) in enumerate(panels):
             ax = axes[row, col]
             handle = ax.imshow(image.numpy(), cmap=cmap, vmin=vmin, vmax=vmax)
-            if col in (0, 4, 7):
+            if col in (0, 6, 9):
                 outline(ax, e['support_0.1'], 'white' if col == 0 else 'black')
+            if col in (1, 2):
+                method = 'null' if col == 1 else 'pre'
+                ax.text(0.03, 0.97, f'{psnr[method]:.2f} dB', transform=ax.transAxes, va='top', color='yellow', fontsize=8)
             if col == 0:
                 outline(ax, e['support_0.02'], 'yellow')
                 ax.set_ylabel(f'{conditions[key]}\n{key.split(":")[0][-14:]} sl {key.split(":")[1]}', fontsize=8)
@@ -67,7 +73,8 @@ def maps_and_errors():
                 ax.set_title(titles[col], fontsize=8)
             if row == len(keys) - 1:
                 fig.colorbar(handle, ax=ax, orientation='horizontal', fraction=0.05, pad=0.04)
-    fig.suptitle('Seed 42 val slices at each protocol\'s 25th-percentile pre - null gap; errors in units of the slice max',
+    fig.suptitle('Seed 42 val slices at each protocol\'s 25th-percentile pre - null gap; outputs and errors in units of the '
+                 'slice max; PSNR in the metric mask (dB)',
                  fontsize=10)
     fig.tight_layout()
     fig.savefig(FIGURES / 'maps_and_errors.png', dpi=130)
