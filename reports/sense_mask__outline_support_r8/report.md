@@ -13,7 +13,7 @@
   results produced at `06d1d16`.
 - **Recommendation (the decision is yours):** merge, with the knee-PDFS SSIM clause waived (see the first row below).
   - The outline is a strictly better support than the 0.1 threshold: +0.15 / +1.07 / +0.99 dB (brain / knee PD /
-    knee PDFS), with no extra compute to speak of.
+    knee PDFS), for about 3% more training time.
   - Merging adds `sampler.sense_mask_method=pre_outline` as an option. The default stays `null` (maps over the whole
     FOV), which is still the best arm: the outline arm trails it by 0.15–0.33 dB.
   - Any later test of whether a support pays (CG-DC, on hold) needs this support on `main`.
@@ -272,7 +272,9 @@ Checks and readouts from the rerun:
   slices (0 pixels differ). The production `pre_network` support equals the 0.1 rule and the scorer's support
   (`results/screen_checks.json`).
 - **Cost.** The sensitivity forward takes a median 0.243 s per batch of 16 with `pre_outline`, against 0.201 s with
-  `pre_network`. Training time per run was unchanged within noise (table above).
+  `pre_network`.
+  - That is +42 ms per step, about 80 s over the roughly 1,890 steps of a run.
+  - The outline runs took 33.3–34.2 min, against 32.4–33.0 min for `null` (table above): about +1 min, or 3%.
 - **Train split** (`results/screen_train.csv`): the outline cuts 0.000 / 0.012 / 0.009% of the metric-mask area. The
   0.1 threshold cuts 0.174 / 1.801 / 1.000%.
 - **By scanner** (`results/screen_scanners.csv`): the outline's cut cost is at most 0.041 dB in every stratum.
@@ -302,8 +304,10 @@ trainer region, dB; `results/cg_screen.csv`):
   - outline − pre: +0.15 / +1.07 / +0.99 dB, M met in 3 of 3 seeds.
   - The cut part left is ≤ 0.05 dB.
 - **A cost of zeroed maps remains inside the support:** −0.15 / −0.19 / −0.33 dB against maps over the whole FOV, in
-  every seed. On brain and knee PD it is the same size as the 0.1 support's kept-region cost, so it does not depend on
-  how much tissue or background the support drops.
+  every seed. On brain and knee PD it is the same size as the 0.1 support's kept-region cost.
+  - Brain: the share of background zeroed fell from 91% to 69%.
+  - Knee PD: it fell from 76% to 32%.
+  - In both, the kept part showed no seed-consistent change.
 - **On knee PDFS the kept-region cost halves** (−0.60 → −0.28 dB in 3 of 3 seeds), and so does the brightness offset.
   So on PDFS part of the offset depends on the support's extent.
   - Hypothesis, untested: PDFS is the noisiest protocol, and the 0.1 support drops more of its noisy low-signal edge,
