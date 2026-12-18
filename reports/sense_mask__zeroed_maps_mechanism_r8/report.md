@@ -11,7 +11,7 @@
 - **Branch:** `exp/sense_mask__zeroed_maps_mechanism_r8`. Evaluation only, no training. Proposal `359cd97`
   (`reports/sense_mask__zeroed_maps_mechanism_r8/proposal.md`); analysis scripts in the commits after it, the last at
   `5bb82f7`, which produced every result here.
-- **Status:** complete; awaiting the verdict.
+- **Status:** merged on 2026-12-18 (user verdict: merge).
 - **Recommendation:** merge (evaluation scripts and this report only; no code under `activemri/` changes). The study
   answers the user's question as far as decoding the trained runs can: the remaining cost is mostly tissue the support
   rule cuts off, and inside the support it is a per-slice brightness offset of the trained network, not the maps,
