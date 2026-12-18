@@ -12,7 +12,7 @@
   training code, launcher and identity check `0270e32` (run state 1, all 6 new runs); analysis scripts `b791b85`,
   `30a395b` (figure display) and `c3d374e` (run checks), which produced every result here; results and this report in the
   commit after `c3d374e`.
-- **Status:** complete; awaiting the verdict. All 12 runs are valid (checks below).
+- **Status:** merged on 2026-12-18 (user verdict: merge). All 12 runs are valid (checks below).
 - **Recommendation:** merge. Both frozen criteria are met in 3 of 3 seeds, so the outcome is **Pass**: training the
   L1 loss only inside the scored region stops the brain leak (energy beyond the acquired extent 66.6% → 0.33%) and
   removes 3.06 dB of the 3.36 dB brain cost of `pre_network` maps. Merging adds only the `loss.loss_region` option
