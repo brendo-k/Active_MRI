@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Code | results produced at `020d0e4` (analysis: CG-SENSE table, offset-vs-noise figure, error panels in the metric mask, run.sh); branch `exp/sense_mask__zeroed_maps_mechanism_r8` |
+| Code | results produced at `5bb82f7` (analysis: offset by scanner stratum; null and pre outputs in maps_and_errors); branch `exp/sense_mask__zeroed_maps_mechanism_r8` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 6 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
 | Results | 30 files next to this report, hashed in `manifest.json` |
@@ -10,7 +10,7 @@
 
 - **Branch:** `exp/sense_mask__zeroed_maps_mechanism_r8`. Evaluation only, no training. Proposal `359cd97`
   (`reports/sense_mask__zeroed_maps_mechanism_r8/proposal.md`); analysis scripts in the commits after it, the last at
-  `020d0e4`, which produced every result here.
+  `5bb82f7`, which produced every result here.
 - **Status:** complete; awaiting the verdict.
 - **Recommendation:** merge (evaluation scripts and this report only; no code under `activemri/` changes). The study
   answers the user's question as far as decoding the trained runs can: the remaining cost is mostly tissue the support
@@ -26,7 +26,7 @@ This study had predictions, not pass/fail criteria (evaluation only). Each is ma
 |---|---|---|
 | Cut tissue is >= 70% of the knee gap and about half of the brain gap | cut part / gap: knee PD 86%, knee PDFS 54%, brain 62% | PD and brain **seen**; PDFS **not seen** (54%) |
 | Pre and null maps overlap > 0.99 in the kept interior, both close to S_ideal | pre vs null 0.995-0.997, inside the seed floor (null vs null 0.995-0.998); both overlap S_ideal equally (0.97 / 0.98 / 0.90) | **seen** |
-| Both map ceilings > 10 dB above the achieved PSNR | the readout is not a ceiling: knee PDFS reaches 31.0-31.7 dB against a "ceiling" of 29.4-29.6 dB; renamed SENSE-combination fidelity (Methods 2) | **ill-posed** |
+| Both map ceilings > 10 dB above the achieved PSNR | the readout is not a ceiling: knee PDFS reaches 31.0-31.7 dB against a "ceiling" of 29.4-29.6 dB; renamed SENSE-combination fidelity (Methods 2); it lands 4.6-5.5 dB above the achieved kept PSNR on brain and knee PD, and 1.4-2.3 dB below it on knee PDFS | **not seen**; the readout also turned out not to be a ceiling |
 | The kept-region gap sits within ~5 px of the support edge (ringing), so removing the extent cut (probe a) recovers part of brain's | per pixel pre's excess is largest at the edge (0-2 px: 2.0 / 1.7 / 1.5 x null), but 65% / 90% / 78% of the extra kept error is deeper than 16 px; removing the extent cut costs both arms the same (brain -0.18 / -0.19 dB, knee 0) | **not seen** |
 | A looser support (0.05) recovers most of the knee cut part without costing the kept region | trainer region +0.07 (PD) / +0.30 (PDFS) dB, but kept region -0.94 / -0.26 dB (the network never saw that support) | **not seen** |
 
@@ -157,7 +157,22 @@ The offset tracks the slice's noise level (`figures/offset_vs_noise.png`, `resul
 On brain and knee PDFS both arms make quiet slices too bright and noisy slices too dark, and pre makes the same error
 larger (PDFS: spread 0.027 -> 0.040 of peak across quartiles). On knee PD pre is instead brighter than null at every
 noise level (+0.001 to +0.003 of peak) and the link to noise is weak (Spearman -0.11). Mean absolute offset is
-1.3-1.5x null's in all three. On PDFS the darkening sits in mid-intensity tissue (target 0.2-0.4 of
+1.3-1.5x null's in all three.
+
+By scanner (seeds pooled; strata with >= 30 slices; d = pre - null offset in units of peak):
+
+| Stratum | brain: slices / Spearman / mean d | knee PD | knee PDFS |
+|---|---|---|---|
+| Aera 1.5T | 154 / -0.59 / -0.0026 | 322 / -0.33 / +0.0015 | 312 / -0.62 / -0.0073 |
+| Skyra 3T | 316 / -0.27 / +0.0001 | 282 / +0.05 / +0.0017 | 243 / -0.57 / +0.0012 |
+| Prisma fit 3T | 47 / -0.06 / +0.0010 | 69 / +0.05 / +0.0018 | 67 / -0.37 / +0.0032 |
+| TrioTim 3T | 58 / +0.28 / +0.0004 | - | - |
+| Biograph mMR 3T | 30 / -0.49 / -0.0016 | - | 38 / +0.18 / +0.0050 |
+| slice-weighted within-scanner Spearman (pooled) | -0.29 (-0.38) | -0.13 (-0.11) | -0.53 (-0.72) |
+
+The link to noise holds inside the large strata (Aera brain, Aera and Skyra PDFS), so it is not only a scanner
+difference, but the net darkening of pre is mostly Aera 1.5T, the noisiest stratum, which also has the largest brain
+gap (-0.54 dB, section 1). On the 3T scanners pre is slightly brighter than null. On PDFS the darkening sits in mid-intensity tissue (target 0.2-0.4 of
 peak: 51% of pixels, 61% of pre's extra error), not only in the dimmest pixels.
 
 ### 4. What it is not
@@ -219,7 +234,7 @@ though it hurts once CG over-iterates (K = 20). All of this is 1.8-3.9 dB below 
   the seed floor, swap does not help), not edge ringing (extent-cut probe equal in both arms), not aliasing hidden
   outside the support, and not the DC weight. Removing each slice's kept-mean error leaves -0.13 to +0.16 dB.
 - **The offset grows with the slice's noise level**, as a miscalibration both arms share and pre amplifies
-  (Spearman -0.72 on PDFS). *Hypothesis, untested:* the null U-Net sees the noise-only background, which tells it the
+  (Spearman -0.72 on PDFS pooled, -0.53 within scanner); the net darkening sits mostly on Aera 1.5T. *Hypothesis, untested:* the null U-Net sees the noise-only background, which tells it the
   RSS noise bias of the target; pre's U-Net sees zeros there. A concrete route: each cascade's NormUnet scales its input
   by the mean and std over the whole image (`activemri/reconstructors/VarNet.py`, `norm`), which include the background
   noise for null and zeros for pre, so pre's scale depends on how much of the image the support zeroes.
@@ -235,7 +250,8 @@ though it hurts once CG over-iterates (K = 20). All of this is 1.8-3.9 dB below 
   networks, and is read as "what this network does", not as what a network trained that way would do.
 - The offset analysis is correlational. The noise floor is a proxy (median RSS background). The pre - null offset also
   correlates with support area (Spearman +0.17 / +0.10 / +0.35) and with the true energy share outside the support
-  (-0.39 / -0.06 / -0.61), so "noise level" and "how much signal the support drops" are not separated.
+  (-0.39 / -0.06 / -0.61), so "noise level" and "how much signal the support drops" are not separated. Scanner strata
+  are small outside Skyra and Aera (30-69 slices from 1-4 volumes).
 - Output-error readouts use the float16 images the merged scorer saved; their kept gaps differ from the float32 scorer
   by <= 0.01 dB.
 - The spectrum's "sampled" split only tracks radius here (the centre is always sampled) and is not a data-consistency
@@ -245,8 +261,8 @@ though it hurts once CG over-iterates (K = 20). All of this is 1.8-3.9 dB below 
 
 ## Figures
 
-- `figures/maps_and_errors.png`: per protocol (seed 42, slice at the 25th-percentile gap), target with supports, one
-  coil of the ideal / null / pre maps, pre vs null map overlap, |error| of both arms and their difference in the metric mask.
+- `figures/maps_and_errors.png`: per protocol (seed 42, slice at the 25th-percentile gap), target with supports, the
+  null and pre outputs with their PSNR, one coil of the ideal / null / pre maps, pre vs null map overlap, |error| of both arms and their difference in the metric mask.
 - `figures/depth_profile.png`: MSE against depth inside the support and each band's share of pre's extra error.
 - `figures/offset_vs_noise.png`: per-slice kept-region offset of null and pre by noise-floor quartile.
 - `figures/probes.png`: decode probes, trainer and kept region.
