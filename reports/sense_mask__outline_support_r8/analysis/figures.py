@@ -117,7 +117,7 @@ def plot_recons(seed=42):
         outputs[m] = data['output']
     gain = scores['outline'].trainer_psnr - scores['pre'].trainer_psnr
     chosen = [(f'{p}, median outline - pre', median_slice(gain, scores['null'].condition == p)) for p in PROTOCOLS]
-    fig, axes = plt.subplots(2 * len(chosen), 4, figsize=(14, 7 * len(chosen)))
+    fig, axes = plt.subplots(2 * len(chosen), 4, figsize=(16, 8 * len(chosen)))
     for block, (title, key) in enumerate(chosen):
         index = keys.index(key)
         target = reference['target'][index].astype(float)
@@ -127,17 +127,17 @@ def plot_recons(seed=42):
         top, bottom = axes[2 * block], axes[2 * block + 1]
         top[0].imshow(gamma(target, vmax), cmap='gray', vmin=0, vmax=1)
         contours(top[0], masks)
-        top[0].set_title(f'{title}\n{key.replace("file_brain_", "").replace("file_", "")}\ntarget (sqrt display); '
-                         'yellow metric mask, red 0.1 support, green outline', fontsize=8)
-        bottom[0].imshow(gamma(target, vmax), cmap='gray', vmin=0, vmax=1)
-        bottom[0].set_title('target, linear error panels to the right are |error| x 4 in the metric mask', fontsize=8)
+        top[0].set_title(f'{title}\n{key.replace("file_brain_", "").replace("file_", "")}\ntarget (sqrt display)', fontsize=8)
+        bottom[0].imshow(metric.astype(float) + masks['0.1 support'] + masks['outline'], cmap='gray', vmin=0, vmax=3)
+        contours(bottom[0], masks)
+        bottom[0].set_title('yellow metric mask, red 0.1 support,\ngreen outline support', fontsize=8)
         for column, m in enumerate(METHODS, start=1):
             output = outputs[m][index].astype(float)
             top[column].imshow(gamma(output, vmax), cmap='gray', vmin=0, vmax=1)
-            top[column].set_title(f'{LABELS[m]}\n{scores[m].trainer_psnr[key]:.2f} dB in metric mask, seed {seed}', fontsize=8)
+            top[column].set_title(f'{m}: {LABELS[m]}\n{scores[m].trainer_psnr[key]:.2f} dB in metric mask, seed {seed}', fontsize=8)
             bottom[column].imshow(np.abs(output - target) * metric, cmap='inferno', vmin=0, vmax=vmax / 4)
             contours(bottom[column], {'0.1 support': masks['0.1 support'], 'outline': masks['outline']})
-            bottom[column].set_title(f'|error| in metric mask ({m}); red / green: 0.1 / outline support', fontsize=8)
+            bottom[column].set_title(f'{m}: |error| in metric mask (x4)', fontsize=8)
         for ax in list(top) + list(bottom):
             ax.axis('off')
     fig.tight_layout()
