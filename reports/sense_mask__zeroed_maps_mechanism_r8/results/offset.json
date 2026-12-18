@@ -1,0 +1,477 @@
+{
+ "summary": {
+  "brain": {
+   "slices": 1815,
+   "spearman_d_offset_vs_noise_floor": -0.3846044654925851,
+   "spearman_d_offset_vs_support_area": 0.17435883573053113,
+   "spearman_d_offset_vs_outside_share": -0.3872013144387828,
+   "share_pre_offset_larger": 0.6418732782369146,
+   "mean_abs_offset": {
+    "null": 0.0032481736201114436,
+    "pre": 0.004355610872548184
+   },
+   "within_scanner_spearman": -0.2936946511936354,
+   "by_scanner": [
+    {
+     "stratum": "Aera 1.5T",
+     "slices": 154,
+     "volumes": 10,
+     "noise_floor_median": 0.09036773070693016,
+     "null_offset": -0.004201107003143091,
+     "pre_offset": -0.006792434983733125,
+     "d_offset": -0.002591327980590034,
+     "mean_abs_offset_null": 0.004385722780357926,
+     "mean_abs_offset_pre": 0.00703648087976519,
+     "spearman_d_offset_vs_noise_floor": -0.5927850185798282
+    },
+    {
+     "stratum": "Biograph_mMR 3T",
+     "slices": 30,
+     "volumes": 2,
+     "noise_floor_median": 0.07211596518754959,
+     "null_offset": 0.003015096175679193,
+     "pre_offset": 0.0014310217532005885,
+     "d_offset": -0.0015840744224786046,
+     "mean_abs_offset_null": 0.0031304930759385266,
+     "mean_abs_offset_pre": 0.002567928735354346,
+     "spearman_d_offset_vs_noise_floor": -0.48882031909619883
+    },
+    {
+     "stratum": "Prisma_fit 3T",
+     "slices": 47,
+     "volumes": 3,
+     "noise_floor_median": 0.049741972237825394,
+     "null_offset": 0.0005569899476637496,
+     "pre_offset": 0.0015489515370721533,
+     "d_offset": 0.0009919615894084038,
+     "mean_abs_offset_null": 0.0020333242949047725,
+     "mean_abs_offset_pre": 0.003256950877243174,
+     "spearman_d_offset_vs_noise_floor": -0.0560710458681186
+    },
+    {
+     "stratum": "Skyra 3T",
+     "slices": 316,
+     "volumes": 21,
+     "noise_floor_median": 0.06941664591431618,
+     "null_offset": 0.0005290126706087524,
+     "pre_offset": 0.0006690367518655937,
+     "d_offset": 0.00014002408125684136,
+     "mean_abs_offset_null": 0.0024945115708188297,
+     "mean_abs_offset_pre": 0.0031062085310979344,
+     "spearman_d_offset_vs_noise_floor": -0.2697668828501007
+    },
+    {
+     "stratum": "TrioTim 3T",
+     "slices": 58,
+     "volumes": 4,
+     "noise_floor_median": 0.0214761421084404,
+     "null_offset": 0.005379259335773665,
+     "pre_offset": 0.005804081856590581,
+     "d_offset": 0.00042482252081691547,
+     "mean_abs_offset_null": 0.005379259335773665,
+     "mean_abs_offset_pre": 0.005859484022238021,
+     "spearman_d_offset_vs_noise_floor": 0.2784467689390257
+    }
+   ],
+   "by_noise_quartile": [
+    {
+     "quartile": "lowest",
+     "noise_floor": 0.034553322273208516,
+     "null_offset": 0.0025297625617741815,
+     "pre_offset": 0.003187138591775401,
+     "d_offset": 0.0006573760300012198
+    },
+    {
+     "quartile": "q2",
+     "noise_floor": 0.05994680728639988,
+     "null_offset": 0.0002648074983669274,
+     "pre_offset": 0.0007331171129355975,
+     "d_offset": 0.00046830961456867013
+    },
+    {
+     "quartile": "q3",
+     "noise_floor": 0.07919343136596364,
+     "null_offset": 9.378509401932521e-05,
+     "pre_offset": 0.00015191146119242143,
+     "d_offset": 5.8126367173096214e-05
+    },
+    {
+     "quartile": "highest",
+     "noise_floor": 0.12331603156612408,
+     "null_offset": -0.0032440093452067906,
+     "pre_offset": -0.006624739284953,
+     "d_offset": -0.003380729939746209
+    }
+   ]
+  },
+  "knee-PD": {
+   "slices": 2019,
+   "spearman_d_offset_vs_noise_floor": -0.11072021515617728,
+   "spearman_d_offset_vs_support_area": 0.09818176200579969,
+   "spearman_d_offset_vs_outside_share": -0.056664939609719786,
+   "share_pre_offset_larger": 0.7062902426944032,
+   "mean_abs_offset": {
+    "null": 0.0038118359270732927,
+    "pre": 0.005236603468553401
+   },
+   "within_scanner_spearman": -0.13232185720612014,
+   "by_scanner": [
+    {
+     "stratum": "Aera 1.5T",
+     "slices": 322,
+     "volumes": 10,
+     "noise_floor_median": 0.06433175504207611,
+     "null_offset": 0.002308222019242244,
+     "pre_offset": 0.0037640753671627897,
+     "d_offset": 0.001455853347920546,
+     "mean_abs_offset_null": 0.002606523196801234,
+     "mean_abs_offset_pre": 0.004369193043574221,
+     "spearman_d_offset_vs_noise_floor": -0.3329941588242325
+    },
+    {
+     "stratum": "Prisma_fit 3T",
+     "slices": 69,
+     "volumes": 2,
+     "noise_floor_median": 0.03346347063779831,
+     "null_offset": 0.0038084645950812925,
+     "pre_offset": 0.0056446331131999195,
+     "d_offset": 0.0018361685181186268,
+     "mean_abs_offset_null": 0.0040374966327517805,
+     "mean_abs_offset_pre": 0.005670520694396888,
+     "spearman_d_offset_vs_noise_floor": 0.054742585066043715
+    },
+    {
+     "stratum": "Skyra 3T",
+     "slices": 282,
+     "volumes": 8,
+     "noise_floor_median": 0.029865076765418053,
+     "null_offset": 0.0004809865401961442,
+     "pre_offset": 0.0021889435744922264,
+     "d_offset": 0.001707957034296082,
+     "mean_abs_offset_null": 0.005132900148547716,
+     "mean_abs_offset_pre": 0.006120879597135299,
+     "spearman_d_offset_vs_noise_floor": 0.05104351373094684
+    }
+   ],
+   "by_noise_quartile": [
+    {
+     "quartile": "lowest",
+     "noise_floor": 0.023737997285051812,
+     "null_offset": 0.004044518778672928,
+     "pre_offset": 0.005503582437337295,
+     "d_offset": 0.0014590636586643668
+    },
+    {
+     "quartile": "q2",
+     "noise_floor": 0.03745462494857964,
+     "null_offset": 0.0026794462885154267,
+     "pre_offset": 0.0053200893106126355,
+     "d_offset": 0.0026406430220972093
+    },
+    {
+     "quartile": "q3",
+     "noise_floor": 0.057950771702010004,
+     "null_offset": 0.0013851007126020934,
+     "pre_offset": 0.0028622836511247095,
+     "d_offset": 0.001477182938522616
+    },
+    {
+     "quartile": "highest",
+     "noise_floor": 0.08766358913410277,
+     "null_offset": -0.0013374870130449033,
+     "pre_offset": -0.0005116074311777156,
+     "d_offset": 0.0008258795818671879
+    }
+   ]
+  },
+  "knee-PDFS": {
+   "slices": 1980,
+   "spearman_d_offset_vs_noise_floor": -0.7239000047775085,
+   "spearman_d_offset_vs_support_area": 0.34543066489101776,
+   "spearman_d_offset_vs_outside_share": -0.6128209205267641,
+   "share_pre_offset_larger": 0.8580808080808081,
+   "mean_abs_offset": {
+    "null": 0.009883714402447326,
+    "pre": 0.015159250389987245
+   },
+   "within_scanner_spearman": -0.5300182710501163,
+   "by_scanner": [
+    {
+     "stratum": "Aera 1.5T",
+     "slices": 312,
+     "volumes": 10,
+     "noise_floor_median": 0.14885640144348145,
+     "null_offset": -0.011243626398202021,
+     "pre_offset": -0.01855590108930417,
+     "d_offset": -0.007312274691102152,
+     "mean_abs_offset_null": 0.011444468213493307,
+     "mean_abs_offset_pre": 0.018785778358859615,
+     "spearman_d_offset_vs_noise_floor": -0.6228217116848149
+    },
+    {
+     "stratum": "Biograph_mMR 3T",
+     "slices": 38,
+     "volumes": 1,
+     "noise_floor_median": 0.07296570390462875,
+     "null_offset": 0.007671294863955649,
+     "pre_offset": 0.012652147657048007,
+     "d_offset": 0.0049808527930923574,
+     "mean_abs_offset_null": 0.0078065668656786885,
+     "mean_abs_offset_pre": 0.01279805210728419,
+     "spearman_d_offset_vs_noise_floor": 0.17928607294005258
+    },
+    {
+     "stratum": "Prisma_fit 3T",
+     "slices": 67,
+     "volumes": 2,
+     "noise_floor_median": 0.07316707074642181,
+     "null_offset": 0.004059076063088501,
+     "pre_offset": 0.007259035952736314,
+     "d_offset": 0.003199959889647814,
+     "mean_abs_offset_null": 0.004156382089509427,
+     "mean_abs_offset_pre": 0.007520566474440287,
+     "spearman_d_offset_vs_noise_floor": -0.3708805234599407
+    },
+    {
+     "stratum": "Skyra 3T",
+     "slices": 243,
+     "volumes": 7,
+     "noise_floor_median": 0.08479678630828857,
+     "null_offset": -0.005806161469261382,
+     "pre_offset": -0.004619530827662027,
+     "d_offset": 0.001186630641599355,
+     "mean_abs_offset_null": 0.009783746016923462,
+     "mean_abs_offset_pre": 0.012978347636062072,
+     "spearman_d_offset_vs_noise_floor": -0.5656607429930884
+    }
+   ],
+   "by_noise_quartile": [
+    {
+     "quartile": "lowest",
+     "noise_floor": 0.0585032441173539,
+     "null_offset": 0.004077151998316909,
+     "pre_offset": 0.00761082843391682,
+     "d_offset": 0.0035336764355999107
+    },
+    {
+     "quartile": "q2",
+     "noise_floor": 0.08798748778574395,
+     "null_offset": 0.0005686226007096272,
+     "pre_offset": 0.0019715025121541025,
+     "d_offset": 0.0014028799114444751
+    },
+    {
+     "quartile": "q3",
+     "noise_floor": 0.13179183810046224,
+     "null_offset": -0.008410403211581235,
+     "pre_offset": -0.012934111762243595,
+     "d_offset": -0.004523708550662359
+    },
+    {
+     "quartile": "highest",
+     "noise_floor": 0.19293142475865105,
+     "null_offset": -0.022631985764489555,
+     "pre_offset": -0.03267761379706137,
+     "d_offset": -0.010045628032571814
+    }
+   ]
+  }
+ },
+ "intensity_bins": [
+  {
+   "protocol": "brain",
+   "bin": "0-0.05",
+   "n": 768081,
+   "null_sum": 10885.00474162097,
+   "pre_sum": 11724.388866449939,
+   "null_sq": 310.25706621073914,
+   "pre_sq": 353.9396525220436,
+   "pixel_share": 0.010692502485431436,
+   "null_signed": 0.014171688587038309,
+   "pre_signed": 0.015264521406531263,
+   "extra_sq_share": 0.02748844881303899
+  },
+  {
+   "protocol": "brain",
+   "bin": "0.05-0.1",
+   "n": 5290284,
+   "null_sum": 35348.15581794828,
+   "pre_sum": 38848.200994268525,
+   "null_sq": 1644.5911422776699,
+   "pre_sq": 1842.6886347686377,
+   "pixel_share": 0.07364636648821954,
+   "null_signed": 0.006681712327343538,
+   "pre_signed": 0.007343311057453348,
+   "extra_sq_share": 0.12465820461093324
+  },
+  {
+   "protocol": "brain",
+   "bin": "0.1-0.2",
+   "n": 14475771,
+   "null_sum": 40642.26836484671,
+   "pre_sum": 40378.39354663342,
+   "null_sq": 6293.139655265957,
+   "pre_sq": 6507.803357002791,
+   "pixel_share": 0.20151809170652094,
+   "null_signed": 0.0028076064732473803,
+   "pre_signed": 0.0027893777503549496,
+   "extra_sq_share": 0.13508293980485733
+  },
+  {
+   "protocol": "brain",
+   "bin": "0.2-0.4",
+   "n": 28881198,
+   "null_sum": -7007.23258382082,
+   "pre_sum": -23544.757755577564,
+   "null_sq": 16646.888448819518,
+   "pre_sq": 17274.29915358126,
+   "pixel_share": 0.4020569202951738,
+   "null_signed": -0.00024262264272489044,
+   "pre_signed": -0.0008152278778594145,
+   "extra_sq_share": 0.3948151540224331
+  },
+  {
+   "protocol": "brain",
+   "bin": "0.4-1.01",
+   "n": 22418271,
+   "null_sum": -70646.07483565807,
+   "pre_sum": -80780.31149153411,
+   "null_sq": 17425.535339716822,
+   "pre_sq": 17930.806039631367,
+   "pixel_share": 0.3120861190246543,
+   "null_signed": -0.003151272229497898,
+   "pre_signed": -0.0036033247832330207,
+   "extra_sq_share": 0.3179552527487373
+  },
+  {
+   "protocol": "knee-PD",
+   "bin": "0-0.05",
+   "n": 2684901,
+   "null_sum": 43347.20762386359,
+   "pre_sum": 53958.38683256041,
+   "null_sq": 1258.886278344784,
+   "pre_sq": 1538.8519015948405,
+   "pixel_share": 0.022616342883880584,
+   "null_signed": 0.016144806688910912,
+   "pre_signed": 0.020096974462954283,
+   "extra_sq_share": 0.2250676356628916
+  },
+  {
+   "protocol": "knee-PD",
+   "bin": "0.05-0.1",
+   "n": 10517700,
+   "null_sum": 87131.4578576982,
+   "pre_sum": 118390.23007191718,
+   "null_sq": 2260.12418362312,
+   "pre_sq": 3061.973862569779,
+   "pixel_share": 0.08859615663661,
+   "null_signed": 0.008284269170797626,
+   "pre_signed": 0.011256285126207933,
+   "extra_sq_share": 0.6446163257564759
+  },
+  {
+   "protocol": "knee-PD",
+   "bin": "0.1-0.2",
+   "n": 33300336,
+   "null_sum": 109527.00712703168,
+   "pre_sum": 181323.3047787547,
+   "null_sq": 7400.77872993052,
+   "pre_sq": 8067.618262782693,
+   "pixel_share": 0.2805063639681435,
+   "null_signed": 0.0032890661261505494,
+   "pre_signed": 0.00544508934620824,
+   "extra_sq_share": 0.5360800918459026
+  },
+  {
+   "protocol": "knee-PD",
+   "bin": "0.2-0.4",
+   "n": 42058014,
+   "null_sum": 38275.0467852056,
+   "pre_sum": 100766.38668847084,
+   "null_sq": 16073.226835876703,
+   "pre_sq": 16064.584616869688,
+   "pixel_share": 0.3542769232977491,
+   "null_signed": 0.000910053593714758,
+   "pre_signed": 0.0023958902740502876,
+   "extra_sq_share": -0.006947580835853308
+  },
+  {
+   "protocol": "knee-PD",
+   "bin": "0.4-1.01",
+   "n": 30154131,
+   "null_sum": -59307.558155462146,
+   "pre_sum": -31890.148632526398,
+   "null_sq": 15419.544972747564,
+   "pre_sq": 14923.450090259314,
+   "pixel_share": 0.25400421321361677,
+   "null_signed": -0.0019668137064026863,
+   "pre_signed": -0.0010575714694788054,
+   "extra_sq_share": -0.3988164724294167
+  },
+  {
+   "protocol": "knee-PDFS",
+   "bin": "0-0.05",
+   "n": 1915524,
+   "null_sum": 7351.161697899923,
+   "pre_sum": 8546.44589307066,
+   "null_sq": 169.7588846340368,
+   "pre_sq": 237.35852707010054,
+   "pixel_share": 0.015743129005448116,
+   "null_signed": 0.003837676634644057,
+   "pre_signed": 0.004461675182911131,
+   "extra_sq_share": 0.0030063018704834725
+  },
+  {
+   "protocol": "knee-PDFS",
+   "bin": "0.05-0.1",
+   "n": 6199218,
+   "null_sum": 65599.5713943243,
+   "pre_sum": 83687.83033915889,
+   "null_sq": 2057.2055873326026,
+   "pre_sq": 3052.981438530499,
+   "pixel_share": 0.05094955151013302,
+   "null_signed": 0.01058191071750087,
+   "pre_signed": 0.013499739860601594,
+   "extra_sq_share": 0.04428429938619691
+  },
+  {
+   "protocol": "knee-PDFS",
+   "bin": "0.1-0.2",
+   "n": 35258310,
+   "null_sum": 82413.19670283794,
+   "pre_sum": 79688.9366392307,
+   "null_sq": 14755.36902398616,
+   "pre_sq": 19140.459918908775,
+   "pixel_share": 0.2897776915580704,
+   "null_signed": 0.0023374119945861827,
+   "pre_signed": 0.002260146236142081,
+   "extra_sq_share": 0.19501444807366244
+  },
+  {
+   "protocol": "knee-PDFS",
+   "bin": "0.2-0.4",
+   "n": 61999191,
+   "null_sum": -570469.6385355145,
+   "pre_sum": -723171.7112375349,
+   "null_sq": 65521.73757465556,
+   "pre_sq": 79346.41413220763,
+   "pixel_share": 0.5095531364506097,
+   "null_signed": -0.009201243263569593,
+   "pre_signed": -0.011664212057824027,
+   "extra_sq_share": 0.6148131779410912
+  },
+  {
+   "protocol": "knee-PDFS",
+   "bin": "0.4-1.01",
+   "n": 16301409,
+   "null_sum": -268023.71052696556,
+   "pre_sum": -309006.4078042116,
+   "null_sq": 29347.778235126287,
+   "pre_sq": 32560.61485739425,
+   "pixel_share": 0.13397649147573873,
+   "null_signed": -0.016441751171752426,
+   "pre_signed": -0.018955809758789046,
+   "extra_sq_share": 0.14288177272856586
+  }
+ ]
+}
