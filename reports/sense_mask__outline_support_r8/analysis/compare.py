@@ -113,6 +113,13 @@ def criteria(table, summaries):
         'outline_minus_null_pdfs_ssim': pdfs_vs_null,
         'sampled_fraction': {name: [s['sampled_fraction_min'], s['sampled_fraction_max']] for name, s in summaries.items()},
         'eval_mask_deterministic': {name: s['eval_mask_deterministic'] for name, s in summaries.items()}}
+    invalid = validity['as_written_invalid_runs']
+    only_pdfs_ssim = validity['all_40_epochs'] and all(set(protocols) <= {'knee-PDFS'} for protocols in below.values())
+    if not invalid:
+        as_written = outcome
+    else:
+        as_written = (f'Invalid as written: {len(invalid)} of {len(epochs)} runs (controls included) have trainer SSIM < '
+                      f'{SSIM_BAR} on {sorted({p for protocols in below.values() for p in protocols})}')
     return {
         'M': {'readout': 'knee-PD outline_region - pre_region, trainer PSNR (dB)', 'bar': f'>= {M_BAR} in 3 of 3',
               'per_seed': m_seeds, 'mean': float(np.mean(list(m_seeds.values()))), 'met': m},
@@ -125,7 +132,9 @@ def criteria(table, summaries):
                          'bar': f'>= {COST_BAR}', 'means': means, 'met_bar': all(v >= COST_BAR for v in means.values())},
         'support_viable': {'readout': 'brain outline_region - null_region, mean of 3 seeds (dB)', 'bar': f'>= {VIABLE_BAR}',
                            'value': means['brain'], 'met': means['brain'] >= VIABLE_BAR},
-        'outcome': outcome, 'validity': validity}
+        'outcome_as_written': as_written,
+        'outcome_if_pdfs_ssim_waived': outcome if only_pdfs_ssim else None,
+        'outcome_from_psnr_criteria': outcome, 'validity': validity}
 
 
 def decompositions(scores, conditions, images, per_slice):

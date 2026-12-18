@@ -72,7 +72,8 @@ def plot_criteria():
     axes[0].set_xticks(range(len(PROTOCOLS)), PROTOCOLS)
     axes[0].set_ylabel('PSNR difference in metric mask (dB); dots = seeds')
     axes[0].legend(fontsize=8, loc='lower left')
-    axes[0].set_title(f'outcome: {criteria["outcome"]}; dotted: -0.05 dB; grey band: null seed spread', fontsize=9)
+    axes[0].set_title(f'PSNR criteria: {criteria["outcome_from_psnr_criteria"]} (valid only if the knee-PDFS SSIM clause is '
+                      f'waived; see criteria.json)\ndotted: -0.05 dB; grey band: null_region seed spread', fontsize=9)
     for index, protocol in enumerate(PROTOCOLS):
         for shift, (name, label, colour) in enumerate(pairs[:2]):
             mean = parts[name][protocol]['mean']
