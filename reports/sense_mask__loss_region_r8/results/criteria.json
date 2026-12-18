@@ -1,0 +1,30 @@
+{
+ "S1": {
+  "readout": "brain pre_region coil-image energy beyond the acquired extent (share)",
+  "bar": "< 0.01",
+  "per_seed": {
+   "42": 0.0012810064998526542,
+   "43": 0.008276363507621298,
+   "44": 0.00044303933776191566
+  },
+  "met": true
+ },
+ "S2": {
+  "readout": "brain (pre_region - null_region) - (pre_whole - null_whole), trainer PSNR (dB)",
+  "bar": ">= 2.0",
+  "per_seed": {
+   "42": 2.1685913432728086,
+   "43": 3.675610327917685,
+   "44": 3.323289906042671
+  },
+  "mean": 3.0558305257443883,
+  "met": true
+ },
+ "outcome": "pass",
+ "support_viable": {
+  "readout": "brain pre_region - null_region, trainer PSNR, mean of 3 seeds (dB)",
+  "bar": ">= -0.3",
+  "value": -0.30103111792530274,
+  "met": false
+ }
+}
