@@ -5,6 +5,9 @@ metric mask, so the two are not on one scale), validation PSNR / SSIM in the met
 (every 5 epochs), median gradient norms (total, reconstructor, sensitivity net, sampler; before clipping) and the share
 of steps whose non-sampler gradient norm exceeded the clip (grad_clip_norm = 1.0, so it was clipped).
 Per arm (results/grad_stats.json): the same gradient readouts over all steps.
+Per arm (results/run_checks.json): validity readouts as in the parked report: the number of flat-mask warm-up batches
+(train/flat_mask_batch = 1) and the last epoch (1-based) holding one, which must be <= 12; and the wall-clock training
+time (wandb _runtime, minutes).
 
 A mean taken inside the mask scales each pixel's gradient by about 1 / (mask share of the image) against the
 whole-image mean, so the region arms are expected to show larger gradient norms; this checks whether clipping then
@@ -37,11 +40,17 @@ def fetch(api, arm):
     val = pd.DataFrame(run.scan_history(keys=VAL_KEYS)).dropna()
     merged = per_epoch.merge(val, on='epoch', how='left')
     merged.insert(0, 'arm', arm)
+    flat = pd.DataFrame(run.scan_history(keys=['train/flat_mask_batch', '_step'])).dropna().sort_values('_step')
+    flat['epoch'] = ends.epoch.values[np.minimum(np.searchsorted(ends._step.values, flat._step.values), len(ends) - 1)]
+    flat_epochs = flat.epoch[flat['train/flat_mask_batch'] > 0]
+    checks = {'logged_batches': len(flat), 'flat_batches': int(len(flat_epochs)),
+              'last_flat_epoch_1based': int(flat_epochs.max()) + 1 if len(flat_epochs) else None,
+              'runtime_min': float(run.summary.get('_runtime', float('nan'))) / 60}
     summary = {'steps': len(steps), 'clipped_share': float(steps['grad/clipped'].mean()),
                'sampler_clipped_share': float(steps['grad/sampler_clipped'].mean()),
                **{f'{name.split("/")[1]}_median': float(steps[name].median()) for name in NORMS},
                **{f'{name.split("/")[1]}_p95': float(steps[name].quantile(0.95)) for name in NORMS}}
-    return merged, summary
+    return merged, summary, checks
 
 
 def main():
@@ -51,13 +60,14 @@ def main():
         return
     import wandb
     api = wandb.Api(timeout=60)
-    frames, summaries = [], {}
+    frames, summaries, checks = [], {}, {}
     for arm in ARMS:
-        frame, summaries[arm] = fetch(api, arm)
+        frame, summaries[arm], checks[arm] = fetch(api, arm)
         frames.append(frame)
-        print(arm, json.dumps({key: round(value, 4) for key, value in summaries[arm].items()}), flush=True)
+        print(arm, json.dumps({key: round(value, 4) for key, value in summaries[arm].items()}), checks[arm], flush=True)
     pd.concat(frames).to_csv(cache, index=False)
     (RESULTS / 'grad_stats.json').write_text(json.dumps(summaries, indent=1) + '\n')
+    (RESULTS / 'run_checks.json').write_text(json.dumps(checks, indent=1) + '\n')
 
 
 if __name__ == '__main__':
