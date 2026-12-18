@@ -12,14 +12,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH=/export/scratch/bkadota/envs/dl/bin:$PATH HDF5_USE_FILE_LOCKING=FALSE
-A=reports/sense_mask__outline_support_r8/analysis
-python -B $A/identity.py
-CUDA_VISIBLE_DEVICES=0 python -B $A/score_outline.py --device cuda:0
-CUDA_VISIBLE_DEVICES=0 python -B $A/score_outline.py --device cuda:0 --check-control pre_region_s42
-CUDA_VISIBLE_DEVICES=0 python -B $A/screen.py --device cuda:0
-CUDA_VISIBLE_DEVICES=0 python -B $A/train_screen.py --device cuda:0
-CUDA_VISIBLE_DEVICES=0 python -B $A/cg_screen.py --device cuda:0
-python -B $A/image_readouts.py
-python -B $A/curves.py
-python -B $A/compare.py
-python -B $A/figures.py
+python -B reports/sense_mask__outline_support_r8/analysis/identity.py
+CUDA_VISIBLE_DEVICES=0 python -B reports/sense_mask__outline_support_r8/analysis/score_outline.py --device cuda:0
+CUDA_VISIBLE_DEVICES=0 python -B reports/sense_mask__outline_support_r8/analysis/score_outline.py --device cuda:0 --check-control pre_region_s42
+CUDA_VISIBLE_DEVICES=0 python -B reports/sense_mask__outline_support_r8/analysis/screen.py --device cuda:0
+CUDA_VISIBLE_DEVICES=0 python -B reports/sense_mask__outline_support_r8/analysis/train_screen.py --device cuda:0
+CUDA_VISIBLE_DEVICES=0 python -B reports/sense_mask__outline_support_r8/analysis/cg_screen.py --device cuda:0
+python -B reports/sense_mask__outline_support_r8/analysis/image_readouts.py
+python -B reports/sense_mask__outline_support_r8/analysis/curves.py
+python -B reports/sense_mask__outline_support_r8/analysis/compare.py
+python -B reports/sense_mask__outline_support_r8/analysis/figures.py
