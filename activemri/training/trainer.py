@@ -45,7 +45,7 @@ from activemri.reconstructors.norms import replace_instance_norms
 from activemri.reconstructors.config import UNetReconConfig, CGSenseReconConfig, SDUMReconConfig, VarNetReconConfig
 from activemri.reconstructors.CG_Sense import CGSENSEReconstructor
 from activemri.reconstructors.UNet import LOUPEUNet
-from activemri.reconstructors.SensetivityModel_mc import SensetivityModel_mc
+from activemri.reconstructors.SensetivityModel_mc import OutlineRule, SensetivityModel_mc
 from activemri.reconstructors.VarNet import NormUnet, VarNet
 from activemri.reconstructors.sdum import SDUMRecon
 
@@ -1482,6 +1482,8 @@ def build_model(options: TrainConfig):
         fixed_input=options.fixed_input,
         recon_type=recon_cfg.recon_type,
         sense_mask_method=options.sense_mask_method,
+        sense_outline=OutlineRule(getattr(options, 'sense_outline_fraction', 0.05),
+                                  getattr(options, 'sense_outline_close', 8), getattr(options, 'sense_outline_dilate', 4)),
         with_recon=getattr(options, 'with_recon', False),
         with_gfactor=getattr(options, 'with_gfactor', False),
         gfactor_replicas=getattr(options, 'gfactor_replicas', 16),

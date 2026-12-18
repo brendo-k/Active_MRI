@@ -58,6 +58,9 @@ sampler:
   seqmri_input_scale: raw  # seqmri_2d: raw = the real and imaginary k-space over the ACS peak, as kscr3 read it (~1e-5 beyond the centre); signed_log = sign(v) log1p(|v| / 1e-6) / log1p(1e6) of each (fscr1)
   data_channels: [image, kspace]  # seq_adapt_2d: the measured-data channels the residual reads, image = RSS of the zero-filled coil images, kspace = log coil-RSS magnitude of the measured k-space; the others get the twin's fixed values ([image] is the multistep_adaptivity channel ablation)
   residual_checkpoint: true  # seq_adapt_2d: recompute the residual U-Net in backward instead of storing each step's activations (K=16 at batch 16 OOMs on 48 GB without it); the gradients are the same
+  sense_outline_fraction: 0.05  # sense_mask_method=pre_outline: threshold of the 10x10-centre RSS, then close (px), fill holes, largest component, dilate (px); reports/sense_mask__outline_support_r8
+  sense_outline_close: 8
+  sense_outline_dilate: 4
   sense_mask_method: null  # body multiply on the sensitivity maps: null = none | pre_network = hard zero outside the RSS of the 10x10 centre | post_network = outside the RSS of the U-Net output. null beat pre_network by 1.26 dB PSNR_Masked (1 seed, 12-cascade VarNet, R=8): reports/sense_mask_varnet/report.md
   sampler_type: conv_2d  # conv_2d | conv_1d | loupe_2d | loupe_1d | caipi_2d | poisson_2d | autosamp_2d | mnet_2d | seq_adapt_2d | seqmri_2d (SeqMRI's sampler and loop; width and depth from chans and depth)
   slope: 10

@@ -16,7 +16,7 @@ from torch import nn
 
 from activemri.physics.echo_train import EchoTrainSimulator, slice_noise_seed
 from activemri.reconstructors.CG_Sense import compute_gfactor
-from activemri.reconstructors.SensetivityModel_mc import SensetivityModel_mc
+from activemri.reconstructors.SensetivityModel_mc import OutlineRule, SensetivityModel_mc
 from activemri.samplers.fixed_mask import FileMaskPolicy
 from activemri.samplers.ppo import PPOMaskPolicy
 from activemri.samplers.sampler import Sampler, is_line_constrained
@@ -75,6 +75,7 @@ class SequentialSampling(nn.Module):
             recon_type='unet',
             sense_tikhonov_weight=0.0,
             sense_mask_method='pre_network',
+            sense_outline=OutlineRule(),
             with_recon=False,
             with_gfactor=False,
             gfactor_replicas=16,
@@ -264,7 +265,7 @@ class SequentialSampling(nn.Module):
         # sampler start from the same sensitivity net.
         self.sensetivity_net = SensetivityModel_mc(
             2, 2, 8, conv_after_upsample=sens_conv_after_upsample, upsample_method=sens_upsample_method,
-            resolution=sens_resolution, precision=sens_precision)
+            resolution=sens_resolution, precision=sens_precision, outline_rule=sense_outline)
 
         self.sampler = Sampler(
             sampler_type=sampler_type,
