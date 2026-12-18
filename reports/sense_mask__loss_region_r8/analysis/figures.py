@@ -48,6 +48,10 @@ def plot_curves():
     plt.close(fig)
 
 
+def gamma(image, vmax):
+    return np.sqrt(np.clip(image / vmax, 0, 1))
+
+
 def median_slice(diff, frame, condition, exclude=()):
     chosen = frame[(frame.condition == condition) & ~frame.fname.isin(exclude)].index
     ordered = diff[chosen].sort_values()
@@ -78,16 +82,16 @@ def plot_recons(seed=42):
         support = reference['pre_support'][index]
         vmax = np.percentile(target[metric], 99.5)
         top, bottom = axes[2 * block], axes[2 * block + 1]
-        top[0].imshow(target, cmap='gray', vmin=0, vmax=vmax)
-        top[0].set_title(f'{title}\n{key.replace("file_brain_", "").replace("file_", "")}\ntarget (fully sampled RSS)',
-                         fontsize=8)
+        top[0].imshow(gamma(target, vmax), cmap='gray', vmin=0, vmax=1)
+        top[0].set_title(f'{title}\n{key.replace("file_brain_", "").replace("file_", "")}\n'
+                         'target (fully sampled RSS); top rows: sqrt display, shows background', fontsize=8)
         bottom[0].imshow(support.astype(float) + metric, cmap='gray', vmin=0, vmax=2)
         bottom[0].set_title('white: pre support; grey: metric mask only', fontsize=8)
         for column, cell in enumerate(CELLS, start=1):
             output = outputs[cell][index].astype(float)
             psnr = scores[cell].trainer_psnr[key]
-            top[column].imshow(output, cmap='gray', vmin=0, vmax=vmax / 8)
-            top[column].set_title(f'{LABELS[cell]}\n{psnr:.1f} dB in metric mask; window x8 (shows background)',
+            top[column].imshow(gamma(output, vmax), cmap='gray', vmin=0, vmax=1)
+            top[column].set_title(f'{LABELS[cell]}\n{psnr:.1f} dB in metric mask',
                                   fontsize=8)
             bottom[column].imshow(np.abs(output - target) * metric, cmap='gray', vmin=0, vmax=vmax / 4)
             bottom[column].set_title(f'|error| in metric mask (x4): {cell}', fontsize=8)
