@@ -19,11 +19,11 @@ from torch.nn import functional as F
 
 
 def fft2(data):
-    return torch.view_as_real(torch.fft.fft2(torch.view_as_complex(data.contiguous()), dim=(-3, -2)))
+    return torch.view_as_real(torch.fft.fft2(torch.view_as_complex(data.contiguous()), dim=(-2, -1)))
 
 
 def ifft2(data):
-    return torch.view_as_real(torch.fft.ifft2(torch.view_as_complex(data.contiguous()), dim=(-3, -2)))
+    return torch.view_as_real(torch.fft.ifft2(torch.view_as_complex(data.contiguous()), dim=(-2, -1)))
 
 
 def fftshift(x, dim):
