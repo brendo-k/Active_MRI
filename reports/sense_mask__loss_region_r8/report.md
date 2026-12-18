@@ -31,7 +31,7 @@
 | Outcome | Pass = S1 and S2 | S1 met, S2 met | **Pass** |
 | Support viable | Pass and brain `pre_region − null_region` (trainer region, mean of 3 seeds) ≥ −0.3 dB | **−0.301 dB** (−0.285 / −0.377 / −0.241) | **not met**, by 0.001 dB |
 | Reuse condition | whole-loss code bit-identical to the code before the change | 0 of 482 weight tensors differ, same val loss, old code reproducible (`results/identity.json`) | **met**: the parked runs serve as the whole-loss arms |
-| Invalid-run checks | crash; pooled SSIM < 0.80; sampled fraction ≠ 0.125; eval mask not deterministic; flat batches after epoch 12 | all 6 new runs reached epoch 40; pooled SSIM 0.849–0.858; fraction 0.125 (min = max); deterministic; last flat batch in epoch 10–11 | **all valid** |
+| Validity checks (carried over from the parked proposal; not frozen here) | crash; pooled SSIM < 0.80; sampled fraction ≠ 0.125; eval mask not deterministic; flat batches after epoch 12 | all 6 new runs reached epoch 40; pooled SSIM 0.849–0.858; fraction 0.125 (min = max); deterministic; last flat batch in epoch 10–11 | **all valid** |
 
 The support-viable miss (0.001 dB) is about 1% of the brain `null` seed spread (0.09 dB). It is reported as not met
 because that is the frozen rule. Also, the bar was set against a `null_whole` control, and the region loss itself
@@ -81,7 +81,8 @@ warm-up (0.25 of batches, falling to 0 by epoch 12), sampler lr 1e-3, VarNet lr 
 slice, built from its Gaussian-apodized fully sampled k-space (`activemri/utils/metric_mask.py`). The whole-loss arms
 were trained at `5f8ff1d` on the parked branch; the region arms at `0270e32` from a clean detached snapshot, on
 GPUs 0–1, 3 runs per GPU in sequence. Full-val numbers are the trainer's pooled metric over all 1,938 val slices
-(`results/<run>_summary.json`; whole arms from the parked report). Train time is wandb's runtime.
+(`results/<run>_summary.json`; whole arms from the parked report). Train time is wandb's `_runtime` for all 12 runs
+(`results/run_checks.json`); the parked report's times for the whole arms (33.5–34.6 min) use a different measure.
 
 ## Methods
 
