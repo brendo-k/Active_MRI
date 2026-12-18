@@ -1,0 +1,66 @@
+{
+  "epochs": {
+    "new_region": 1,
+    "new_whole": 1,
+    "old_a": 1,
+    "old_b": 1
+  },
+  "pairs": {
+    "old_a_vs_old_b": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "max_abs_weight_diff": 0.0,
+      "first_differing": [],
+      "val_loss": [
+        0.1813958540558815,
+        0.1813958540558815
+      ],
+      "val_loss_equal": true
+    },
+    "old_a_vs_new_whole": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "max_abs_weight_diff": 0.0,
+      "first_differing": [],
+      "val_loss": [
+        0.1813958540558815,
+        0.1813958540558815
+      ],
+      "val_loss_equal": true
+    },
+    "old_b_vs_new_whole": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "max_abs_weight_diff": 0.0,
+      "first_differing": [],
+      "val_loss": [
+        0.1813958540558815,
+        0.1813958540558815
+      ],
+      "val_loss_equal": true
+    },
+    "old_a_vs_new_region": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.005626492202281952,
+      "first_differing": [
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.0.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.1.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.1.bias",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.4.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.5.weight"
+      ],
+      "val_loss": [
+        0.1813958540558815,
+        0.19056821882724762
+      ],
+      "val_loss_equal": false
+    }
+  },
+  "verdict": {
+    "old_code_reproducible": true,
+    "whole_loss_bit_identical_to_old_code": true,
+    "region_loss_changes_training": true,
+    "reuse_condition_met": true
+  }
+}

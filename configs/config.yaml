@@ -34,6 +34,7 @@ training:
 
 loss:
   loss_type: l1
+  loss_region: whole  # whole = L1 over every pixel | metric = mean L1 inside each slice's metric mask (activemri/utils/metric_mask.py), the region PSNR/SSIM are scored in; l1 only
   uncertainty_loss: false
   uncertainty_weight: 0.0
   anatomy_weight: 0.0

@@ -43,6 +43,12 @@ def reinforce_group_size(batch_size, configured):
     return min(configured or batch_size, batch_size)
 
 
+def masked_l1(pred, target, mask):
+    """Mean |pred - target| over the pixels where `mask` is set, pooled over the batch (sum of |error| x mask / sum of mask)."""
+    weight = mask.to(pred.dtype).expand_as(pred)
+    return ((pred - target).abs() * weight).sum() / weight.sum().clamp(min=1)
+
+
 class SequentialSampling(nn.Module):
     """Sequential MRI sampling and reconstruction model.
 
@@ -1061,6 +1067,9 @@ class SequentialSampling(nn.Module):
 
         self_supervised = 'holdout_mask' in target_dict
         per_example_ssdu = None
+        loss_mask = target_dict.get('loss_mask')
+        if loss_mask is not None and (self_supervised or loss_type != 'l1'):
+            raise ValueError("a loss restricted to the metric mask is implemented for the supervised l1 loss only")
 
         # Uncertainty loss (NLL)
         nll_loss = torch.tensor(0.0, device=pred.device)
@@ -1075,6 +1084,9 @@ class SequentialSampling(nn.Module):
             per_example_ssdu = self.ssdu_loss(pred_dict, target_dict)
             reconstruction_loss = per_example_ssdu.mean()
             zero_loss = torch.tensor(0.0, device=pred.device)
+        elif loss_type == 'l1' and loss_mask is not None:
+            reconstruction_loss = masked_l1(pred, target, loss_mask)
+            zero_loss = zero_filled_baseline(lambda image: masked_l1(image, target, loss_mask))
         elif loss_type == 'l1':
             reconstruction_loss = F.l1_loss(pred, target, size_average=True)
             zero_loss = zero_filled_baseline(lambda image: F.l1_loss(image, target, size_average=True))

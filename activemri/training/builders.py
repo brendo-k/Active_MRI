@@ -58,6 +58,7 @@ def build_train_config(cfg: DictConfig) -> TrainConfig:
         fused_adam=cfg.training.get('fused_adam', False),
         visualize_every=cfg.training.get('visualize_every', 1),
         loss_type=cfg.loss.loss_type,
+        loss_region=cfg.loss.get('loss_region', 'whole'),
         uncertainty_loss=cfg.loss.uncertainty_loss,
         uncertainty_weight=cfg.loss.uncertainty_weight,
         anatomy_weight=cfg.loss.get('anatomy_weight', 0.0),
