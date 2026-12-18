@@ -12,6 +12,7 @@ import torch
 import torch.utils.data
 
 from activemri.datasets.sense_cache import SenseCache, cache_signature
+from activemri.utils.rotation import rotate_kspace, slice_angle, slice_seed
 
 ifft_2d_img = lambda x, dim=(-1, -2): np.fft.fftshift(
     np.fft.ifft2(np.fft.ifftshift(x, axes=dim), axes=dim, norm='ortho'), axes=dim
@@ -91,11 +92,25 @@ class FastMRIDataset(torch.utils.data.Dataset):
         slice_ids: Optional[Sequence[int]] = None,
         sense_cache=None,
         readout_crop: bool = False,
+        rotation_max_deg: Optional[float] = None,
+        rotation_angle_deg: Optional[float] = None,
     ):
         """`readout_crop` removes the readout oversampling by an image crop (`crop_readout_oversampling`) for every
-        anatomy, instead of decimating the longer axis of non-knee k-space by 2; precomputed 'sense' maps are then not loaded."""
+        anatomy, instead of decimating the longer axis of non-knee k-space by 2; precomputed 'sense' maps are then not loaded.
+
+        `rotation_max_deg` turns every slice in-plane by its own fixed angle, uniform in [-rotation_max_deg,
+        rotation_max_deg] (`activemri.utils.rotation`: rotated-in image corners get the slice's own noise, and k-space
+        outside the angle-independent fixed region is zeroed);
+        `rotation_angle_deg` turns every slice by that one angle instead (probes, the 0-degree readout). ESPIRiT maps
+        are not rotated, so either needs `readout_crop` and no sense cache."""
+        if rotation_angle_deg is not None and rotation_max_deg is None:
+            raise ValueError('rotation_angle_deg needs rotation_max_deg (it sets the fixed k-space region)')
+        if rotation_max_deg is not None and (not readout_crop or sense_cache is not None):
+            raise ValueError('rotation needs readout_crop=True and no sense cache (maps are not rotated)')
         self.root = pathlib.Path(root)
         self.readout_crop = readout_crop
+        self.rotation_max_deg = rotation_max_deg
+        self.rotation_angle_deg = rotation_angle_deg
         self.sense_cache = sense_cache
         self.sense_signature = cache_signature(anatomy, image_shape, num_coils) if sense_cache is not None else None
         self.anatomy = anatomy
@@ -248,6 +263,11 @@ class FastMRIDataset(torch.utils.data.Dataset):
         center_k = self._get_center_kspace(kspace)
         norm_factor = np.max(rss(ifft_2d_img(center_k.numpy())))
         kspace = kspace / norm_factor
+        rotation_deg = None
+        if self.rotation_max_deg is not None:
+            rotation_deg = (self.rotation_angle_deg if self.rotation_angle_deg is not None
+                            else slice_angle(fname.name, slice_id, self.rotation_max_deg))
+            kspace = rotate_kspace(kspace, rotation_deg, self.rotation_max_deg, seed=slice_seed(fname.name, slice_id))
 
         target = torch.from_numpy(rss(ifft_2d_img(kspace.numpy()))).float()
         kspace = torch.view_as_real(kspace)
@@ -262,6 +282,8 @@ class FastMRIDataset(torch.utils.data.Dataset):
             'slice_id': slice_id,
             'espirit_maps': espirit_maps,  # [C, H, W] complex or None
         }
+        if rotation_deg is not None:
+            sample['rotation_deg'] = float(rotation_deg)
 
         if self.sense_cache is not None:
             sample['sense_maps'] = self.sense_cache.load(self.anatomy, fname, slice_id, self.sense_signature)
@@ -865,6 +887,8 @@ def build_manifest_dataloaders(
     val_half: str = 'all',
     train_slice_stride: int = 1,
     exclude_files: Collection[str] = (),
+    rotation_max_deg: Optional[float] = None,
+    rotation_angle_deg: Optional[float] = None,
 ) -> Tuple[torch.utils.data.DataLoader, torch.utils.data.DataLoader]:
     """Train and val loaders over the raw h5 volumes a subset manifest lists (scripts/data/select_fastmri_subset.py).
 
@@ -878,7 +902,8 @@ def build_manifest_dataloaders(
     override the val side alone (`_manifest_split_rows`). `val_half` then keeps one fixed half of each condition's val
     volumes (`_val_half_rows`). `train_slice_stride` keeps every n-th of each train volume's slices that pass the
     energy filter (`_every_nth_slice`); val keeps all of them. `exclude_files` (manifest `file` names) are dropped
-    after every other selection, so the remaining volumes are the same as without it.
+    after every other selection, so the remaining volumes are the same as without it. `rotation_max_deg` /
+    `rotation_angle_deg` rotate train and val slices alike (see `FastMRIDataset`).
     """
     import csv
     with open(REPO_ROOT / pathlib.Path(manifest).expanduser()) as f:
@@ -901,7 +926,8 @@ def build_manifest_dataloaders(
         val_rows = [row for row in val_rows if row['file'] not in exclude_files]
         print(f"exclude_files: dropped {len(dropped)} volumes {dropped}")
     dataset_kwargs = dict(image_shape=image_shape, transform=transform, num_coils=num_coils,
-                          min_energy_fraction=min_energy_fraction, readout_crop=True)
+                          min_energy_fraction=min_energy_fraction, readout_crop=True,
+                          rotation_max_deg=rotation_max_deg, rotation_angle_deg=rotation_angle_deg)
     return _dataloaders(_manifest_datasets(train_rows, roots, 'train', slice_stride=train_slice_stride, **dataset_kwargs),
                         _manifest_datasets(val_rows, roots, 'val', **dataset_kwargs),
                         batch_size, num_workers, shuffle_seed)

@@ -27,4 +27,6 @@ val_anatomies: []  # validate on these anatomies only (val loss, best_model.pt);
 val_limit_volumes: null  # fraction of each val condition; null = limit_volumes. Pin it to keep one val set across data sizes
 val_half: all  # all, or one fixed half of each condition's val volumes: dev (iterate) or holdout (confirm)
 train_slice_stride: 1  # keep every n-th of each train volume's slices after the energy filter (5 = 20%); val keeps all
+rotation_max_deg: null  # rotate every train and val slice by its own fixed angle, uniform in ±this, degrees (activemri/utils/rotation.py)
+rotation_angle_deg: null  # rotate every slice by this one angle instead (probes); needs rotation_max_deg
 condition_classes: []  # per-sample conditioning labels, e.g. [brain, knee-PD, knee-PDFS]; empty = use anatomy

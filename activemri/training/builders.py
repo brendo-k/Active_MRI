@@ -236,6 +236,8 @@ def build_manifest_loaders(cfg: DictConfig, image_shape: list, shuffle_seed=None
         val_limit_volumes=cfg.datasets.get('val_limit_volumes', None),
         val_half=cfg.datasets.get('val_half', 'all'),
         train_slice_stride=cfg.datasets.get('train_slice_stride', 1),
+        rotation_max_deg=cfg.datasets.get('rotation_max_deg', None),
+        rotation_angle_deg=cfg.datasets.get('rotation_angle_deg', None),
     )
 
 

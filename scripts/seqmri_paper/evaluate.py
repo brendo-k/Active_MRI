@@ -10,9 +10,11 @@ max, full image; NMSE), one draw per slice (LOUPE draws per slice, as the origin
 <out>/<name>.npz (per slice + three example slices at the 25/50/75th SSIM percentile with target, recon and per-step
 masks) and <out>/<name>.json (means).
 
-ceiling: an upright-trained LOUPE on the tilted test split, its probability map either left as is or turned by each
-slice's own angle (the same scipy.ndimage.rotate about the array centre as the data, bilinear, centre square kept at 0).
-Both use the same uniform thresholds per slice, turned with the map in the turned condition. Paired per-slice metrics.
+ceiling: an upright-trained LOUPE on the tilted test split, its probability map left as is (fixed), turned by each
+slice's own angle θ (aligned: the same scipy.ndimage.rotate about the array centre as the data, bilinear, centre square
+kept at 0) or by -θ (anti: the same blur and size of turn, misaligned). All three use the same unturned uniform
+thresholds per slice (turning thresholds by nearest neighbour would duplicate values and clump draws). Paired per-slice
+metrics; aligned - fixed is the ceiling for this reconstructor, aligned - anti isolates the alignment.
 
 probe: w, how far each step's sampling density turns with the slice. Every test slice is scored upright and turned by
 each angle in ANGLES, with its per-step thresholds turned by the same angle (nearest neighbour), so an exactly
@@ -157,27 +159,34 @@ def ceiling(args):
     ds = dataset(args, 'paper')
     base = model.prob_map().detach()
     centre = corner_square(model.shape, model.preselect_num).numpy()
+    conditions = {'fixed': 0, 'aligned': 1, 'anti': -1}
     rows = []
     for i in select(ds, args.limit):
         kspace, target, _ = ds[i]
         angle = ds.meta(i)[2]
-        turned = turn_map(base[0, :, :, 0].cpu().numpy(), angle, order=1)
-        turned[centre] = 0
-        turned_map = torch.as_tensor(turned, dtype=base.dtype, device=args.device)[None, :, :, None]
         metrics = []
-        for prob, u_angle in ((base, 0.0), (turned_map, angle)):
-            recon, _, _ = rollout(model, kspace[None].to(args.device), thresholds(i, 1, u_angle), prob)
-            metrics += paper_metrics(target[0].numpy(), recon.cpu().numpy())
-        rows.append((*ds.meta(i), *metrics))
-    files, slices, angles, s0, p0, n0, s1, p1, n1 = map(np.array, zip(*rows))
+        for sign in conditions.values():
+            turned = turn_map(base[0, :, :, 0].cpu().numpy(), sign * angle, order=1)
+            turned[centre] = 0
+            prob = torch.as_tensor(turned, dtype=base.dtype, device=args.device)[None, :, :, None]
+            recon, _, _ = rollout(model, kspace[None].to(args.device), thresholds(i, 1), prob)
+            metrics.append(paper_metrics(target[0].numpy(), recon.cpu().numpy()))
+        rows.append((ds.meta(i), np.array(metrics)))
+    files = np.array([m[0] for m, _ in rows])
+    values = np.stack([v for _, v in rows])  # slices x conditions x (ssim, psnr, nmse)
     name = args.name or f'{Path(args.run).name}_ceiling'
     args.out.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.out / f'{name}.npz', files=files, slices=slices, angles=angles, ssim_fixed=s0,
-                        psnr_fixed=p0, nmse_fixed=n0, ssim_turned=s1, psnr_turned=p1, nmse_turned=n1)
-    summary = {'run': str(args.run), 'epoch': state['epoch'], 'slices': len(rows),
-               'ssim_x100_fixed': 100 * float(s0.mean()), 'ssim_x100_turned': 100 * float(s1.mean()),
-               'psnr_db_fixed': float(p0.mean()), 'psnr_db_turned': float(p1.mean()),
-               'ssim_x100_gain': 100 * float((s1 - s0).mean()), 'psnr_db_gain': float((p1 - p0).mean())}
+    arrays = {f'{metric}_{cond}': values[:, c, m] for c, cond in enumerate(conditions)
+              for m, metric in enumerate(('ssim', 'psnr', 'nmse'))}
+    np.savez_compressed(args.out / f'{name}.npz', files=files, slices=np.array([m[0][1] for m in rows]),
+                        angles=np.array([m[0][2] for m in rows]), **arrays)
+    summary = {'run': str(args.run), 'epoch': state['epoch'], 'slices': len(rows)}
+    for m, metric in enumerate(('ssim', 'psnr')):
+        scale = 100 if metric == 'ssim' else 1
+        summary[metric] = {cond: scale * float(values[:, c, m].mean()) for c, cond in enumerate(conditions)}
+        for a, b in (('aligned', 'fixed'), ('aligned', 'anti'), ('anti', 'fixed')):
+            ia, ib = list(conditions).index(a), list(conditions).index(b)
+            summary[metric][f'{a}-{b}'] = scale * float((values[:, ia, m] - values[:, ib, m]).mean())
     (args.out / f'{name}.json').write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary))
 

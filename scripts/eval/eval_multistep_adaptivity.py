@@ -88,6 +88,12 @@ def parse_args():
     scoring.add_argument('--chunk', type=int, default=8)
     scoring.add_argument('--workers', type=int, default=4)
     scoring.add_argument('--limit', type=int, default=None, help='N evenly spaced val slices only (smoke tests)')
+    scoring.add_argument('--rotation-max-deg', type=float, default=None,
+                         help="rotate each val slice by its fixed angle in ±this (activemri.utils.rotation), "
+                              "replacing the run's own datasets.rotation_max_deg")
+    scoring.add_argument('--rotation-angle', type=float, default=None,
+                         help='rotate every val slice by this one angle instead (needs a rotation_max_deg, from the '
+                              'run or --rotation-max-deg, which sets the fixed k-space region)')
     scoring.add_argument('--no-swap', action='store_true', help='skip the trajectory swap cost')
     scoring.add_argument('--no-sensitivity', action='store_true', help='skip the per-step data-swap sensitivity')
     scoring.add_argument('--figures', type=int, default=len(FIGURE_VOLUME_QUANTILES),
@@ -182,6 +188,10 @@ def datasets_config(run, args):
     cfg.datasets.num_workers = args.workers
     if args.val_half is not None:
         cfg.datasets.val_half = args.val_half
+    if getattr(args, 'rotation_max_deg', None) is not None:
+        cfg.datasets.rotation_max_deg = args.rotation_max_deg
+    if getattr(args, 'rotation_angle', None) is not None:
+        cfg.datasets.rotation_angle_deg = args.rotation_angle
     for spec in getattr(args, 'data_root', []):
         source, _, root = spec.partition('=')
         if not (source and root):
@@ -512,6 +522,8 @@ def score(args):
             'sampler_type', 'num_step', 'data_blind', 'accelerations', 'budget_over', 'seed', 'residual_chans',
             'residual_depth', 'residual_limit', 'residual_lr', 'anatomy_conditioning', 'loss_type')},
         'draw_seeds': list(args.draw_seeds), 'slices': {'count': len(indices), 'hash': slices_hash(meta, indices)},
+        'rotation': {key: datasets_config(args.run, args).datasets.get(key, None)
+                     for key in ('rotation_max_deg', 'rotation_angle_deg')},
         **summary,
     }
     args.out.mkdir(parents=True, exist_ok=True)
