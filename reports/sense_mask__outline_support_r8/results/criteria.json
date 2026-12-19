@@ -1,0 +1,216 @@
+{
+ "M": {
+  "readout": "knee-PD outline_region - pre_region, trainer PSNR (dB)",
+  "bar": ">= 0.5 in 3 of 3",
+  "per_seed": {
+   "42": 1.029540400625514,
+   "43": 1.2641698743755043,
+   "44": 0.9166651693176959
+  },
+  "mean": 1.0701251481062382,
+  "met": true
+ },
+ "Pass_brain": {
+  "readout": "brain outline_region - null_region (dB)",
+  "bar": ">= 0.1 in 3 of 3",
+  "per_seed": {
+   "42": -0.16362235644632506,
+   "43": -0.1344281976873205,
+   "44": -0.15750406123390093
+  },
+  "met": false
+ },
+ "Pass_knee": {
+  "readout": "knee outline_region - null_region, mean of 3 seeds (dB)",
+  "bar": ">= -0.05",
+  "knee-PD": -0.1908603534065539,
+  "knee-PDFS": -0.3303642099553888,
+  "met": false
+ },
+ "Cost_removed": {
+  "readout": "outline_region - null_region, mean of 3 seeds, every protocol (dB)",
+  "bar": ">= -0.05",
+  "means": {
+   "brain": -0.15185153845584884,
+   "knee-PD": -0.1908603534065539,
+   "knee-PDFS": -0.3303642099553888
+  },
+  "met_bar": false
+ },
+ "support_viable": {
+  "readout": "brain outline_region - null_region, mean of 3 seeds (dB)",
+  "bar": ">= -0.3",
+  "value": -0.15185153845584884,
+  "met": true
+ },
+ "outcome_as_written": "Invalid as written: 9 of 9 runs (controls included) have trainer SSIM < 0.8 on ['knee-PDFS']",
+ "outcome_if_pdfs_ssim_waived": "Improved, not viable",
+ "outcome_from_psnr_criteria": "Improved, not viable",
+ "validity": {
+  "epochs": {
+   "null_region_s42": 40,
+   "null_region_s43": 40,
+   "null_region_s44": 40,
+   "pre_region_s42": 40,
+   "pre_region_s43": 40,
+   "pre_region_s44": 40,
+   "outline_region_s42": 40,
+   "outline_region_s43": 40,
+   "outline_region_s44": 40
+  },
+  "all_40_epochs": true,
+  "ssim_trainer_by_protocol": {
+   "null_region_s42": {
+    "brain": 0.8802515611926808,
+    "knee-PD": 0.9114193157330053,
+    "knee-PDFS": 0.7811376862159286
+   },
+   "null_region_s43": {
+    "brain": 0.8809171136737536,
+    "knee-PD": 0.9116408371825141,
+    "knee-PDFS": 0.7815983876509578
+   },
+   "null_region_s44": {
+    "brain": 0.8804992215039581,
+    "knee-PD": 0.9105190684831768,
+    "knee-PDFS": 0.7808858564540597
+   },
+   "pre_region_s42": {
+    "brain": 0.8779062759938324,
+    "knee-PD": 0.8992683999803495,
+    "knee-PDFS": 0.7711366765211132
+   },
+   "pre_region_s43": {
+    "brain": 0.8770840534734563,
+    "knee-PD": 0.8992062561484127,
+    "knee-PDFS": 0.7706202094308612
+   },
+   "pre_region_s44": {
+    "brain": 0.877622701819902,
+    "knee-PD": 0.8990372326260464,
+    "knee-PDFS": 0.7707359392946058
+   },
+   "outline_region_s42": {
+    "brain": 0.8789936046895505,
+    "knee-PD": 0.9100312234646106,
+    "knee-PDFS": 0.7793014689465877
+   },
+   "outline_region_s43": {
+    "brain": 0.8793571299260609,
+    "knee-PD": 0.9112159659535747,
+    "knee-PDFS": 0.7801403509249979
+   },
+   "outline_region_s44": {
+    "brain": 0.8785058889475468,
+    "knee-PD": 0.9093946897399222,
+    "knee-PDFS": 0.7793818090391909
+   }
+  },
+  "protocols_below_0.80": {
+   "null_region_s42": [
+    "knee-PDFS"
+   ],
+   "null_region_s43": [
+    "knee-PDFS"
+   ],
+   "null_region_s44": [
+    "knee-PDFS"
+   ],
+   "pre_region_s42": [
+    "knee-PDFS"
+   ],
+   "pre_region_s43": [
+    "knee-PDFS"
+   ],
+   "pre_region_s44": [
+    "knee-PDFS"
+   ],
+   "outline_region_s42": [
+    "knee-PDFS"
+   ],
+   "outline_region_s43": [
+    "knee-PDFS"
+   ],
+   "outline_region_s44": [
+    "knee-PDFS"
+   ]
+  },
+  "as_written_invalid_runs": [
+   "null_region_s42",
+   "null_region_s43",
+   "null_region_s44",
+   "outline_region_s42",
+   "outline_region_s43",
+   "outline_region_s44",
+   "pre_region_s42",
+   "pre_region_s43",
+   "pre_region_s44"
+  ],
+  "pooled_ssim_masked": {
+   "null_region_s42": 0.8573210835456848,
+   "null_region_s43": 0.8577626943588257,
+   "null_region_s44": 0.8569999933242798,
+   "pre_region_s42": 0.8489634394645691,
+   "pre_region_s43": 0.8485093116760254,
+   "pre_region_s44": 0.8486581444740295,
+   "outline_region_s42": 0.8558210134506226,
+   "outline_region_s43": 0.8566315770149231,
+   "outline_region_s44": 0.8554750680923462
+  },
+  "pooled_all_at_least_0.80": true,
+  "outline_minus_null_pdfs_ssim": {
+   "42": -0.0018362172693409118,
+   "43": -0.0014580367259598992,
+   "44": -0.0015040474148688698
+  },
+  "sampled_fraction": {
+   "null_region_s42": [
+    0.125,
+    0.125
+   ],
+   "null_region_s43": [
+    0.125,
+    0.125
+   ],
+   "null_region_s44": [
+    0.125,
+    0.125
+   ],
+   "pre_region_s42": [
+    0.125,
+    0.125
+   ],
+   "pre_region_s43": [
+    0.125,
+    0.125
+   ],
+   "pre_region_s44": [
+    0.125,
+    0.125
+   ],
+   "outline_region_s42": [
+    0.125,
+    0.125
+   ],
+   "outline_region_s43": [
+    0.125,
+    0.125
+   ],
+   "outline_region_s44": [
+    0.125,
+    0.125
+   ]
+  },
+  "eval_mask_deterministic": {
+   "null_region_s42": true,
+   "null_region_s43": true,
+   "null_region_s44": true,
+   "pre_region_s42": true,
+   "pre_region_s43": true,
+   "pre_region_s44": true,
+   "outline_region_s42": true,
+   "outline_region_s43": true,
+   "outline_region_s44": true
+  }
+ }
+}
