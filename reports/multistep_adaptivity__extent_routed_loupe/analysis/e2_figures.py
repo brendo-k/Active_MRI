@@ -133,11 +133,12 @@ def plot_maps(runs, out, route1_columns):
             axes[row, 3].plot(values.mean(axis=0), color=colour, linewidth=1, label=title.split(': ')[1])
         figure.colorbar(image, ax=axes[row, 2], fraction=0.046, label='p(k)')
         axes[row, 3].axvline(GRID_CENTRE, color='cyan', linewidth=0.8, label='centre column 160')
-        for edge in route1_columns:
-            axes[row, 3].axvline(edge, color='grey', linestyle='--', linewidth=0.8)
+        for index, edge in enumerate(route1_columns):
+            axes[row, 3].axvline(edge, color='grey', linestyle='--', linewidth=0.8,
+                                 label='route 1 acquired columns' if index == 0 else None)
         axes[row, 3].set_xlabel('phase-encode column (kx)')
         axes[row, 3].set_ylabel('mean p(k) over rows')
-        axes[row, 3].set_title(f'seed {seed}: column profiles (dashed: route 1 acquired columns)', fontsize=9)
+        axes[row, 3].set_title(f'seed {seed}: column profiles', fontsize=9)
         axes[row, 3].legend(fontsize=7)
     figure.tight_layout()
     figure.savefig(out / 'figures' / 'maps.png', dpi=90)
