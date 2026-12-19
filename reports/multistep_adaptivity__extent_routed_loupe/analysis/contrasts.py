@@ -5,7 +5,9 @@ Every readout is PSNR in dB inside the trainer's apodized metric mask, per slice
 paired across runs on the same slices and draws. A stratum's number is the slice-weighted mean with a 95% CI from
 resampling whole volumes (10,000 draws, `cluster_bootstrap`). The route stratum is each volume's extent route from the
 route census (`route1` = 198 acquired columns x 320 rows, the Aera 198-line 640-readout protocol; `other` = the rest);
-scanner, field, coils and readout come from the manifest.
+scanner, field, coils and readout come from the manifest, and grid fill (the fraction of the 320 x 320 grid with acquired
+k-space, configs/datasets/fastmri_local_v1/flair_strata.csv) in three bins chosen after seeing the data: < 0.55,
+0.55-0.65 (holds route 1 at 0.62) and >= 0.65 (224-256 lines with a 640 readout).
 
     python reports/multistep_adaptivity__extent_routed_loupe/analysis/contrasts.py \
         --scores reports/multistep_adaptivity__extent_routed_loupe/scores \
@@ -30,7 +32,8 @@ SEEDS = (42, 43, 44)
 SPLITS = ('val', 'test')
 BOOTSTRAP_DRAWS = 10_000
 METRICS = ('psnr', 'ssim', 'nmse')
-FACTORS = ('route', 'scanner', 'field', 'coils', 'readout')
+FACTORS = ('route', 'scanner', 'field', 'coils', 'readout', 'grid_fill')
+GRID_FILL_BINS = ((0.55, '<0.55'), (0.65, '0.55-0.65'), (float('inf'), '>=0.65'))
 CRITERIA = {
     1: {'split': 'val', 'stratum': 'route1', 'pass': 0.40, 'fail': 0.15},
     2: {'split': 'val', 'stratum': 'other', 'pass': -0.05, 'fail': -0.10},
@@ -46,17 +49,24 @@ def parse_args():
     return parser.parse_args()
 
 
+def grid_fill_bin(value):
+    return next(label for edge, label in GRID_FILL_BINS if value < edge)
+
+
 def volume_strata(census_path):
     with open(REPO / 'configs' / 'datasets' / 'fastmri_local_v1' / 'manifest.csv') as f:
         manifest = {row['file']: row for row in csv.DictReader(f)}
     with open(census_path) as f:
         census = {row['file']: row for row in csv.DictReader(f)}
+    with open(REPO / 'configs' / 'datasets' / 'fastmri_local_v1' / 'flair_strata.csv') as f:
+        grid_fill = {row['file']: float(row['grid_fill']) for row in csv.DictReader(f)}
     strata = {}
     for name, row in census.items():
         header = manifest[name]
         strata[name] = {'route': f"route{row['route']}" if row['route'] == '1' else 'other',
                         'scanner': header['model'], 'field': header['field'],
-                        'coils': header['coils'], 'readout': header['readout']}
+                        'coils': header['coils'], 'readout': header['readout'],
+                        'grid_fill': grid_fill_bin(grid_fill[name])}
     return strata
 
 
