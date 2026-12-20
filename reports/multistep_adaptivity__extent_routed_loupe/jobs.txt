@@ -1,0 +1,10 @@
+# CoreHPC jobs of multistep_adaptivity__extent_routed_loupe, submitted 2026-12-15 from
+# ~/scratch/multistep_adaptivity__extent_routed_loupe at run state 1 (a0258c3); RTX PRO 6000 for the GPU jobs.
+3682054 erl_census     CPU route census, tier F train + val + test (census.sbatch)
+3682055 erl_ref        rescore F_white_s42, L_white_s42..44 on val and test (score_reference.sbatch)
+3682056 L_route_s42    train + score (train.sbatch)
+3682057 L_shared_s42   train + score
+3682058 L_route_s43    train + score
+3682059 L_shared_s43   train + score
+3682060 L_route_s44    train + score
+3682061 L_shared_s44   train + score
