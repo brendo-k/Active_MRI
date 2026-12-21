@@ -20,6 +20,11 @@ Roadmap (user's order, 2026-10-19):
 Main operating point is R=8, E2E VarNet reconstructor (6 cascades x 18 channels; default since 2026-11-18, was 12), fastMRI brain + knee. See `docs/idea.md`,
 `docs/ADAPTIVE_MASK_EXPERIMENT_PLAN.md`, `docs/ISMRM_2027_ABSTRACT.md` for current thinking.
 
+SeqMRI-line baseline (since 2026-12-21): 4-step `seqmri_2d` at sampler lr 1e-5 and its LOUPE control, both with
+blue-noise draws (`sampler.selection=blue_noise`). Build arms with `selection_arm_args {F,L}_blue_s<seed>` in
+`scripts/launch/hpc/multistep_adaptivity__spaced_deterministic_draw/common.sh`. The config default stays `bernoulli`,
+because blue noise works only with straight-through `loupe_2d` and `seqmri_2d`.
+
 ## Layout
 
 - `train.py` — single entry point: `python train.py --model {loupe,conv,reinforce,ppo,dqn,sequential} --recon {varnet,unet} --dataset ... --acceleration 8`. Trailing `key=value` are Hydra overrides; `--print-config` shows the resolved config.
