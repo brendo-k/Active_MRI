@@ -1,0 +1,19 @@
+CoreHPC jobs (EXP_DIR ~/scratch/multistep_adaptivity__seqmri_paper_replication), submitted 2026-12-17
+3751408  esc_build  build the emulated single-coil knee set (run state 1, bf71b09), partition cpu
+training: scripts/launch/hpc/multistep_adaptivity__seqmri_paper_replication/train.sbatch, --dependency=afterok:3751408,
+--time 2-00:00:00, code checkout fast-forwarded to run state 3 (7093348) before any started
+3751485  F   seed 42  tilted
+3751486  Fb  seed 42  tilted
+3751487  L   seed 42  tilted
+3751488  L   seed 42  upright (anchor)
+3751489  F   seed 42  upright (anchor)
+3751490  F   seed 43  tilted
+3751491  Fb  seed 43  tilted
+3751492  L   seed 43  tilted
+3751493  F   seed 44  tilted
+3751494  Fb  seed 44  tilted
+3751495  L   seed 44  tilted
+2026-12-18 07:30 PST: build 3751408 COMPLETED (18:45 elapsed). Training 3751485-95 had not started (gpu queue full,
+first estimated start 20:55); all 11 cancelled and moved to the lab server (GPUs 1-3, user OK) with
+scripts/launch/local/multistep_adaptivity__seqmri_paper_replication/train_all.sh from run state 4.
+ESC set copied to ~/data/seqmri_paper_replication/esc; runs in ~/data/seqmri_checkpoints/seqmri_paper_replication/.

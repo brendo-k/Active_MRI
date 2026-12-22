@@ -1,0 +1,542 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-22T16:58:21+00:00",
+  "code": {
+    "produced_at": "ff5e116eea740b908f0e3c06b0fbc1d0f3da4ded",
+    "produced_at_subject": "analysis: strata by stem and scanner, numeric bin order, mask sidedness, figure titles",
+    "head": "08cd07f9a16b0d50e32a4332abe0117c9c550b65",
+    "branch": "exp/multistep_adaptivity__seqmri_paper_replication",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "scripts/seqmri_paper/evaluate.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/seqmri_paper/summarize.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/seqmri_paper/figures.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/seqmri_paper/knee_strata.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/seqmri_paper/flair_ceiling.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "full_image",
+    "definition": "no mask: the whole image, as the SeqMRI paper scores single-coil knee (skimage SSIM / PSNR, data range = target max); not comparable to apodized- or legacy-mask numbers"
+  },
+  "data": {
+    "config": null,
+    "note": "emulated single-coil knee (ESC from multicoil, built at bf71b09); test split 49 volumes / 1,851 slices, every slice at its paper angle (upright for *_up anchors); FLAIR ceiling: L_1_s42_fscr1_tF (outside the run list) on the tilted dev half, 307 slices / 20 volumes"
+  },
+  "runs": [
+    {
+      "name": "F_s42_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/F_s42_rot",
+      "wandb_run_id": "x1gdx9eh",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 107158690,
+          "modified": "2026-12-19T08:25:02+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_s42_up",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/F_s42_up",
+      "wandb_run_id": "2ttejp2u",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 107158690,
+          "modified": "2026-12-19T08:03:50+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_s43_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/F_s43_rot",
+      "wandb_run_id": "f2scoj4y",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 107158690,
+          "modified": "2026-12-19T11:08:51+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_s44_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/F_s44_rot",
+      "wandb_run_id": "8tebljq2",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 107158690,
+          "modified": "2026-12-19T10:33:10+00:00"
+        }
+      }
+    },
+    {
+      "name": "Fb_s42_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/Fb_s42_rot",
+      "wandb_run_id": "f44o7a52",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 107486754,
+          "modified": "2026-12-19T00:07:33+00:00"
+        }
+      }
+    },
+    {
+      "name": "Fb_s43_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/Fb_s43_rot",
+      "wandb_run_id": "mra5hfwm",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 107486754,
+          "modified": "2026-12-19T01:17:25+00:00"
+        }
+      }
+    },
+    {
+      "name": "Fb_s44_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/Fb_s44_rot",
+      "wandb_run_id": "lbmvi0g6",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 107486754,
+          "modified": "2026-12-19T02:35:36+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_s42_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/L_s42_rot",
+      "wandb_run_id": "y5l0ikb3",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 53642658,
+          "modified": "2026-12-18T19:34:54+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_s42_up",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/L_s42_up",
+      "wandb_run_id": "0i28zzmv",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 53642658,
+          "modified": "2026-12-18T20:19:57+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_s43_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/L_s43_rot",
+      "wandb_run_id": "ge4o3brf",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 53642658,
+          "modified": "2026-12-18T20:15:00+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_s44_rot",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/L_s44_rot",
+      "wandb_run_id": "g2hso3rb",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 53642658,
+          "modified": "2026-12-18T20:39:43+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "$PY scripts/seqmri_paper/evaluate.py ceiling --run $RUNS/L_s42_up --data-root $ESC --out $OUT --name L_s42_up__ceiling",
+    "$PY scripts/seqmri_paper/summarize.py --results $OUT --strata $OUT/strata_test.csv --out $REPORT/summary",
+    "$PY scripts/seqmri_paper/figures.py --runs $RUNS --data-root $ESC --results $OUT --summary $REPORT/summary/summary.json --out $REPORT/figures"
+  ],
+  "results": [
+    {
+      "path": "figures/ceiling.png",
+      "bytes": 49883,
+      "sha256": "8121242dc5c8b827"
+    },
+    {
+      "path": "figures/probe.png",
+      "bytes": 117833,
+      "sha256": "5de19c7715f205f4"
+    },
+    {
+      "path": "figures/recon_1.png",
+      "bytes": 719925,
+      "sha256": "68521c1ec2800b2d"
+    },
+    {
+      "path": "figures/recon_2.png",
+      "bytes": 676816,
+      "sha256": "fe49f408df076b1d"
+    },
+    {
+      "path": "figures/recon_3.png",
+      "bytes": 596484,
+      "sha256": "7b954700a51daa38"
+    },
+    {
+      "path": "figures/training_curves.png",
+      "bytes": 167929,
+      "sha256": "2847d006007e263e"
+    },
+    {
+      "path": "flair_ceiling/L_fscr1.json",
+      "bytes": 10889,
+      "sha256": "9192136399e91774"
+    },
+    {
+      "path": "flair_ceiling/L_fscr1.log",
+      "bytes": 12023,
+      "sha256": "80a4aca347db90d9"
+    },
+    {
+      "path": "flair_ceiling/L_fscr1.npz",
+      "bytes": 33639,
+      "sha256": "da6bcc8eda7cbbf3"
+    },
+    {
+      "path": "jobs.txt",
+      "bytes": 1182,
+      "sha256": "22835d1a47f3c29f"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 6916,
+      "sha256": "9e7a4da7e05ff09b"
+    },
+    {
+      "path": "results/F_s42_rot__probe.json",
+      "bytes": 258,
+      "sha256": "b1c287616bb4d908"
+    },
+    {
+      "path": "results/F_s42_rot__probe.npz",
+      "bytes": 242261,
+      "sha256": "336071a2dcf607d4"
+    },
+    {
+      "path": "results/F_s42_rot__probe_fixedu.json",
+      "bytes": 440,
+      "sha256": "47e9fdc10037114c"
+    },
+    {
+      "path": "results/F_s42_rot__probe_fixedu.npz",
+      "bytes": 489027,
+      "sha256": "49a15cfd0adc5de1"
+    },
+    {
+      "path": "results/F_s42_rot__test_tilted.json",
+      "bytes": 318,
+      "sha256": "100890709e8f99d6"
+    },
+    {
+      "path": "results/F_s42_rot__test_tilted.npz",
+      "bytes": 419127,
+      "sha256": "89715f43235f6253"
+    },
+    {
+      "path": "results/F_s42_up__test_tilted.json",
+      "bytes": 317,
+      "sha256": "b4048ed8ecc8be00"
+    },
+    {
+      "path": "results/F_s42_up__test_tilted.npz",
+      "bytes": 418493,
+      "sha256": "5be64cbc078e6558"
+    },
+    {
+      "path": "results/F_s42_up__test_upright.json",
+      "bytes": 313,
+      "sha256": "7e4a116a6b436232"
+    },
+    {
+      "path": "results/F_s42_up__test_upright.npz",
+      "bytes": 405087,
+      "sha256": "e5ca9002b55acbd4"
+    },
+    {
+      "path": "results/F_s43_rot__probe.json",
+      "bytes": 255,
+      "sha256": "3b8b45a376ad2489"
+    },
+    {
+      "path": "results/F_s43_rot__probe.npz",
+      "bytes": 242718,
+      "sha256": "a69a2281eabc4738"
+    },
+    {
+      "path": "results/F_s43_rot__probe_fixedu.json",
+      "bytes": 437,
+      "sha256": "3b99189dcf2c8ed3"
+    },
+    {
+      "path": "results/F_s43_rot__probe_fixedu.npz",
+      "bytes": 490250,
+      "sha256": "83ac94ea357b94b4"
+    },
+    {
+      "path": "results/F_s43_rot__test_tilted.json",
+      "bytes": 318,
+      "sha256": "ae03a5432607329f"
+    },
+    {
+      "path": "results/F_s43_rot__test_tilted.npz",
+      "bytes": 419714,
+      "sha256": "814afe65d324080e"
+    },
+    {
+      "path": "results/F_s44_rot__probe.json",
+      "bytes": 258,
+      "sha256": "b4791779fedabb7d"
+    },
+    {
+      "path": "results/F_s44_rot__probe.npz",
+      "bytes": 243515,
+      "sha256": "5585d0a53eeff55d"
+    },
+    {
+      "path": "results/F_s44_rot__probe_fixedu.json",
+      "bytes": 438,
+      "sha256": "98474def57a133d2"
+    },
+    {
+      "path": "results/F_s44_rot__probe_fixedu.npz",
+      "bytes": 492100,
+      "sha256": "2ccb33f36dab8f63"
+    },
+    {
+      "path": "results/F_s44_rot__test_tilted.json",
+      "bytes": 319,
+      "sha256": "fcde357eca4f7dbc"
+    },
+    {
+      "path": "results/F_s44_rot__test_tilted.npz",
+      "bytes": 420551,
+      "sha256": "da0ae101d6c21d59"
+    },
+    {
+      "path": "results/Fb_s42_rot__probe.json",
+      "bytes": 243,
+      "sha256": "648fab00a6c855bd"
+    },
+    {
+      "path": "results/Fb_s42_rot__probe.npz",
+      "bytes": 185239,
+      "sha256": "f8b0f7cc2d0c23a0"
+    },
+    {
+      "path": "results/Fb_s42_rot__probe_fixedu.json",
+      "bytes": 282,
+      "sha256": "e935a2e1a5faef3d"
+    },
+    {
+      "path": "results/Fb_s42_rot__probe_fixedu.npz",
+      "bytes": 187387,
+      "sha256": "df3b293b67a7204e"
+    },
+    {
+      "path": "results/Fb_s42_rot__test_tilted.json",
+      "bytes": 318,
+      "sha256": "02e6bbc78e122d44"
+    },
+    {
+      "path": "results/Fb_s42_rot__test_tilted.npz",
+      "bytes": 419083,
+      "sha256": "5ee113c914064dd7"
+    },
+    {
+      "path": "results/Fb_s43_rot__probe.json",
+      "bytes": 243,
+      "sha256": "0376df33e20b28f3"
+    },
+    {
+      "path": "results/Fb_s43_rot__probe.npz",
+      "bytes": 184530,
+      "sha256": "90f28cb2062e18bd"
+    },
+    {
+      "path": "results/Fb_s43_rot__probe_fixedu.json",
+      "bytes": 282,
+      "sha256": "0eeeb5e85abc02e5"
+    },
+    {
+      "path": "results/Fb_s43_rot__probe_fixedu.npz",
+      "bytes": 186554,
+      "sha256": "012cdd752bda8d66"
+    },
+    {
+      "path": "results/Fb_s43_rot__test_tilted.json",
+      "bytes": 319,
+      "sha256": "8b688dd7ca951733"
+    },
+    {
+      "path": "results/Fb_s43_rot__test_tilted.npz",
+      "bytes": 418414,
+      "sha256": "a8ba749b64aef763"
+    },
+    {
+      "path": "results/Fb_s44_rot__probe.json",
+      "bytes": 243,
+      "sha256": "9ac9ed533d7ecfeb"
+    },
+    {
+      "path": "results/Fb_s44_rot__probe.npz",
+      "bytes": 185492,
+      "sha256": "bdf93ab61081beca"
+    },
+    {
+      "path": "results/Fb_s44_rot__probe_fixedu.json",
+      "bytes": 282,
+      "sha256": "dedebf887441b0a0"
+    },
+    {
+      "path": "results/Fb_s44_rot__probe_fixedu.npz",
+      "bytes": 187859,
+      "sha256": "9d40fe9ddd25d6a0"
+    },
+    {
+      "path": "results/Fb_s44_rot__test_tilted.json",
+      "bytes": 320,
+      "sha256": "a9dd08be3ae92b64"
+    },
+    {
+      "path": "results/Fb_s44_rot__test_tilted.npz",
+      "bytes": 420493,
+      "sha256": "9000558909df5749"
+    },
+    {
+      "path": "results/L_s42_rot__probe.json",
+      "bytes": 161,
+      "sha256": "9bc373e6a14cc157"
+    },
+    {
+      "path": "results/L_s42_rot__probe.npz",
+      "bytes": 2168,
+      "sha256": "acc351e2bd175571"
+    },
+    {
+      "path": "results/L_s42_rot__test_tilted.json",
+      "bytes": 317,
+      "sha256": "c9b38db82302faa1"
+    },
+    {
+      "path": "results/L_s42_rot__test_tilted.npz",
+      "bytes": 415167,
+      "sha256": "d0212fb27c31d554"
+    },
+    {
+      "path": "results/L_s42_up__ceiling.json",
+      "bytes": 554,
+      "sha256": "15084610855d6bd9"
+    },
+    {
+      "path": "results/L_s42_up__ceiling.npz",
+      "bytes": 121095,
+      "sha256": "8dc4423c9498ec8f"
+    },
+    {
+      "path": "results/L_s42_up__test_tilted.json",
+      "bytes": 318,
+      "sha256": "37c8a65b8a403c57"
+    },
+    {
+      "path": "results/L_s42_up__test_tilted.npz",
+      "bytes": 414219,
+      "sha256": "615e25f6f20ff21d"
+    },
+    {
+      "path": "results/L_s42_up__test_upright.json",
+      "bytes": 311,
+      "sha256": "47d89408b460284c"
+    },
+    {
+      "path": "results/L_s42_up__test_upright.npz",
+      "bytes": 401121,
+      "sha256": "8dd9b3c6e7bcf17d"
+    },
+    {
+      "path": "results/L_s43_rot__probe.json",
+      "bytes": 161,
+      "sha256": "fd40bfbb8f4257e4"
+    },
+    {
+      "path": "results/L_s43_rot__probe.npz",
+      "bytes": 2177,
+      "sha256": "698b9a9c0d7d9137"
+    },
+    {
+      "path": "results/L_s43_rot__test_tilted.json",
+      "bytes": 318,
+      "sha256": "c1b6dc7a2ed951c6"
+    },
+    {
+      "path": "results/L_s43_rot__test_tilted.npz",
+      "bytes": 415051,
+      "sha256": "0f0fd55f9ac42be1"
+    },
+    {
+      "path": "results/L_s44_rot__probe.json",
+      "bytes": 161,
+      "sha256": "2900dbd02edd9d75"
+    },
+    {
+      "path": "results/L_s44_rot__probe.npz",
+      "bytes": 2174,
+      "sha256": "feabd120fd49d6c7"
+    },
+    {
+      "path": "results/L_s44_rot__test_tilted.json",
+      "bytes": 318,
+      "sha256": "466dbc77d9eb1de3"
+    },
+    {
+      "path": "results/L_s44_rot__test_tilted.npz",
+      "bytes": 414562,
+      "sha256": "acf6910e4dcfba8c"
+    },
+    {
+      "path": "results/strata_test.csv",
+      "bytes": 2417,
+      "sha256": "041433b51ff7a235"
+    },
+    {
+      "path": "summary/summary.json",
+      "bytes": 38573,
+      "sha256": "4747452ed15e5006"
+    },
+    {
+      "path": "summary/summary.md",
+      "bytes": 11554,
+      "sha256": "5dd8764c2a54e1ad"
+    }
+  ]
+}
