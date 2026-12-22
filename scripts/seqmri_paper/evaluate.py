@@ -22,7 +22,11 @@ rotation-equivariant sampler draws turned masks. With p the step density upright
 times 1 - mask; LOUPE's sigmoid map), q turned, R p the upright density turned, z standardised over OMEGA (the annulus
 12 <= r <= 60 pixels around the rotation centre, which holds the 16 x 16 centre's turns inside its hole):
     d = z(R p) - z(p),  w = <z(q) - z(p), d> / <d, d>;  0: stays put, 1: turns fully.
-Per slice numerators and denominators are saved; pooling is sum over sum.
+Per slice numerators and denominators are saved; pooling is sum over sum. w_anti uses d from R_{-θ} p (the same blur and
+size of turn, the wrong way): a sampler that only reacts to any change of input scores w ≈ w_anti, one that follows the
+tilt scores w > w_anti. --thresholds fixed (added after the frozen proposal) keeps the draw thresholds unturned, so a
+data-blind twin, whose later densities depend only on its own earlier draws, scores w = w_anti = 0 exactly; with
+turned thresholds the twin inherits the thresholds' turn through its earlier masks.
 """
 import argparse
 import json
@@ -202,30 +206,35 @@ def probe(args):
     upright = dataset(args, 0.0)
     turned_sets = {a: dataset(args, a) for a in ANGLES}
     idx = list(select(upright, args.limit))
-    num = np.zeros((len(idx), len(ANGLES), steps))
-    den = np.zeros_like(num)
+    num = {sign: np.zeros((len(idx), len(ANGLES), steps)) for sign in ('aligned', 'anti')}
+    den = {sign: np.zeros_like(num['aligned']) for sign in num}
+    turn_thresholds = args.thresholds == 'turned'
     for n, i in enumerate(idx):
         kspace, _, _ = upright[i]
         _, _, dens = rollout(model, kspace[None].to(args.device), thresholds(i, steps))
         p = [centred(d.cpu().numpy()) for d in dens]
         for a, angle in enumerate(ANGLES):
             kspace_t, _, _ = turned_sets[angle][i]
-            _, _, dens_t = rollout(model, kspace_t[None].to(args.device), thresholds(i, steps, angle))
+            u = thresholds(i, steps, angle if turn_thresholds else 0.0)
+            _, _, dens_t = rollout(model, kspace_t[None].to(args.device), u)
             for t in range(steps):
-                q = centred(dens_t[t].cpu().numpy())
-                rp = ndimage.rotate(p[t], angle, reshape=False, order=1, mode='nearest')
                 zp = zscore(p[t])
-                d = (zscore(rp) - zp)[OMEGA]
-                num[n, a, t] = float(((zscore(q) - zp)[OMEGA] * d).sum())
-                den[n, a, t] = float((d * d).sum())
+                change = (zscore(centred(dens_t[t].cpu().numpy())) - zp)[OMEGA]
+                for sign, s in (('aligned', 1), ('anti', -1)):
+                    rp = ndimage.rotate(p[t], s * angle, reshape=False, order=1, mode='nearest')
+                    d = (zscore(rp) - zp)[OMEGA]
+                    num[sign][n, a, t] = float((change * d).sum())
+                    den[sign][n, a, t] = float((d * d).sum())
     files = np.array([upright.meta(i)[0] for i in idx])
     name = args.name or f'{Path(args.run).name}_probe'
     args.out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(args.out / f'{name}.npz', files=files, slices=np.array([upright.meta(i)[1] for i in idx]),
-                        angles=np.array(ANGLES), numerator=num, denominator=den)
-    w = num.sum(axis=(0, 1)) / den.sum(axis=(0, 1))
-    summary = {'run': str(args.run), 'epoch': state['epoch'], 'slices': len(idx), 'w_per_step': w.tolist(),
-               'w_final': float(w[-1])}
+                        angles=np.array(ANGLES), numerator=num['aligned'], denominator=den['aligned'],
+                        numerator_anti=num['anti'], denominator_anti=den['anti'])
+    w = {sign: num[sign].sum(axis=(0, 1)) / den[sign].sum(axis=(0, 1)) for sign in num}
+    summary = {'run': str(args.run), 'epoch': state['epoch'], 'slices': len(idx), 'thresholds': args.thresholds,
+               'w_per_step': w['aligned'].tolist(), 'w_final': float(w['aligned'][-1]),
+               'w_anti_per_step': w['anti'].tolist(), 'w_anti_final': float(w['anti'][-1])}
     (args.out / f'{name}.json').write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary))
 
@@ -245,6 +254,10 @@ def main():
         s.add_argument('--device', default='cuda')
         if name == 'score':
             s.add_argument('--angles', default='paper', help="'paper' or a fixed angle in degrees (0 = upright)")
+        if name == 'probe':
+            s.add_argument('--thresholds', choices=('turned', 'fixed'), default='turned',
+                           help='turned: the frozen probe; fixed: the same unturned draw thresholds upright and '
+                                'turned, so a data-blind sampler scores w = 0 (stated addition, 2026-12-22)')
     args = p.parse_args()
     {'score': score, 'ceiling': ceiling, 'probe': probe}[args.command](args)
 
