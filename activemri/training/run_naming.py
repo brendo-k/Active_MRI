@@ -94,6 +94,8 @@ def _sampler_tokens(options):
         tokens.append(f"clamp{_get(options, 'logit_limit'):g}-{_get(options, 'logit_leak'):g}")
     if _get(options, 'caipi_keep_fraction') != 1.0:
         tokens.append(f"pf{_get(options, 'caipi_keep_fraction'):g}")
+    if _get(options, 'acceleration_range'):
+        tokens.append('trainR' + '-'.join(_number(r) for r in _get(options, 'acceleration_range')))
     if _differs(options, 'budget_over'):
         tokens.append(f"R-of-{_get(options, 'budget_over')}")
     if _differs(options, 'sampler_coil_combine') and sampler not in NON_ADAPTIVE_SAMPLERS:

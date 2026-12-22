@@ -119,3 +119,45 @@ def test_older_runs_keep_the_grid_budget_and_new_runs_count_acquired():
     assert TrainConfig().budget_over == 'grid'
     config = OmegaConf.load(Path(__file__).resolve().parent.parent / 'configs' / 'config.yaml')
     assert config.sampler.budget_over == 'acquired'
+
+
+def test_acceleration_range_gives_each_training_slice_its_own_budget_and_keeps_evaluation_fixed():
+    ranged = model(selection='blue_noise', acceleration_range=[2, 8])
+    valid = torch.ones(512, 1, SIZE, SIZE)
+    old = ranged._init_mask(torch.zeros(512))
+    held = (ranged.train().mask_budget(old, valid) + PRESELECT ** 2) / SIZE ** 2
+    assert held.shape == (512,) and held.min() >= 1 / 8 and held.max() <= 1 / 2
+    assert abs(held.log2().neg().mean() - 2) < 0.1, 'R is log-uniform: its median is the geometric mean 4'
+    fixed = ranged.eval().mask_budget(old, valid)
+    torch.testing.assert_close(fixed, model().eval().mask_budget(old, valid))
+
+
+def test_a_slices_mask_at_a_larger_budget_contains_its_mask_at_a_smaller_one():
+    ranged = model(selection='blue_noise', acceleration_range=[2, 8]).eval()
+    valid = extents()
+    old = ranged._init_mask(torch.zeros(2)) * valid
+    unscaled = torch.rand(2, 1, SIZE, SIZE, generator=torch.Generator().manual_seed(0)) * (1 - old)
+    threshold = ranged.sampler.blue_noise_maps(2, 'cpu').to(unscaled.dtype)
+    masks = []
+    for sparsity in (1 / 8, 1 / 4, 1 / 2):
+        ranged.sparsity = sparsity
+        masks.append(ranged.sampler.select_locations(unscaled, old, ranged.mask_budget(old, valid), valid, threshold)[1])
+        torch.testing.assert_close(masks[-1].flatten(1).sum(1), sparsity * valid.flatten(1).sum(1), rtol=0, atol=1.0)
+    assert (masks[0] <= masks[1]).all() and (masks[1] <= masks[2]).all()
+
+
+def test_mixed_budgets_in_one_batch_still_train_the_mask():
+    ranged = model(selection='blue_noise', acceleration_range=[2, 8]).train()
+    valid = extents()
+    old = ranged._init_mask(torch.zeros(2)) * valid
+    unscaled = torch.rand(2, 1, SIZE, SIZE, generator=torch.Generator().manual_seed(0)).requires_grad_()
+    _, mask = ranged.sampler.select_locations(unscaled * (1 - old), old, ranged.mask_budget(old, valid), valid)
+    (mask * torch.randn(mask.shape, generator=torch.Generator().manual_seed(1))).sum().backward()
+    assert unscaled.grad.isfinite().all() and (unscaled.grad.flatten(1).abs().sum(1) > 0).all()
+
+
+@pytest.mark.parametrize('kwargs, message', [({'acceleration_range': [8, 4]}, 'low < high'),
+                                             ({'acceleration_range': [4, 16], 'budget_over': 'grid'}, 'acquired')])
+def test_invalid_acceleration_ranges_are_refused(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        model(**kwargs)

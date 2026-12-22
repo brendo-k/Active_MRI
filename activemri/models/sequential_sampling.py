@@ -5,6 +5,7 @@ constructor argument, so this model is independent of which one is used.
 """
 import contextlib
 import copy
+import math
 import os
 
 import einops
@@ -123,6 +124,7 @@ class SequentialSampling(nn.Module):
             loupe_same_start=False,
             acquired_only=False,
             budget_over='grid',
+            acceleration_range=None,
             restrict_recon_to_extent=False,
             sampler_coil_combine='sense',
             residual_chans=16,
@@ -141,7 +143,8 @@ class SequentialSampling(nn.Module):
             ):
         """`budget_over='acquired'` makes `sparsity` a fraction of each slice's acquired k-space (`mask_budget`);
         'grid' (the default, as older runs trained) a fraction of the whole grid, all of it spent inside the acquired
-        region. `restrict_recon_to_extent` confines a VarNet's regularizer to the acquired extent when the data
+        region. `acceleration_range` = (low, high) draws each training slice's own R log-uniformly from that range in
+        place of 1 / `sparsity`; evaluation always uses `sparsity`. `restrict_recon_to_extent` confines a VarNet's regularizer to the acquired extent when the data
         supplies no `kspace_support`. `sampler_coil_combine` is how the sampler's input image is formed from the
         observed coil k-space (`_sampler_image`). `residual_*` and `data_blind` configure seq_adapt_2d's residual
         network, its data-blind twin and the data channels it reads (`activemri.samplers.seq_adapt`). `sampler_input='recon'`
@@ -180,6 +183,12 @@ class SequentialSampling(nn.Module):
         super().__init__()
         if budget_over not in BUDGET_REGIONS:
             raise ValueError(f"budget_over must be one of {BUDGET_REGIONS}, got {budget_over!r}")
+        if acceleration_range is not None:
+            low, high = acceleration_range
+            if not 1 <= low < high:
+                raise ValueError(f"acceleration_range must be (low, high) with 1 <= low < high, got {acceleration_range}")
+            if budget_over != 'acquired':
+                raise ValueError("acceleration_range gives every slice its own budget, which needs budget_over='acquired'")
         if sampler_coil_combine not in SAMPLER_COIL_COMBINES:
             raise ValueError(f"sampler_coil_combine must be one of {SAMPLER_COIL_COMBINES}, got {sampler_coil_combine!r}")
         if sampler_input not in SAMPLER_INPUTS:
@@ -215,6 +224,7 @@ class SequentialSampling(nn.Module):
         self.sampler_coil_combine = sampler_coil_combine
         self.sparsity = sparsity
         self.budget_over = budget_over
+        self.acceleration_range = None if acceleration_range is None else tuple(float(r) for r in acceleration_range)
         self.restrict_recon_to_extent = restrict_recon_to_extent
 
         self.recon_type = recon_type
@@ -372,11 +382,20 @@ class SequentialSampling(nn.Module):
         valid = self._valid_kspace_mask(full_kspace)
         return valid.amax(dim=-1, keepdim=True) * valid.amax(dim=-2, keepdim=True)
 
+    def _slice_sparsity(self, batch, device):
+        """The fraction of its acquired k-space each slice's mask holds: `sparsity`, or in training with an
+        `acceleration_range` a [B] tensor of 1 / R, R log-uniform. Drawn on the model's device, so on a GPU the CPU
+        random stream (data order, blue-noise shifts) is the one a run without the range has."""
+        if self.acceleration_range is None or not self.training:
+            return self.sparsity
+        low, high = (math.log(r) for r in self.acceleration_range)
+        return torch.empty(batch, device=device, dtype=torch.float64).uniform_(low, high).neg().exp()
+
     def mask_budget(self, old_mask, valid_mask):
         """New locations (columns, for a line-constrained sampler) the whole acquisition adds to the pre-selected centre.
 
-        With budget_over='acquired' it is one per slice, [B]: the mask, centre included, then holds `sparsity` of the
-        slice's acquired k-space (`valid_mask`). With 'grid' it is the scalar `self.budget`, `sparsity` of the grid.
+        With budget_over='acquired' it is one per slice, [B]: the mask, centre included, then holds `_slice_sparsity`
+        of the slice's acquired k-space (`valid_mask`). With 'grid' it is the scalar `self.budget`, `sparsity` of the grid.
         """
         if self.budget_over == 'grid':
             return self.budget
@@ -384,7 +403,7 @@ class SequentialSampling(nn.Module):
             old_mask, valid_mask = old_mask.amax(dim=-2), valid_mask.amax(dim=-2)
         acquired = valid_mask.flatten(1).sum(dim=1).double()
         preselected = (old_mask * valid_mask).flatten(1).sum(dim=1).double()
-        return self.sparsity * acquired - preselected
+        return self._slice_sparsity(len(acquired), acquired.device) * acquired - preselected
 
     @staticmethod
     def _coil_combine(coil_kspace, sense_maps):

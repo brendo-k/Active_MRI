@@ -43,6 +43,7 @@ sampler:
   model: SequentialSampling
   accelerations: [4.0]
   budget_over: acquired  # R counts each slice's acquired k-space (FLAIR fills ~64% of the 320 grid); grid = R of the whole grid, as runs before 2026-10-28
+  acceleration_range: null  # [low, high]: each training slice draws its own R log-uniformly from it (needs budget_over=acquired); validation stays at accelerations[0]
   coil_combine: sense  # sampler input image: sense = sum conj(S) x coil image (phase-random: the RSS loss leaves the maps' common phase free) | rss = RSS of the coil images
   data_blind: false  # seq_adapt_2d: the data-blind twin. Its residual sees M_i, the step index and the header (extent, coil count, condition), with a fixed tensor in place of the measured k-space. seqmri_2d: a fixed tensor replaces its four data channels and M_i stays; no in-loop reconstruction runs
   residual_chans: 16  # seq_adapt_2d: first-conv width of the residual U-Net r(z_i) (its final conv starts at zero, so arm and twin start identical)

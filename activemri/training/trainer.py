@@ -1530,6 +1530,7 @@ def build_model(options: TrainConfig):
         loupe_same_start=getattr(options, 'loupe_same_start', False),
         acquired_only=getattr(options, 'ssdu', False),
         budget_over=getattr(options, 'budget_over', 'grid'),
+        acceleration_range=getattr(options, 'acceleration_range', None),
         sampler_coil_combine=getattr(options, 'sampler_coil_combine', 'sense'),
         restrict_recon_to_extent=getattr(recon_cfg, 'restrict_to_extent', False),
         residual_chans=getattr(options, 'residual_chans', 16),

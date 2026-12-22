@@ -138,6 +138,8 @@ def build_train_config(cfg: DictConfig) -> TrainConfig:
         freeze_recon=cfg.sampler.get('freeze_recon', False),
         fixed_mask_checkpoints=dict(cfg.sampler.fixed_mask_checkpoints) if cfg.sampler.get('fixed_mask_checkpoints') else None,
         budget_over=cfg.sampler.get('budget_over', 'grid'),
+        acceleration_range=(list(cfg.sampler.acceleration_range)
+                            if cfg.sampler.get('acceleration_range') is not None else None),
         sampler_coil_combine=cfg.sampler.get('coil_combine', 'sense'),
         data_blind=cfg.sampler.get('data_blind', False),
         residual_chans=cfg.sampler.get('residual_chans', 16),

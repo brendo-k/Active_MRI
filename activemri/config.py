@@ -127,6 +127,7 @@ class TrainConfig:
     freeze_recon: bool = False
     fixed_mask_checkpoints: Optional[Dict[str, str]] = None  # anatomy -> loupe_2d checkpoint whose learned mask is copied into that anatomy's slot and frozen; needs anatomy_conditioning
     budget_over: str = 'grid'  # 'acquired': 1/R of each slice's acquired k-space; 'grid' (older runs): 1/R of the grid, spent inside the acquired region
+    acceleration_range: Optional[List[float]] = None  # [low, high]: each training slice draws its own R log-uniformly from it (needs budget_over='acquired'); validation stays at accelerations[0]
     sampler_coil_combine: str = 'sense'  # sampler input image: 'sense' (maps' free common phase makes it phase-random) or 'rss' of the coil images
     data_blind: bool = False  # seq_adapt_2d: the twin, whose residual sees M_i, the step and the header but a fixed tensor for the data
     residual_chans: int = 16  # seq_adapt_2d: first-conv width of the residual U-Net
