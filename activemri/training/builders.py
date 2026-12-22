@@ -238,6 +238,7 @@ def build_manifest_loaders(cfg: DictConfig, image_shape: list, shuffle_seed=None
         val_anatomies=list(cfg.datasets.get('val_anatomies', None) or []),
         val_limit_volumes=cfg.datasets.get('val_limit_volumes', None),
         val_half=cfg.datasets.get('val_half', 'all'),
+        val_split=cfg.datasets.get('val_split', 'val'),
         train_slice_stride=cfg.datasets.get('train_slice_stride', 1),
     )
 
