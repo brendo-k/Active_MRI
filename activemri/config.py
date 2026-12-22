@@ -29,6 +29,7 @@ class TrainConfig:
     # Loss
     loss_type: str = 'l1'
     loss_region: str = 'whole'  # whole = every pixel | metric = only inside the per-slice metric mask (l1 only)
+    cascade_loss_weight: float = 0.0  # weight of the mean L1 of the VarNet's cascades but the last, each decoded as the output; 0 = output only
     uncertainty_loss: bool = False
     uncertainty_weight: float = 0.0
     anatomy_weight: float = 0.0
@@ -145,6 +146,9 @@ class TrainConfig:
     data_channels: List[str] = field(default_factory=lambda: ['image', 'kspace'])  # seq_adapt_2d: the measured-data channels the residual reads; the others get the twin's fixed values
     save_epochs: List[int] = field(default_factory=list)  # also keep epoch_NNN.pt (weights only) after these 1-indexed epochs
     sense_mask_method: Optional[str] = 'pre_network'
+    sense_outline_fraction: float = 0.05  # sense_mask_method='pre_outline': OutlineRule (SensetivityModel_mc.py)
+    sense_outline_close: int = 8
+    sense_outline_dilate: int = 4
     with_recon: bool = False
     with_gfactor: bool = False
     gfactor_replicas: int = 16

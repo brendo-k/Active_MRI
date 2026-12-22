@@ -45,7 +45,7 @@ from activemri.reconstructors.norms import replace_instance_norms
 from activemri.reconstructors.config import UNetReconConfig, CGSenseReconConfig, SDUMReconConfig, VarNetReconConfig
 from activemri.reconstructors.CG_Sense import CGSENSEReconstructor
 from activemri.reconstructors.UNet import LOUPEUNet
-from activemri.reconstructors.SensetivityModel_mc import SensetivityModel_mc
+from activemri.reconstructors.SensetivityModel_mc import OutlineRule, SensetivityModel_mc
 from activemri.reconstructors.VarNet import NormUnet, VarNet
 from activemri.reconstructors.sdum import SDUMRecon
 
@@ -588,6 +588,10 @@ class Sequential_Trainer:
                                   ('Reinforce Entropy Grad Norm', 'reinforce_entropy_grad_norm')):
                     if key in log_dict:
                         step_log[f'train/{name}'] = log_dict[key]
+            if 'Cascade Losses' in log_dict:
+                step_log['train/final_loss'] = log_dict['Recon loss']
+                for index, value in enumerate(log_dict['Cascade Losses']):
+                    step_log[f'train/cascade_loss/c{index + 1}'] = value
             anatomy_logits = pred_dict.get('anatomy_logits')
             if anatomy_logits is not None and 'anatomy_labels' in target_dict:
                 preds = anatomy_logits.argmax(dim=1)
@@ -1482,6 +1486,8 @@ def build_model(options: TrainConfig):
         fixed_input=options.fixed_input,
         recon_type=recon_cfg.recon_type,
         sense_mask_method=options.sense_mask_method,
+        sense_outline=OutlineRule(getattr(options, 'sense_outline_fraction', 0.05),
+                                  getattr(options, 'sense_outline_close', 8), getattr(options, 'sense_outline_dilate', 4)),
         with_recon=getattr(options, 'with_recon', False),
         with_gfactor=getattr(options, 'with_gfactor', False),
         gfactor_replicas=getattr(options, 'gfactor_replicas', 16),
@@ -1498,6 +1504,7 @@ def build_model(options: TrainConfig):
         reinforce_entropy_weight=getattr(options, 'reinforce_entropy_weight', 0.0),
         reinforce_normalize_advantages=getattr(options, 'reinforce_normalize_advantages', False),
         reinforce_group_size=getattr(options, 'reinforce_group_size', 0),
+        cascade_loss_weight=getattr(options, 'cascade_loss_weight', 0.0),
         reinforce_vd_power=getattr(options, 'reinforce_vd_power', 0.0),
         reinforce_eval=getattr(options, 'reinforce_eval', 'sample'),
         sampler_chans=getattr(options, 'sampler_chans', 64),

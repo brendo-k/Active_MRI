@@ -617,6 +617,7 @@ class VarNet(nn.Module):
         anatomy_labels: torch.Tensor = None,
         full_kspace: torch.Tensor = None,
         kspace_support: torch.Tensor = None,
+        cascade_images: list = None,
     ) -> torch.Tensor:
         """
         Args:
@@ -629,6 +630,8 @@ class VarNet(nn.Module):
             kspace_support: Optional [B, 1, H, W] binary k-space region the regularizer may write to.
                 Without it the U-Net can put energy where nothing was acquired (the empty partial-Fourier
                 band) and no loss on measured data will ever see it.
+            cascade_images: Optional list that receives the coil-combined image [B, 1, H, W] complex of every cascade
+                but the last, in order, as the return value combines the last one (for a loss on every cascade).
 
         Returns:
             Coil-combined reconstruction [B, 1, H, W] complex.
@@ -656,7 +659,7 @@ class VarNet(nn.Module):
         ref_kspace = uncenter(full_kspace) if self.dc_mode == "multiply" else masked_kspace
         if (self.use_fused_coil_ops and kspace_support is None and not self.checkpoint_cascades
                 and all(cascade.is_plain() for cascade in self.cascades)):
-            return self._fused_cascades(masked_kspace, sense_maps, mask, anatomy_embedding)
+            return self._fused_cascades(masked_kspace, sense_maps, mask, anatomy_embedding, cascade_images)
 
         def run(cascade, *inputs):
             if self.checkpoint_cascades and self.training and torch.is_grad_enabled():
@@ -673,7 +676,7 @@ class VarNet(nn.Module):
         if self.adaptive_input:
             zero_filled = VarNetBlock.sens_reduce(masked_kspace, sense_maps)
             latent = zero_filled
-        for cascade in self.cascades:
+        for index, cascade in enumerate(self.cascades):
             output = run(cascade, kspace_pred, ref_kspace, mask, sense_maps, anatomy_embedding, kspace_support,
                          zero_filled, latent, history)
             if cascade.carries_state:
@@ -682,12 +685,16 @@ class VarNet(nn.Module):
                 kspace_pred, used_maps = output, sense_maps
             if self.csme:
                 sense_maps = None
+            if cascade_images is not None and index < len(self.cascades) - 1:
+                cascade_images.append(VarNetBlock.sens_reduce(kspace_pred, used_maps))
         return VarNetBlock.sens_reduce(kspace_pred, used_maps)
 
-    def _fused_cascades(self, masked_kspace, sense_maps, mask, anatomy_embedding):
+    def _fused_cascades(self, masked_kspace, sense_maps, mask, anatomy_embedding, cascade_images=None):
         maps = fused_coil_ops.SharedGradient(sense_maps)
         ref = fused_coil_ops.SharedGradient(masked_kspace)
         kspace_pred = masked_kspace.clone()
-        for cascade in self.cascades:
+        for index, cascade in enumerate(self.cascades):
             kspace_pred = cascade.fused_forward(kspace_pred, ref, mask, maps, anatomy_embedding)
+            if cascade_images is not None and index < len(self.cascades) - 1:
+                cascade_images.append(center(fused_coil_ops.combine_coils(kspace_pred, maps)))
         return center(fused_coil_ops.combine_coils(kspace_pred, maps))

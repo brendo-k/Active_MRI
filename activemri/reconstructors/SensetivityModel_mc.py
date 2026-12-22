@@ -1,10 +1,14 @@
 import einops
+import numpy as np
 import torch
 import math
+from dataclasses import dataclass
 
 import torch.nn as nn
 import torch.nn.functional as F
+from scipy import ndimage
 from activemri.utils.image_processing import ifft_2d_img, root_sum_of_squares
+from activemri.utils.metric_mask import _close, _dilate, _disk
 from activemri.reconstructors.unet_backbone import Unet
 from activemri.reconstructors.VarNet import UNET_PRECISIONS
 from activemri.utils.complex_conversion import real_to_complex, complex_to_real
@@ -12,6 +16,40 @@ from activemri.utils.complex_conversion import real_to_complex, complex_to_real
 from typing import Optional, Tuple, Literal
 
 COIL_BUCKET = 16
+
+
+@dataclass(frozen=True)
+class OutlineRule:
+    """The 'pre_outline' support (reports/sense_mask__outline_support_r8): the calibration RSS above `fraction` of its
+    max, closed with a disk of `close_radius` px, holes filled, largest component kept, dilated by a disk of
+    `dilate_radius` px. The defaults cut <= 0.03 dB of tissue on local v1 val where the 0.1 threshold cut 0.2-1.1 dB."""
+    fraction: float = 0.05
+    close_radius: int = 8
+    dilate_radius: int = 4
+
+
+def _largest_filled_component(mask: np.ndarray) -> np.ndarray:
+    """Holes filled, then the largest 4-connected component, as metric_mask's _fill_holes and _largest_component do."""
+    labels, count = ndimage.label(ndimage.binary_fill_holes(mask))
+    if count == 0:
+        return labels > 0
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    return labels == sizes.argmax()
+
+
+@torch.no_grad()
+def outline_support(rss: torch.Tensor, rule: OutlineRule) -> torch.Tensor:
+    """[B, 1, H, W] float in {0, 1} from the calibration RSS [B, H, W]. Hole filling and component labelling run on
+    the CPU (scipy): metric_mask's propagation loop costs ~0.3 s per batch of 16 on the GPU."""
+    mask = (rss > rule.fraction * rss.amax(dim=(-2, -1), keepdim=True)).unsqueeze(1)
+    if rule.close_radius:
+        mask = _close(mask, rule.close_radius)
+    filled = np.stack([_largest_filled_component(m) for m in mask[:, 0].cpu().numpy()])
+    mask = torch.from_numpy(filled).to(rss.device).unsqueeze(1)
+    if rule.dilate_radius:
+        mask = _dilate(mask.float(), _disk(rule.dilate_radius, mask.device))
+    return mask.float()
 
 
 def upsample_centred(images: torch.Tensor, size) -> torch.Tensor:
@@ -36,6 +74,7 @@ class SensetivityModel_mc(nn.Module):
             upsample_method: Literal['conv', 'max', 'bilinear'] = 'conv',
             resolution: Optional[int] = None,
             precision: str = 'fp32',
+            outline_rule: OutlineRule = OutlineRule(),
             ):
 
         """Module used to estimate sensetivity maps based on masked k-space center
@@ -50,12 +89,14 @@ class SensetivityModel_mc(nn.Module):
                 masked centre, and upsample its output bilinearly to the full image; None runs it at full resolution
             precision (str): 'fp32' or 'bf16', the autocast dtype of the U-Net body; its input normalisation and
                 everything after it stay float32
+            outline_rule (OutlineRule): the support mask_method='pre_outline' zeroes the maps outside
         """
         super().__init__()
         if precision not in UNET_PRECISIONS:
             raise ValueError(f"precision must be one of {tuple(UNET_PRECISIONS)}, got {precision!r}")
         self.autocast_dtype = UNET_PRECISIONS[precision]
         self.resolution = resolution
+        self.outline_rule = outline_rule
         self.model = Unet(
             in_chans,
             out_chans,
@@ -67,7 +108,7 @@ class SensetivityModel_mc(nn.Module):
     def forward(
             self,
             images: torch.Tensor,
-            mask_method: Optional[Literal['pre_network', 'post_network']] = None,
+            mask_method: Optional[Literal['pre_network', 'pre_outline', 'post_network']] = None,
             mask_threshold: float = 0.1,
         ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
         """
@@ -76,6 +117,7 @@ class SensetivityModel_mc(nn.Module):
             mask_method:
                 None           – return only sense maps
                 'pre_network'  – mask from RSS of IFFT'd center k-space (before U-Net)
+                'pre_outline'  – self.outline_rule's filled outline of that RSS (outline_support)
                 'post_network' – mask from RSS of U-Net output (before RSS normalisation)
             mask_threshold: fraction of per-sample RSS max used as binary threshold
 
@@ -98,6 +140,8 @@ class SensetivityModel_mc(nn.Module):
             rss_zf = root_sum_of_squares(images, coil_dim=1)  # [B, H, W]
             max_val = rss_zf.amax(dim=(-2, -1), keepdim=True)
             sense_mask = (rss_zf > mask_threshold * max_val).float().unsqueeze(1)
+        elif mask_method == 'pre_outline':
+            sense_mask = outline_support(root_sum_of_squares(images, coil_dim=1), self.outline_rule)
 
         full_size = images.shape[-2:]
         if self.resolution is not None:
@@ -128,6 +172,8 @@ class SensetivityModel_mc(nn.Module):
 
         if mask_method is None:
             return sense_maps, None
+        if sense_mask is None:
+            raise ValueError(f"unknown mask_method {mask_method!r}")
 
         sense_maps = sense_maps * sense_mask
         return sense_maps, sense_mask

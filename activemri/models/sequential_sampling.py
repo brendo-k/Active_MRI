@@ -16,7 +16,7 @@ from torch import nn
 
 from activemri.physics.echo_train import EchoTrainSimulator, slice_noise_seed
 from activemri.reconstructors.CG_Sense import compute_gfactor
-from activemri.reconstructors.SensetivityModel_mc import SensetivityModel_mc
+from activemri.reconstructors.SensetivityModel_mc import OutlineRule, SensetivityModel_mc
 from activemri.samplers.fixed_mask import FileMaskPolicy
 from activemri.samplers.ppo import PPOMaskPolicy
 from activemri.samplers.sampler import Sampler, is_line_constrained
@@ -74,7 +74,9 @@ class SequentialSampling(nn.Module):
             fixed_input=False,
             recon_type='unet',
             sense_tikhonov_weight=0.0,
+            cascade_loss_weight=0.0,
             sense_mask_method='pre_network',
+            sense_outline=OutlineRule(),
             with_recon=False,
             with_gfactor=False,
             gfactor_replicas=16,
@@ -230,6 +232,10 @@ class SequentialSampling(nn.Module):
         self.gfactor_replicas = gfactor_replicas
         self.uncertainty_mode = uncertainty_mode
         self.sense_tikhonov_weight = sense_tikhonov_weight
+        if cascade_loss_weight > 0 and (recon_type != 'varnet' or num_step != 1):
+            raise ValueError("cascade_loss_weight scores a VarNet's cascades in a one-step forward; got "
+                             f"recon_type={recon_type!r}, num_step={num_step}")
+        self.cascade_loss_weight = cascade_loss_weight
         self.num_anatomy_classes = num_anatomy_classes
         self.num_conditioning_classes = num_conditioning_classes
         self.condition_reconstructor = condition_reconstructor
@@ -264,7 +270,7 @@ class SequentialSampling(nn.Module):
         # sampler start from the same sensitivity net.
         self.sensetivity_net = SensetivityModel_mc(
             2, 2, 8, conv_after_upsample=sens_conv_after_upsample, upsample_method=sens_upsample_method,
-            resolution=sens_resolution, precision=sens_precision)
+            resolution=sens_resolution, precision=sens_precision, outline_rule=sense_outline)
 
         self.sampler = Sampler(
             sampler_type=sampler_type,
@@ -492,15 +498,16 @@ class SequentialSampling(nn.Module):
                 'reinforce_entropy': reinforce_entropy, 'details': details}
 
     def _reconstruct(self, full_kspace, mask, target, step, sense_maps, sense_mask, uncertainty_map=None,
-                     anatomy_labels=None, kspace_support=None):
-        """Reconstruct from the k-space `mask` acquires, storing the visuals as step `step`'s.
+                     anatomy_labels=None, kspace_support=None, cascade_images=None):
+        """Reconstruct from the k-space `mask` acquires, storing the visuals as step `step`'s. A `cascade_images` list
+        receives the VarNet's image after each cascade but the last (VarNet.forward).
 
         Returns:
             Dict with keys: output, zero_recon, uncertainty_map, gfactor
         """
         recon, zero_filled_complex, zero_filled_mag = self._run_reconstructor(
             full_kspace, mask, sense_maps, anatomy_labels, kspace_support,
-            zero_filled=self.store_visuals or not self.training)
+            zero_filled=self.store_visuals or not self.training, cascade_images=cascade_images)
 
         # Compute g-factor map for SENSE-based reconstructors (detached — not differentiable)
         gfactor = None
@@ -515,7 +522,7 @@ class SequentialSampling(nn.Module):
         return {'output': recon, 'zero_recon': zero_filled_mag, 'uncertainty_map': uncertainty_map, 'gfactor': gfactor}
 
     def _run_reconstructor(self, full_kspace, mask, sense_maps, anatomy_labels=None, kspace_support=None,
-                           zero_filled=False, reconstructor=None):
+                           zero_filled=False, reconstructor=None, cascade_images=None):
         """(complex image [B, 1, H, W], zero-filled SENSE image or None, its magnitude or None) from the k-space `mask`
         acquires. The zero-filled image is formed when `zero_filled`, and always for an image-domain reconstructor.
         `reconstructor` defaults to the trained one."""
@@ -550,6 +557,8 @@ class SequentialSampling(nn.Module):
                     recon_kwargs['full_kspace'] = torch.view_as_complex(full_kspace.contiguous())
                 if kspace_support is not None and self.recon_type == 'varnet':
                     recon_kwargs['kspace_support'] = kspace_support
+                if cascade_images is not None:
+                    recon_kwargs['cascade_images'] = cascade_images
                 recon_mag = reconstructor(masked_kspace_complex, sense_maps, mask, **recon_kwargs)
                 recon = recon_mag.to(torch.complex64)
             else:
@@ -904,15 +913,20 @@ class SequentialSampling(nn.Module):
                                    fixed_mask, thresholds, uncertainty_map,
                                    visuals=(target, sense_mask) if self.store_visuals else None,
                                    echo_acquisition=acquisition)
+        cascade_images = [] if self.training and self.cascade_loss_weight > 0 else None
         reconstructed = self._reconstruct(self._observed_kspace(full_kspace, steps['echo_acquisition']),
                                           steps['mask'],
                                           target, self.num_step - 1, sense_maps, sense_mask, uncertainty_map,
-                                          anatomy_labels, recon_support)
+                                          anatomy_labels, recon_support, cascade_images)
         final_complex = reconstructed['output']
         final_recon = self._output_image(final_complex, sense_maps, output_extent, valid_mask)
+        cascade_outputs = None if cascade_images is None else [
+            self._output_image(image.to(torch.complex64), sense_maps, output_extent, valid_mask)
+            for image in cascade_images]
 
         return {
             'output': final_recon,
+            'cascade_outputs': cascade_outputs,
             'recon_complex': final_complex,
             'intermediate_recons': [final_complex.detach()],
             'mask': steps['mask'].detach(),
@@ -1122,6 +1136,17 @@ class SequentialSampling(nn.Module):
 
         loss = reconstruction_loss * meta['recon_weight'] + kspace_loss * meta['kspace_weight']
 
+        # Deep supervision: every cascade's image but the last (the output), decoded as the output is, scored as it is
+        cascade_losses = None
+        cascade_outputs = pred_dict.get('cascade_outputs')
+        if cascade_outputs:
+            if self_supervised or loss_type != 'l1':
+                raise ValueError("the per-cascade loss is implemented for the supervised l1 loss only")
+            cascade_losses = torch.stack([
+                masked_l1(image, target, loss_mask) if loss_mask is not None else F.l1_loss(image, target)
+                for image in cascade_outputs])
+            loss = loss + self.cascade_loss_weight * cascade_losses.mean()
+
         # Tikhonov regularization on sensitivity maps
         sense_maps = pred_dict.get('sense_maps')
         if sense_maps is not None and self.sense_tikhonov_weight > 0:
@@ -1206,6 +1231,8 @@ class SequentialSampling(nn.Module):
             'Reinforce Loss': reinforce_loss.item(),
             'Reinforce Reward': reinforce_reward.item(),
         }
+        if cascade_losses is not None:
+            log_dict['Cascade Losses'] = cascade_losses.detach().tolist()
         if reinforce_logp is not None and reinforce_entropy is not None:
             log_dict['Reinforce Entropy'] = reinforce_entropy.mean().item()
         if pg_grad_norm is not None:
