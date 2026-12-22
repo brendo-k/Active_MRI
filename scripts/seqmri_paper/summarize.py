@@ -61,7 +61,8 @@ def strata_labels(strata_csv, files, angles):
     meta = {}
     if strata_csv is not None and Path(strata_csv).exists():
         with open(strata_csv) as f:
-            meta = {r['file']: r for r in csv.DictReader(f)}
+            meta = {Path(r['file']).stem: r for r in csv.DictReader(f)}
+    files = np.array([Path(str(f)).stem for f in files])
     labels = {}
     if meta:
         labels['acquisition'] = np.array([{'CORPD_FBK': 'PD', 'CORPDFS_FBK': 'PDFS'}.get(meta[f]['acquisition'],
@@ -81,7 +82,7 @@ def contrast_block(diff, files, labels):
     out = {'pooled': {m: cluster_bootstrap(diff[m], files) for m in diff}}
     for key, lab in labels.items():
         out[key] = {}
-        for value in sorted(set(lab)):
+        for value in sorted(set(lab), key=lambda v: (0, float(v.split('-')[0])) if v[0].isdigit() else (1, v)):
             sel = lab == value
             out[key][value] = {m: cluster_bootstrap(diff[m][sel], files[sel]) for m in diff}
     return out
@@ -113,6 +114,15 @@ def _ratio_diff(num, den, num_a, den_a, files, draws=DRAWS, seed=0):
     lo, hi = np.percentile(boot, [2.5, 97.5])
     return {'mean': float(sums[0].sum() / sums[1].sum() - sums[2].sum() / sums[3].sum()), 'lo': float(lo),
             'hi': float(hi)}
+
+
+def mask_sidedness(results, name):
+    """Share of a final mask's samples (outside the preselected 16 x 16 centre) in the top half of centred k-space,
+    over the three example slices of a score run; 0.5 = balanced, near 1 or 0 = one-sided (partial Fourier)."""
+    masks = np.load(results / f'{name}.npz', allow_pickle=True)['example_masks'][:, -1].astype(float)
+    masks[:, 56:72, 56:72] = 0
+    top = masks[:, :64].sum((1, 2)) / masks.sum((1, 2))
+    return {'top_half_share': [float(x) for x in top]}
 
 
 def fmt(c, digits=2):
@@ -163,6 +173,9 @@ def main():
         summary['probe'][mode] = {f'{arm}_s{s}': probe_block(r, f'{arm}_s{s}_rot__{suffix}')
                                   for arm in ('F', 'Fb', 'L') for s in SEEDS}
 
+    summary['mask_sidedness'] = {n: mask_sidedness(r, n) for n in
+                                 [f'{arm}_s{s}_rot__test_tilted' for arm in ('F', 'Fb', 'L') for s in SEEDS]
+                                 + ['F_s42_up__test_upright', 'L_s42_up__test_upright']}
     w_final = {arm: [summary['probe']['turned'][f'{arm}_s{s}']['aligned'][-1]['mean'] for s in SEEDS]
                for arm in ('F', 'Fb')}
     gaps = [f - b for f, b in zip(w_final['F'], w_final['Fb'])]
@@ -232,6 +245,9 @@ def markdown(s):
                 anti = fmt(block['anti'][t]) if block['anti'] else 'n/a'
                 diff = fmt(block['aligned_minus_anti'][t]) if block['aligned_minus_anti'] else 'n/a'
                 lines.append(f"| {mode} | {run} | {t + 1} | {fmt(w)} | {anti} | {diff} |")
+    lines += ['', '## Mask sidedness (final mask, 3 example slices, centre square excluded)', '',
+              '| Run | Share of samples in the top half of k-space |', '|---|---|']
+    lines += [f"| {k} | {', '.join(f'{x:.2f}' for x in v['top_half_share'])} |" for k, v in s['mask_sidedness'].items()]
     lines += ['', '## Frozen criteria', '', '| Criterion | Value | Met |', '|---|---|---|']
     for name, c in s['criteria'].items():
         value = c.get('value', c.get('mean', c.get('per_seed')))

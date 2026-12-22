@@ -104,14 +104,15 @@ def recon_figures(runs, data_root, results, out, device):
             rgb[bm > 0] = np.array([0xf4, 0x72, 0x30]) / 255
             rgb[(fm > 0) & (bm > 0)] = 0.2
             axes[2, s].imshow(rgb)
-            axes[2, s].set_title(f'step {s + 1} cumulative: F only (blue), Fb only (orange), both (dark)\n'
-                                 f'F {fm.mean():.3f}, Fb {bm.mean():.3f} of k-space', fontsize=7)
+            axes[2, s].set_title(f'masks after step {s + 1}\nF {fm.mean():.3f}, Fb {bm.mean():.3f} of k-space',
+                                 fontsize=8)
         axes[2, 4].axis('off')
         for ax in axes.flat:
             ax.set_xticks([])
             ax.set_yticks([])
             ax.grid(False)
-        fig.suptitle('Seed 42, tilted training; k-space masks centred (DC in the middle)', fontsize=9)
+        fig.suptitle('Seed 42, tilted training. Bottom row: cumulative k-space masks, DC in the middle; '
+                     'blue = F only, orange = Fb only, dark = both', fontsize=9)
         fig.tight_layout()
         fig.savefig(out / f'recon_{k + 1}.png', dpi=130)
         plt.close(fig)
