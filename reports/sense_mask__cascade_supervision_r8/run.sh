@@ -7,6 +7,8 @@
 #     their per-slice scores in reports/sense_mask__loss_region_r8/results, and outline_region_s42-44 in
 #     /export/scratch/bkadota/sense_mask__outline_support_r8 (runs/; scores/ with the val images, reference_images.npz
 #     and supports.npz) with their scores in reports/sense_mask__outline_support_r8/results;
+#   - for map_symmetry.py, the maps and saved val figures of loupe_training__seed_spread_r8 (J_s42-44, J_s42-44_p20) and
+#     sdd_sync (L_blue_s42-44) under /export/scratch/bkadota;
 #   - one GPU of 0-1 (the probe was run split over GPUs 0 and 1 by arm; one GPU gives the same files), the local v1 raw
 #     data, and wandb access for curves.py.
 # Scoring writes val images into EXP_DIR/scores (control_check/ for the control rescore). Every step recomputes except
@@ -24,3 +26,4 @@ python -B reports/sense_mask__cascade_supervision_r8/analysis/cascade_images.py 
 python -B reports/sense_mask__cascade_supervision_r8/analysis/curves.py
 python -B reports/sense_mask__cascade_supervision_r8/analysis/compare.py
 python -B reports/sense_mask__cascade_supervision_r8/analysis/figures.py
+python -B reports/sense_mask__cascade_supervision_r8/analysis/map_symmetry.py
