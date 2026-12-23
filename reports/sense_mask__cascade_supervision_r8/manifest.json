@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T10:21:54+00:00",
+  "generated_at": "2026-12-23T18:52:56+00:00",
   "code": {
-    "produced_at": "ec5d372f641a29ac3773698de0b1ccf4d3026019",
-    "produced_at_subject": "analysis: sense_mask__cascade_supervision_r8 criteria and tables, curves, per-cascade images, figures, run.sh",
-    "head": "ec5d372f641a29ac3773698de0b1ccf4d3026019",
+    "produced_at": "432f8c8ba4528e3f9e65624e48ba406ea0e7e196",
+    "produced_at_subject": "analysis: sense_mask__cascade_supervision_r8 map symmetry against longer runs",
+    "head": "432f8c8ba4528e3f9e65624e48ba406ea0e7e196",
     "branch": "exp/sense_mask__cascade_supervision_r8",
     "dirty_tracked_files": [],
     "scripts": [
@@ -34,6 +34,10 @@
       },
       {
         "path": "reports/sense_mask__cascade_supervision_r8/analysis/figures.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__cascade_supervision_r8/analysis/map_symmetry.py",
         "changed_since_produced_at": false
       }
     ]
@@ -280,10 +284,6 @@
       "wandb_run_id": "c2x1x32l",
       "trained_at_commit": "0270e32a6ba1e758c3c51e05b5280092095984b1",
       "checkpoints": {
-        "best_model.pt": {
-          "bytes": 123816716,
-          "modified": "2026-12-18T06:18:00+00:00"
-        },
         "last_model.pt": {
           "bytes": 123816716,
           "modified": "2026-12-18T06:17:59+00:00"
@@ -330,10 +330,6 @@
       "wandb_run_id": "xr38obg4",
       "trained_at_commit": "0270e32a6ba1e758c3c51e05b5280092095984b1",
       "checkpoints": {
-        "best_model.pt": {
-          "bytes": 123816716,
-          "modified": "2026-12-18T06:52:55+00:00"
-        },
         "last_model.pt": {
           "bytes": 123816716,
           "modified": "2026-12-18T06:52:55+00:00"
@@ -380,10 +376,6 @@
       "wandb_run_id": "awb58s2t",
       "trained_at_commit": "0270e32a6ba1e758c3c51e05b5280092095984b1",
       "checkpoints": {
-        "best_model.pt": {
-          "bytes": 123816716,
-          "modified": "2026-12-18T07:26:12+00:00"
-        },
         "last_model.pt": {
           "bytes": 123816716,
           "modified": "2026-12-18T07:26:11+00:00"
@@ -583,10 +575,6 @@
       "wandb_run_id": "y945bnq3",
       "trained_at_commit": "6c099058275890f1f81a4a380eb1f671324669f5",
       "checkpoints": {
-        "best_model.pt": {
-          "bytes": 123816844,
-          "modified": "2026-12-18T21:50:55+00:00"
-        },
         "last_model.pt": {
           "bytes": 123816844,
           "modified": "2026-12-18T21:50:55+00:00"
@@ -633,10 +621,6 @@
       "wandb_run_id": "2nkkxfxs",
       "trained_at_commit": "6c099058275890f1f81a4a380eb1f671324669f5",
       "checkpoints": {
-        "best_model.pt": {
-          "bytes": 123816844,
-          "modified": "2026-12-18T22:25:28+00:00"
-        },
         "last_model.pt": {
           "bytes": 123816844,
           "modified": "2026-12-18T22:25:28+00:00"
@@ -683,10 +667,6 @@
       "wandb_run_id": "2hm0bbel",
       "trained_at_commit": "6c099058275890f1f81a4a380eb1f671324669f5",
       "checkpoints": {
-        "best_model.pt": {
-          "bytes": 123816844,
-          "modified": "2026-12-18T23:00:27+00:00"
-        },
         "last_model.pt": {
           "bytes": 123816844,
           "modified": "2026-12-18T23:00:26+00:00"
@@ -703,7 +683,8 @@
     "python -B reports/sense_mask__cascade_supervision_r8/analysis/cascade_images.py --device cuda:0",
     "python -B reports/sense_mask__cascade_supervision_r8/analysis/curves.py",
     "python -B reports/sense_mask__cascade_supervision_r8/analysis/compare.py",
-    "python -B reports/sense_mask__cascade_supervision_r8/analysis/figures.py"
+    "python -B reports/sense_mask__cascade_supervision_r8/analysis/figures.py",
+    "python -B reports/sense_mask__cascade_supervision_r8/analysis/map_symmetry.py"
   ],
   "results": [
     {
@@ -742,6 +723,11 @@
       "sha256": "de509df17e5a9b82"
     },
     {
+      "path": "analysis/map_symmetry.py",
+      "bytes": 4842,
+      "sha256": "89e77fb8b8c22509"
+    },
+    {
       "path": "analysis/score_cascade.py",
       "bytes": 3758,
       "sha256": "79494cbe2d23af99"
@@ -770,6 +756,11 @@
       "path": "figures/criteria.png",
       "bytes": 63193,
       "sha256": "6e6cf20e89688ea7"
+    },
+    {
+      "path": "figures/map_symmetry.png",
+      "bytes": 1226776,
+      "sha256": "d96d53b4b414e4ae"
     },
     {
       "path": "figures/masks.png",
@@ -945,6 +936,11 @@
       "path": "results/identity.json",
       "bytes": 2598,
       "sha256": "d160a1057c128ec5"
+    },
+    {
+      "path": "results/map_symmetry.json",
+      "bytes": 7114,
+      "sha256": "19c353b998c39b09"
     },
     {
       "path": "results/masks.json",

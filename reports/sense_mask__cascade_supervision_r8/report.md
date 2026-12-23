@@ -2,16 +2,17 @@
 
 | | |
 |---|---|
-| Code | results produced at `ec5d372` (analysis: sense_mask__cascade_supervision_r8 criteria and tables, curves, per-cascade images, figures, run.sh); branch `exp/sense_mask__cascade_supervision_r8` |
+| Code | results produced at `432f8c8` (analysis: sense_mask__cascade_supervision_r8 map symmetry against longer runs); branch `exp/sense_mask__cascade_supervision_r8` |
 | Metric mask | **apodized**: k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20 |
 | Runs | 12 checkpoint directories under `checkpoints/` (untracked; names, overrides, wandb ids in `manifest.json`) |
-| Results | 64 files next to this report, hashed in `manifest.json` |
+| Results | 67 files next to this report, hashed in `manifest.json` |
 | Reproduce | `bash run.sh` from the repo root |
 
-- **Status:** awaiting the verdict.
+- **Status:** parked (2026-12-23), the owner's verdict. A loss on every cascade made the intermediate images good and the
+  final output worse (−0.35 / −0.45 dB on average), and it did not settle whether the space outside the object matters.
 - **Branch:** `exp/sense_mask__cascade_supervision_r8`. Proposal `2d19a86`; run state `cf5edd1` (`loss.cascade_weight`,
-  default 0, and `pre_outline` ported unchanged from `d1b7206`); analysis `8f89470`, results produced at `ec5d372`.
-- **Recommendation:** park. Neither frozen row is met. The direction is clear, though: a loss on every cascade lowered
+  default 0, and `pre_outline` ported unchanged from `d1b7206`); analysis `8f89470`, `ec5d372` and `432f8c8`.
+- **Recommendation (at the verdict):** park. Neither frozen row is met. The direction is clear, though: a loss on every cascade lowered
   final PSNR in all 6 same-seed pairs, by −0.35 dB (null maps) and −0.45 dB (outline maps) on average. It did not
   change the outline's cost in a consistent direction.
 
@@ -101,7 +102,10 @@ Every run reached epoch 40 at the first attempt. The new runs took 39–46 min, 
    - the same contrasts per scanner stratum (manifest model and field strength, strata with ≥ 30 slices);
    - learned LOUPE maps: p = sigmoid(slope × logit), smooth-band correlation (4 px Gaussian, the parked `masks.py`)
      within an arm between seeds and between arms at the same seed, and the share of p in rings of distance from DC.
-6. **Curves** (`reports/sense_mask__cascade_supervision_r8/analysis/curves.py`), from wandb. **Per-cascade images** (`reports/sense_mask__cascade_supervision_r8/analysis/cascade_images.py`): one
+6. **Map symmetry** (`reports/sense_mask__cascade_supervision_r8/analysis/map_symmetry.py`): the share of p right of DC at 32–98 columns, rows within 127 of
+   DC, from the final checkpoints; by epoch it is read off the saved val figures, which match the checkpoints within 0.02.
+   Added after the results were first reported; not part of the frozen plan.
+7. **Curves** (`reports/sense_mask__cascade_supervision_r8/analysis/curves.py`), from wandb. **Per-cascade images** (`reports/sense_mask__cascade_supervision_r8/analysis/cascade_images.py`): one
    median-gain slice per protocol, seed 42. **Figures** (`reports/sense_mask__cascade_supervision_r8/analysis/figures.py`).
 
 ## Results
@@ -168,6 +172,22 @@ the slice mean for PSNR and brightness, the slice median for energy ratios.
 - **`outline_cascade_s43`, the outlier:** its correlation with its control is the lowest (0.986), and its p beyond
   128 px is the lowest (0.122). It is also the run with the largest PSNR loss (−0.98 dB), the largest SSIM drop
   (−0.0095), and a val curve that trails from about epoch 9 (`figures/training_curves.png`).
+- **The maps are only weakly one-sided** (`reports/sense_mask__cascade_supervision_r8/analysis/map_symmetry.py`). Longer training on more data gives
+  a clear partial-Fourier shape; every run at this budget does not. Share of p right of DC at 32–98 columns (0.5 =
+  symmetric, 0 = one-sided):
+
+  | Training | s42 / s43 / s44 |
+  |---|---|
+  | `null_region` | 0.35 / 0.34 / 0.33 |
+  | `null_cascade` | 0.34 / 0.36 / 0.35 |
+  | `outline_region` | 0.35 / 0.35 / 0.34 |
+  | `outline_cascade` | 0.35 / 0.37 / 0.35 |
+  | seed-spread study, FLAIR + knee, 20% of volumes, 40 epochs | 0.37 / 0.40 / 0.37 |
+  | seed-spread study, FLAIR + knee, all volumes, 100 epochs | 0.15 / 0.16 / 0.11 |
+  | blue-noise study, FLAIR only, all volumes, 100 epochs | 0.07 / 0.06 / 0.02 |
+
+  The new loss moves the share by −0.006 to +0.021. In the four arms it falls from 0.42–0.44 at epoch 10 to 0.32–0.36 at
+  epoch 40, so the maps had not settled when training stopped.
 - In `figures/masks.png`, the cascade-loss maps lose part of the bright cross through DC (the central column and row)
   and gain a diffuse disc around the centre.
 
@@ -198,6 +218,12 @@ the slice mean for PSNR and brightness, the slice median for energy ratios.
 
 ## Caveats
 
+- **The learned masks are not converged, so this budget cannot answer mask-shape questions.** With 20% of the volumes and
+  40 epochs, the maps are still tilting toward one side of k-space at the last epoch and end at a right-of-DC share of
+  0.33–0.37, against 0.11–0.16 for the same model on all volumes for 100 epochs. The statements above about where the loss
+  moves the mask, and the earlier finding that zeroed maps barely change the mask
+  (`reports/sense_mask__outline_support_r8/report.md`), hold for this budget only. The PSNR contrasts are likewise
+  measured at this budget.
 - **The weight was not tuned.** Only w = 1 was tested. At w = 1 the five intermediate terms together weigh as much as
   the output, and the summed loss raises the share of clipped steps. Muon and Adam are largely insensitive to loss scale,
   but clipping is not. A small or decaying weight, or detaching the mask from the intermediate terms, are untested.
@@ -226,6 +252,8 @@ the slice mean for PSNR and brightness, the slice median for energy ratios.
 - `figures/reconstructions.png`: targets, outputs of the four arms, error maps and evaluation masks, one
   median-gain slice per protocol, seed 42.
 - `figures/masks.png`: mean learned p per arm and the cascade-minus-control differences.
+- `figures/map_symmetry.png`: one learned map per arm and per reference study on one colour scale, each with its column
+  profile and that profile mirrored.
 - `figures/training_curves.png`: output L1, val PSNR and SSIM on the trainer's val subset, reconstructor gradient
   norm, and each cascade's L1 for the cascade arms.
 
