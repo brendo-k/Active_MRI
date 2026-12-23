@@ -1,0 +1,83 @@
+{
+  "epochs": {
+    "new_outline_cascade": 1,
+    "new_null": 1,
+    "new_null_cascade": 1,
+    "old_outline": 1,
+    "old_null": 1,
+    "new_outline": 1
+  },
+  "cascade_loss_weight": {
+    "new_outline_cascade": 1.0,
+    "new_null": 0.0,
+    "new_null_cascade": 1.0,
+    "old_outline": 0.0,
+    "old_null": 0.0,
+    "new_outline": 0.0
+  },
+  "pairs": {
+    "old_null_vs_new_null": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "max_abs_weight_diff": 0.0,
+      "first_differing": [],
+      "val_loss": [
+        0.17140563517808916,
+        0.17140563517808916
+      ],
+      "val_loss_equal": true
+    },
+    "old_outline_vs_new_outline": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "max_abs_weight_diff": 0.0,
+      "first_differing": [],
+      "val_loss": [
+        0.18560607671737672,
+        0.18560607671737672
+      ],
+      "val_loss_equal": true
+    },
+    "new_null_vs_new_null_cascade": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.007467395160347223,
+      "first_differing": [
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.0.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.1.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.1.bias",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.4.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.5.weight"
+      ],
+      "val_loss": [
+        0.17140563517808916,
+        0.1690933021903038
+      ],
+      "val_loss_equal": false
+    },
+    "new_outline_vs_new_outline_cascade": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.007591664791107178,
+      "first_differing": [
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.0.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.1.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.1.bias",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.4.weight",
+        "reconstructor.cascades.0.model.unet.down_sample_layers.0.layers.5.weight"
+      ],
+      "val_loss": [
+        0.18560607671737672,
+        0.17675566911697388
+      ],
+      "val_loss_equal": false
+    }
+  },
+  "verdict": {
+    "null_region_bit_identical_to_old_code": true,
+    "outline_region_bit_identical_to_old_code": true,
+    "cascade_loss_changes_null_training": true,
+    "cascade_loss_changes_outline_training": true,
+    "reuse_condition_met": true
+  }
+}

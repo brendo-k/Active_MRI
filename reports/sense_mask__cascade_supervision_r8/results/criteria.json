@@ -1,0 +1,256 @@
+{
+ "pooled_psnr_db": {
+  "null_region_s42": 33.088016510009766,
+  "null_region_s43": 33.143375396728516,
+  "null_region_s44": 32.97452926635742,
+  "outline_region_s42": 32.808170318603516,
+  "outline_region_s43": 32.93869400024414,
+  "outline_region_s44": 32.78048324584961,
+  "null_cascade_s42": 32.86946487426758,
+  "null_cascade_s43": 32.71488952636719,
+  "null_cascade_s44": 32.557289123535156,
+  "outline_cascade_s42": 32.774654388427734,
+  "outline_cascade_s43": 31.95948600769043,
+  "outline_cascade_s44": 32.4372444152832
+ },
+ "contrasts_db": {
+  "gain_null": {
+   "per_seed": {
+    "42": -0.2185516357421875,
+    "43": -0.4284858703613281,
+    "44": -0.4172401428222656
+   },
+   "mean": -0.35475921630859375,
+   "min": -0.4284858703613281,
+   "max": -0.2185516357421875
+  },
+  "gain_outline": {
+   "per_seed": {
+    "42": -0.03351593017578125,
+    "43": -0.9792079925537109,
+    "44": -0.34323883056640625
+   },
+   "mean": -0.4519875844319661,
+   "min": -0.9792079925537109,
+   "max": -0.03351593017578125
+  },
+  "interaction": {
+   "per_seed": {
+    "42": 0.18503570556640625,
+    "43": -0.5507221221923828,
+    "44": 0.07400131225585938
+   },
+   "mean": -0.09722836812337239,
+   "min": -0.5507221221923828,
+   "max": 0.18503570556640625
+  },
+  "support_cost_region": {
+   "per_seed": {
+    "42": -0.27984619140625,
+    "43": -0.204681396484375,
+    "44": -0.1940460205078125
+   },
+   "mean": -0.22619120279947916,
+   "min": -0.27984619140625,
+   "max": -0.1940460205078125
+  },
+  "support_cost_cascade": {
+   "per_seed": {
+    "42": -0.09481048583984375,
+    "43": -0.7554035186767578,
+    "44": -0.12004470825195312
+   },
+   "mean": -0.32341957092285156,
+   "min": -0.7554035186767578,
+   "max": -0.09481048583984375
+  }
+ },
+ "rows_met": {
+  "Stabilisation transfers": false,
+  "Workspace matters": false,
+  "Stabilisation closes the support cost": false,
+  "Deep supervision hurts (GLEAM holds)": false
+ },
+ "outcome": {
+  "Stabilisation transfers": "not met",
+  "Workspace matters": "not met",
+  "Stabilisation closes the support cost": "not met",
+  "Deep supervision hurts (GLEAM holds)": "not met"
+ },
+ "row_outcomes": {
+  "effect of the loss": "Inconclusive",
+  "interaction with the maps": "Inconclusive"
+ },
+ "gate": {
+  "bar_db": 3.0,
+  "met_all": true,
+  "per_network": {
+   "null_cascade_s42": {
+    "control": "null_region_s42",
+    "mean_c1_5_psnr_db": 32.25565921726364,
+    "control_mean_c1_5_psnr_db": 19.790438124958822,
+    "difference_db": 12.46522109230482,
+    "fitted_difference_db": 9.139706668912805,
+    "met": true
+   },
+   "outline_cascade_s42": {
+    "control": "outline_region_s42",
+    "mean_c1_5_psnr_db": 32.131849598663145,
+    "control_mean_c1_5_psnr_db": 19.46993433452366,
+    "difference_db": 12.661915264139484,
+    "fitted_difference_db": 8.355767216205106,
+    "met": true
+   },
+   "null_cascade_s43": {
+    "control": "null_region_s43",
+    "mean_c1_5_psnr_db": 31.968885790625098,
+    "control_mean_c1_5_psnr_db": 17.6399754914952,
+    "difference_db": 14.328910299129898,
+    "fitted_difference_db": 9.446228555948988,
+    "met": true
+   },
+   "outline_cascade_s43": {
+    "control": "outline_region_s43",
+    "mean_c1_5_psnr_db": 31.656096426842755,
+    "control_mean_c1_5_psnr_db": 19.299341523315146,
+    "difference_db": 12.356754903527609,
+    "fitted_difference_db": 8.471144265213251,
+    "met": true
+   },
+   "null_cascade_s44": {
+    "control": "null_region_s44",
+    "mean_c1_5_psnr_db": 32.0158202472486,
+    "control_mean_c1_5_psnr_db": 20.186655780626893,
+    "difference_db": 11.829164466621705,
+    "fitted_difference_db": 8.350594548224414,
+    "met": true
+   },
+   "outline_cascade_s44": {
+    "control": "outline_region_s44",
+    "mean_c1_5_psnr_db": 31.920853568058384,
+    "control_mean_c1_5_psnr_db": 19.531228845997862,
+    "difference_db": 12.389624722060521,
+    "fitted_difference_db": 9.65719152604094,
+    "met": true
+   }
+  }
+ },
+ "support_cost_cascade_mean_db": -0.32341957092285156,
+ "validity": {
+  "epochs": {
+   "null_region_s42": 40,
+   "outline_region_s42": 40,
+   "null_cascade_s42": 40,
+   "outline_cascade_s42": 40,
+   "null_region_s43": 40,
+   "outline_region_s43": 40,
+   "null_cascade_s43": 40,
+   "outline_cascade_s43": 40,
+   "null_region_s44": 40,
+   "outline_region_s44": 40,
+   "null_cascade_s44": 40,
+   "outline_cascade_s44": 40
+  },
+  "pooled_ssim_masked": {
+   "null_region_s42": 0.8573210835456848,
+   "outline_region_s42": 0.8558210134506226,
+   "null_cascade_s42": 0.8546919822692871,
+   "outline_cascade_s42": 0.8544293642044067,
+   "null_region_s43": 0.8577626943588257,
+   "outline_region_s43": 0.8566315770149231,
+   "null_cascade_s43": 0.8521759510040283,
+   "outline_cascade_s43": 0.8470983505249023,
+   "null_region_s44": 0.8569999933242798,
+   "outline_region_s44": 0.8554750680923462,
+   "null_cascade_s44": 0.8517792224884033,
+   "outline_cascade_s44": 0.8505645394325256
+  },
+  "ssim_minus_control": {
+   "null_cascade_s42": -0.002629101276397705,
+   "outline_cascade_s42": -0.0013916492462158203,
+   "null_cascade_s43": -0.005586743354797363,
+   "outline_cascade_s43": -0.009533226490020752,
+   "null_cascade_s44": -0.005220770835876465,
+   "outline_cascade_s44": -0.004910528659820557
+  },
+  "invalid_runs": [],
+  "final_decode_vs_forward_max_abs_db": {
+   "null_region_s42": 0.02854156494140625,
+   "outline_region_s42": 0.021862030029296875,
+   "null_cascade_s42": 0.009181976318359375,
+   "outline_cascade_s42": 0.01290130615234375,
+   "null_region_s43": 0.028034210205078125,
+   "outline_region_s43": 0.0187530517578125,
+   "null_cascade_s43": 0.008274078369140625,
+   "outline_cascade_s43": 0.01961517333984375,
+   "null_region_s44": 0.03649139404296875,
+   "outline_region_s44": 0.019994735717773438,
+   "null_cascade_s44": 0.007907867431640625,
+   "outline_cascade_s44": 0.010005950927734375
+  },
+  "sampled_fraction": {
+   "null_region_s42": [
+    0.125,
+    0.125
+   ],
+   "outline_region_s42": [
+    0.125,
+    0.125
+   ],
+   "null_cascade_s42": [
+    0.125,
+    0.125
+   ],
+   "outline_cascade_s42": [
+    0.125,
+    0.125
+   ],
+   "null_region_s43": [
+    0.125,
+    0.125
+   ],
+   "outline_region_s43": [
+    0.125,
+    0.125
+   ],
+   "null_cascade_s43": [
+    0.125,
+    0.125
+   ],
+   "outline_cascade_s43": [
+    0.125,
+    0.125
+   ],
+   "null_region_s44": [
+    0.125,
+    0.125
+   ],
+   "outline_region_s44": [
+    0.125,
+    0.125
+   ],
+   "null_cascade_s44": [
+    0.125,
+    0.125
+   ],
+   "outline_cascade_s44": [
+    0.125,
+    0.125
+   ]
+  },
+  "eval_mask_deterministic": {
+   "null_region_s42": true,
+   "outline_region_s42": true,
+   "null_cascade_s42": true,
+   "outline_cascade_s42": true,
+   "null_region_s43": true,
+   "outline_region_s43": true,
+   "null_cascade_s43": true,
+   "outline_cascade_s43": true,
+   "null_region_s44": true,
+   "outline_region_s44": true,
+   "null_cascade_s44": true,
+   "outline_cascade_s44": true
+  }
+ }
+}
