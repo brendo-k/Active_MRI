@@ -53,6 +53,7 @@ SYNTHSTRIP_THREADS = 4
 KNEE_EDGE_PX = 3
 KNEE_CLASSES = ('PD', 'PDFS')
 BRIGHT_CSF_CLASSES = ('T2',)
+T1_BRIGHT_TAIL = 0.02
 MIN_OBJECT_PX = 500
 
 
@@ -121,11 +122,16 @@ def otsu_thresholds(values, count):
 def tissue_rois(image, brain, bright_csf):
     """Boolean (CSF, WM, GM) ROIs of one slice and the N4 bias field (image / corrected). N4 runs inside the brain mask,
     then 3 Otsu classes of the smoothed log intensity (T2: WM < GM < CSF; T1: CSF < GM < WM), each eroded by 1 px
-    against partial volume; WM loses its LESION_QUANTILE tail away from GM (T2: brightest; T1: darkest)."""
+    against partial volume; WM loses its LESION_QUANTILE tail away from GM (T2: brightest; T1: darkest).
+    T1 only: the brightest T1_BRIGHT_TAIL of the brain (vessels, sinus, enhancement) is left out of the Otsu fit and of
+    WM; otherwise it takes the top class and WM is labelled GM (seen on Aera AXT1). On T2 the bright tail is CSF."""
     corrected = n4_corrected(image, brain)
     log_image = ndimage.gaussian_filter(np.log(np.maximum(corrected, 1e-12)), CSF_SMOOTH_PX)
-    low, high = otsu_thresholds(log_image[brain], 2)
-    dark, middle, bright = brain & (log_image < low), brain & (log_image >= low) & (log_image < high), brain & (log_image >= high)
+    values = log_image[brain]
+    cap = np.inf if bright_csf else np.quantile(values, 1 - T1_BRIGHT_TAIL)
+    low, high = otsu_thresholds(values[values <= cap], 2)
+    dark, middle = brain & (log_image < low), brain & (log_image >= low) & (log_image < high)
+    bright = brain & (log_image >= high) & (log_image <= cap)
     classes = dict(wm=dark, gm=middle, csf=bright) if bright_csf else dict(csf=dark, gm=middle, wm=bright)
     rois = {name: ndimage.binary_erosion(roi) for name, roi in classes.items()}
     if rois['wm'].any():
@@ -149,11 +155,14 @@ def voxel_size_mm(fname):
 def synthstrip(volume, voxel, sif, reverse_slices):
     """SynthStrip brain mask (slices, H, W) of an RSS volume (slices, H, W). Axes go to NIfTI as rows -> anterior to
     posterior, columns -> patient right to left (radiological), slices -> inferior to superior unless reversed."""
-    with tempfile.TemporaryDirectory(dir=sif.parent) as tmp:
+    with tempfile.TemporaryDirectory(dir=sif.resolve().parent) as tmp:
         data = np.transpose(volume[::-1] if reverse_slices else volume, (2, 1, 0)).astype(np.float32)
         nib.save(nib.Nifti1Image(data, np.diag([-voxel[1], -voxel[0], voxel[2], 1.0])), f'{tmp}/image.nii.gz')
-        subprocess.run(['apptainer', 'exec', '-B', tmp, str(sif), 'mri_synthstrip', '-i', f'{tmp}/image.nii.gz',
-                        '-m', f'{tmp}/mask.nii.gz', '-t', str(SYNTHSTRIP_THREADS)], check=True, capture_output=True)
+        run = subprocess.run(['apptainer', 'exec', '-B', tmp, str(sif.resolve()), 'mri_synthstrip', '-i',
+                              f'{tmp}/image.nii.gz', '-m', f'{tmp}/mask.nii.gz', '-t', str(SYNTHSTRIP_THREADS)],
+                             capture_output=True, text=True)
+        if run.returncode:
+            raise RuntimeError(f'SynthStrip failed ({run.returncode}): {run.stderr[-2000:]}')
         mask = np.transpose(np.asarray(nib.load(f'{tmp}/mask.nii.gz').dataobj) > 0, (2, 1, 0))
     return mask[::-1] if reverse_slices else mask
 

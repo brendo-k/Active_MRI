@@ -53,15 +53,6 @@ BRAIN_METRICS = {
     'peak_over_norm': 'slice peak / loader norm',
     'reference_psnr_ceiling_db': 'reference noise PSNR (dB)',
 }
-T1_METRICS = {
-    'snr_object_median': 'brain SNR (brain mask, median pixel)',
-    'snr_support_median': 'metric-mask SNR (median pixel)',
-    'object_q90_over_q10': 'brain intensity q90 / q10',
-    'object_q90_over_q50': 'brain intensity q90 / q50',
-    'reference_signal_normalised': 'brain median / loader norm',
-    'peak_over_norm': 'slice peak / loader norm',
-    'reference_psnr_ceiling_db': 'reference noise PSNR (dB)',
-}
 KNEE_METRICS = {
     'snr_object_median': 'knee SNR (median pixel)',
     'snr_object_q90': 'knee SNR (90th-percentile pixel)',
@@ -345,13 +336,13 @@ def main():
     out += knee_ratio_section(knee_local)
 
     out.append(f'\n### Brain T1 ({len(t1_imaged)} CoreHPC volumes) by series x scanner\n')
-    out.append(md_table(grouped(t1_imaged, ['protocol', 'field', 'model'], T1_METRICS)))
+    out.append(md_table(grouped(t1_imaged, ['protocol', 'field', 'model'], BRAIN_METRICS)))
     out.append('\nT1 by series x coil group:\n')
     out.append(md_table(grouped(t1_imaged, ['protocol', 'coil_group'],
-                                {k: T1_METRICS[k] for k in ('snr_object_median', 'object_q90_over_q10', 'reference_psnr_ceiling_db')})))
+                                {k: BRAIN_METRICS[k] for k in ('snr_wm', 'gm_over_wm_n4', 'csf_over_wm_n4', 'reference_psnr_ceiling_db')})))
     out.append('\nT1 within scanner, by coils (series pooled):\n')
     out.append(md_table(grouped(t1_imaged, ['model', 'coils'],
-                                {k: T1_METRICS[k] for k in ('snr_object_median', 'object_q90_over_q10', 'reference_psnr_ceiling_db')})))
+                                {k: BRAIN_METRICS[k] for k in ('snr_wm', 'gm_over_wm_n4', 'csf_over_wm_n4', 'reference_psnr_ceiling_db')})))
 
     flair = pd.read_csv(FLAIR_METRICS).merge(pd.read_csv(MANIFEST)[['file', 'model']], on='file')
     summary = []
@@ -400,7 +391,7 @@ def main():
 
     out.append('\n## 5. QC\n')
     for name, frame, columns in (('T2', t2_local, ['air_px_min', 'band_over_air', 'noise_coherence', 'object_over_support', 'csf_fraction_brain', 'brain_order_ratio']),
-                                 ('T1', t1_imaged, ['air_px_min', 'band_over_air', 'noise_coherence', 'object_over_support']),
+                                 ('T1', t1_imaged, ['air_px_min', 'band_over_air', 'noise_coherence', 'object_over_support', 'csf_fraction_brain', 'brain_order_ratio']),
                                  ('knee', knee_local, ['air_px_min', 'psi_pooled_slices', 'noise_coherence', 'object_over_support'])):
         out.append(f'\n{name}:\n')
         out.append(md_table(frame[columns].describe().loc[['min', '50%', 'max']], floatfmt='.3f'))
@@ -419,7 +410,7 @@ def main():
     figure_by_scanner(t2_local, BRAIN_METRICS, f'Brain T2 by scanner ({len(t2_local)} local volumes; bar = median)', 't2_by_scanner.png')
     for protocol in ('T1', 'T1PRE', 'T1POST'):
         sub = t1_imaged[t1_imaged.protocol == protocol]
-        figure_by_scanner(sub, T1_METRICS, f'Brain {protocol} by scanner ({len(sub)} CoreHPC volumes; bar = median)',
+        figure_by_scanner(sub, BRAIN_METRICS, f'Brain {protocol} by scanner ({len(sub)} CoreHPC volumes; bar = median)',
                           f'{protocol.lower()}_by_scanner.png')
     for protocol in ('PD', 'PDFS'):
         sub = knee_local[knee_local.protocol == protocol]

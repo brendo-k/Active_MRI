@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Regenerates every result in this folder. CPU only.
-# T2 / PD / PDFS image censuses run here on the local fastMRI v1 volumes (32 workers; T2 ~15 min, knee ~2.5 h each);
+# T2 / PD / PDFS image censuses run here on the local fastMRI v1 volumes (32 workers; T2 ~15 min with SynthStrip,
+# knee ~10 min each). Brain needs apptainer and /export/scratch/bkadota/tools/synthstrip/synthstrip.sif;
 # delete results/<cls>_image_metrics.csv to recompute one.
 # T1 / T1PRE / T1POST run as CPU jobs on CoreHPC (scripts/data/corehpc_t1_census/README.md: headers.sbatch,
 # make_rows.py, image.sbatch, render.sbatch); results/census_t1.json.gz, results/T1*_image_metrics.csv,
