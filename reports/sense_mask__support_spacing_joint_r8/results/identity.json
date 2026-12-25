@@ -1,0 +1,82 @@
+{
+  "pairs": {
+    "old_a_vs_old_b": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "max_abs_weight_diff": 0.0,
+      "val_loss": [
+        0.17140563517808916,
+        0.17140563517808916
+      ]
+    },
+    "old_a_vs_new_control": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "max_abs_weight_diff": 0.0,
+      "val_loss": [
+        0.17140563517808916,
+        0.17140563517808916
+      ]
+    },
+    "new_control_vs_new_own": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.007088810205459595,
+      "val_loss": [
+        0.17140563517808916,
+        0.17009836077690124
+      ]
+    },
+    "new_control_vs_new_average": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.006936416029930115,
+      "val_loss": [
+        0.17140563517808916,
+        0.16991174310445786
+      ]
+    },
+    "new_control_vs_new_other": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.007198959589004517,
+      "val_loss": [
+        0.17140563517808916,
+        0.1697754293680191
+      ]
+    },
+    "new_own_vs_new_average": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.006529673933982849,
+      "val_loss": [
+        0.17009836077690124,
+        0.16991174310445786
+      ]
+    },
+    "new_own_vs_new_other": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.006862172856926918,
+      "val_loss": [
+        0.17009836077690124,
+        0.1697754293680191
+      ]
+    },
+    "new_average_vs_new_other": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "max_abs_weight_diff": 0.00635208934545517,
+      "val_loss": [
+        0.16991174310445786,
+        0.1697754293680191
+      ]
+    }
+  },
+  "verdict": {
+    "old_code_reproducible": true,
+    "baseline_bit_identical_to_0270e32": true,
+    "every_new_arm_trains_differently": true,
+    "reuse_condition_met": true
+  }
+}

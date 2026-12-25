@@ -1,0 +1,938 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-24T21:39:11+00:00",
+  "code": {
+    "produced_at": "280a3fda4824efa7c0a3cd793d71f3dab8767b5d",
+    "produced_at_subject": "sense_mask__support_spacing_joint_r8: baseline check, post-hoc tables, mask statistics, figure labels",
+    "head": "93df1eb2954889d68c830babe64eb93148b32c67",
+    "branch": "exp/sense_mask__support_spacing_joint_r8",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/identity.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/score.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/baseline_check.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/compare.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/posthoc.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/mask_stats.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/curves.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/examples.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/sense_mask__support_spacing_joint_r8/analysis/figures.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/data/build_spacing_kernels.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/fastmri_local_v1/manifest.csv",
+      "roots": {
+        "local_batch2": "/export/scratch/bkadota/fastmri_raw/knee",
+        "hpc": "/export/scratch/bkadota/fastmri_raw/{anatomy}"
+      },
+      "train_tier": "S",
+      "limit_volumes": 0.2,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": null,
+      "val_half": "all",
+      "train_slice_stride": 1,
+      "condition_classes": [
+        "brain",
+        "knee-PD",
+        "knee-PDFS"
+      ],
+      "classes": [
+        "FLAIR",
+        "knee"
+      ],
+      "anatomy": [
+        "brain",
+        "knee"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "local v1 val, all volumes: brain (FLAIR) 40 volumes / 605 slices, knee PD 20 / 673, knee PDFS 20 / 660 (1938 slices); trained on 20% of the train volumes: brain 16 / 241, PD 8 / 266, PDFS 8 / 265; own, average and other trained at fde90f2, null_region reused from sense_mask__loss_region_r8 (trained at 0270e32)"
+  },
+  "runs": [
+    {
+      "name": "average_s42",
+      "path": "checkpoints/average_s42",
+      "config_sha256": "dace3ae7757c7b24",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/average.npz",
+        "output.run_name=support_spacing_average_s42",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/average_s42"
+      ],
+      "wandb_run_id": "rsyfti0h",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T18:00:24+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T18:00:23+00:00"
+        }
+      }
+    },
+    {
+      "name": "average_s43",
+      "path": "checkpoints/average_s43",
+      "config_sha256": "017d29b58706099e",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/average.npz",
+        "output.run_name=support_spacing_average_s43",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/average_s43"
+      ],
+      "wandb_run_id": "3upcyy98",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T19:24:15+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T19:24:14+00:00"
+        }
+      }
+    },
+    {
+      "name": "average_s44",
+      "path": "checkpoints/average_s44",
+      "config_sha256": "2ac21035ea1a70bf",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/average.npz",
+        "output.run_name=support_spacing_average_s44",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/average_s44"
+      ],
+      "wandb_run_id": "nvaxko9b",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T20:05:24+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T20:05:24+00:00"
+        }
+      }
+    },
+    {
+      "name": "null_region_s42",
+      "path": "checkpoints/null_region_s42",
+      "config_sha256": "a1137b5c61433664",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=blue_noise",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "output.run_name=loss_region_null_region_s42",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__loss_region_r8/runs/null_region_s42"
+      ],
+      "wandb_run_id": "c2x1x32l",
+      "trained_at_commit": "0270e32a6ba1e758c3c51e05b5280092095984b1",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816716,
+          "modified": "2026-12-18T06:17:59+00:00"
+        }
+      }
+    },
+    {
+      "name": "null_region_s43",
+      "path": "checkpoints/null_region_s43",
+      "config_sha256": "20bf3552ed8ecd8b",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=blue_noise",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "output.run_name=loss_region_null_region_s43",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__loss_region_r8/runs/null_region_s43"
+      ],
+      "wandb_run_id": "xr38obg4",
+      "trained_at_commit": "0270e32a6ba1e758c3c51e05b5280092095984b1",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816716,
+          "modified": "2026-12-18T06:52:55+00:00"
+        }
+      }
+    },
+    {
+      "name": "null_region_s44",
+      "path": "checkpoints/null_region_s44",
+      "config_sha256": "ed09db56c175e4f9",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=blue_noise",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "output.run_name=loss_region_null_region_s44",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__loss_region_r8/runs/null_region_s44"
+      ],
+      "wandb_run_id": "awb58s2t",
+      "trained_at_commit": "0270e32a6ba1e758c3c51e05b5280092095984b1",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816716,
+          "modified": "2026-12-18T07:26:11+00:00"
+        }
+      }
+    },
+    {
+      "name": "other_s42",
+      "path": "checkpoints/other_s42",
+      "config_sha256": "d30fd85018b7af0a",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/other.npz",
+        "output.run_name=support_spacing_other_s42",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/other_s42"
+      ],
+      "wandb_run_id": "e4x6ljr5",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T18:39:19+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T18:39:18+00:00"
+        }
+      }
+    },
+    {
+      "name": "other_s43",
+      "path": "checkpoints/other_s43",
+      "config_sha256": "009acecf2e686b40",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/other.npz",
+        "output.run_name=support_spacing_other_s43",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/other_s43"
+      ],
+      "wandb_run_id": "ssf69ahn",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T19:25:23+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T19:25:22+00:00"
+        }
+      }
+    },
+    {
+      "name": "other_s44",
+      "path": "checkpoints/other_s44",
+      "config_sha256": "b3776ed8adb67194",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/other.npz",
+        "output.run_name=support_spacing_other_s44",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/other_s44"
+      ],
+      "wandb_run_id": "nmj9djr4",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T20:43:51+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T20:43:50+00:00"
+        }
+      }
+    },
+    {
+      "name": "own_s42",
+      "path": "checkpoints/own_s42",
+      "config_sha256": "d9f09143cd138c9d",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/own.npz",
+        "output.run_name=support_spacing_own_s42",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/own_s42"
+      ],
+      "wandb_run_id": "6eicnsb5",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T18:00:00+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T17:59:59+00:00"
+        }
+      }
+    },
+    {
+      "name": "own_s43",
+      "path": "checkpoints/own_s43",
+      "config_sha256": "8d6d37e91cc4c3de",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/own.npz",
+        "output.run_name=support_spacing_own_s43",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/own_s43"
+      ],
+      "wandb_run_id": "649oodz6",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T18:39:26+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T18:39:26+00:00"
+        }
+      }
+    },
+    {
+      "name": "own_s44",
+      "path": "checkpoints/own_s44",
+      "config_sha256": "0b9d256fdd969c60",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair_knee",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "sampler.preselect_num=10",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "training.lr=0.001",
+        "training.lr_scheduler=step",
+        "training.lr_gamma=0.1",
+        "training.val_every=5",
+        "training.num_step=1",
+        "datasets.roots.local_batch2=/export/scratch/bkadota/fastmri_raw/knee",
+        "sampler.sampler_type=loupe_2d",
+        "sampler.anatomy_conditioning=false",
+        "sampler.loupe_vd_init_power=0",
+        "sampler.slope=10",
+        "sampler.lr=0.001",
+        "datasets.limit_volumes=0.2",
+        "training.num_epochs=40",
+        "training.lr_step_size=36",
+        "sampler.selection=kernel_halftone",
+        "sampler.flat_mask_fraction=0.25",
+        "sampler.flat_mask_decay_epochs=12",
+        "sampler.sense_mask_method=null",
+        "loss.loss_region=metric",
+        "sampler.spacing_kernels=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/kernels/own.npz",
+        "output.run_name=support_spacing_own_s44",
+        "output.out_dir=/export/scratch/bkadota/sense_mask__support_spacing_joint_r8/runs/own_s44"
+      ],
+      "wandb_run_id": "5e5c3pfy",
+      "trained_at_commit": "fde90f2739e1f8a38dff2063e014bf2ce6efd630",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T19:54:50+00:00"
+        },
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-24T20:03:54+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/identity.py",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/score.py --device cuda:0",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/baseline_check.py",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/compare.py",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/posthoc.py",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/mask_stats.py --device cuda:0",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/curves.py",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/examples.py --device cuda:0",
+    "python -B reports/sense_mask__support_spacing_joint_r8/analysis/figures.py"
+  ],
+  "results": [
+    {
+      "path": "analysis/baseline_check.py",
+      "bytes": 1792,
+      "sha256": "37440d87698988c2"
+    },
+    {
+      "path": "analysis/compare.py",
+      "bytes": 6684,
+      "sha256": "0bee430ffd1bd347"
+    },
+    {
+      "path": "analysis/curves.py",
+      "bytes": 3274,
+      "sha256": "4bf40348d1349379"
+    },
+    {
+      "path": "analysis/examples.py",
+      "bytes": 3061,
+      "sha256": "d4294a4e5a6a0293"
+    },
+    {
+      "path": "analysis/figures.py",
+      "bytes": 7748,
+      "sha256": "c6b1f8bd0cb74104"
+    },
+    {
+      "path": "analysis/identity.py",
+      "bytes": 2548,
+      "sha256": "220e64cfb77c3ce8"
+    },
+    {
+      "path": "analysis/mask_stats.py",
+      "bytes": 3936,
+      "sha256": "24e186a7a604038c"
+    },
+    {
+      "path": "analysis/posthoc.py",
+      "bytes": 4264,
+      "sha256": "1603c5877015924c"
+    },
+    {
+      "path": "analysis/score.py",
+      "bytes": 6759,
+      "sha256": "2e1429e3b3f5e221"
+    },
+    {
+      "path": "figures/contrasts.png",
+      "bytes": 171718,
+      "sha256": "faca7211dc1a4033"
+    },
+    {
+      "path": "figures/learned_densities.png",
+      "bytes": 791405,
+      "sha256": "da25cb596594e7d4"
+    },
+    {
+      "path": "figures/masks_large_objects.png",
+      "bytes": 686565,
+      "sha256": "b48183626b6ef500"
+    },
+    {
+      "path": "figures/masks_small_objects.png",
+      "bytes": 822327,
+      "sha256": "8567d65fbf9fd924"
+    },
+    {
+      "path": "figures/reconstructions_large_objects.png",
+      "bytes": 3320697,
+      "sha256": "7d69bf9b51bd35d4"
+    },
+    {
+      "path": "figures/reconstructions_small_objects.png",
+      "bytes": 2166808,
+      "sha256": "86379698055bbf2f"
+    },
+    {
+      "path": "figures/training_curves.png",
+      "bytes": 183329,
+      "sha256": "1c5bbb1c6f138831"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 6059,
+      "sha256": "21f257c5833f1bc8"
+    },
+    {
+      "path": "results/average_s42_scores.csv.gz",
+      "bytes": 132065,
+      "sha256": "0cf3b1a1ab159698"
+    },
+    {
+      "path": "results/average_s43_scores.csv.gz",
+      "bytes": 132057,
+      "sha256": "f77eae97ffc58698"
+    },
+    {
+      "path": "results/average_s44_scores.csv.gz",
+      "bytes": 132076,
+      "sha256": "c20122246b393e66"
+    },
+    {
+      "path": "results/baseline_check.json",
+      "bytes": 890,
+      "sha256": "edf026f4eb672fe3"
+    },
+    {
+      "path": "results/coil_groups.csv",
+      "bytes": 2049,
+      "sha256": "4723943e9c7e4b94"
+    },
+    {
+      "path": "results/contrasts.csv",
+      "bytes": 6433,
+      "sha256": "04ee75a7ae2aa965"
+    },
+    {
+      "path": "results/criteria.json",
+      "bytes": 1211,
+      "sha256": "c1a381ee01051f2b"
+    },
+    {
+      "path": "results/curves.csv",
+      "bytes": 21798,
+      "sha256": "400c68267cef532d"
+    },
+    {
+      "path": "results/identity.json",
+      "bytes": 1986,
+      "sha256": "381af664c40d1bec"
+    },
+    {
+      "path": "results/kernel_slices.csv",
+      "bytes": 349903,
+      "sha256": "1707bfc5ebd9faf6"
+    },
+    {
+      "path": "results/kernels.sha256",
+      "bytes": 228,
+      "sha256": "b556f8099e9caa9a"
+    },
+    {
+      "path": "results/mask_and_network.csv",
+      "bytes": 301,
+      "sha256": "e767fb733912f465"
+    },
+    {
+      "path": "results/mask_stats.csv",
+      "bytes": 1469,
+      "sha256": "fc63ce45a42bf63e"
+    },
+    {
+      "path": "results/null_region_s42_scores.csv.gz",
+      "bytes": 149947,
+      "sha256": "54a5f2edb32a739f"
+    },
+    {
+      "path": "results/null_region_s43_scores.csv.gz",
+      "bytes": 150045,
+      "sha256": "6c62bdd26da8ec34"
+    },
+    {
+      "path": "results/null_region_s44_scores.csv.gz",
+      "bytes": 150076,
+      "sha256": "7f190d168f8001b3"
+    },
+    {
+      "path": "results/other_s42_scores.csv.gz",
+      "bytes": 131958,
+      "sha256": "5a625eb2406408bc"
+    },
+    {
+      "path": "results/other_s43_scores.csv.gz",
+      "bytes": 131886,
+      "sha256": "aca95bc3361b2424"
+    },
+    {
+      "path": "results/other_s44_scores.csv.gz",
+      "bytes": 131679,
+      "sha256": "aa93e1017ed979a9"
+    },
+    {
+      "path": "results/own_s42_scores.csv.gz",
+      "bytes": 132398,
+      "sha256": "92006674081b4b97"
+    },
+    {
+      "path": "results/own_s43_scores.csv.gz",
+      "bytes": 132131,
+      "sha256": "2de361f55ea35bb3"
+    },
+    {
+      "path": "results/own_s44_scores.csv.gz",
+      "bytes": 132161,
+      "sha256": "556510f52da3de07"
+    },
+    {
+      "path": "results/pooled.csv",
+      "bytes": 2534,
+      "sha256": "7d124136bcf131bc"
+    },
+    {
+      "path": "results/protocol_table.csv",
+      "bytes": 1599,
+      "sha256": "ab93837373a8f0b0"
+    },
+    {
+      "path": "results/run_checks.json",
+      "bytes": 1950,
+      "sha256": "f13c547c92b60cfb"
+    },
+    {
+      "path": "results/seed_intervals.csv",
+      "bytes": 498,
+      "sha256": "bf393dd584e645a5"
+    },
+    {
+      "path": "results/small_by_protocol.csv",
+      "bytes": 710,
+      "sha256": "196373894b39466f"
+    },
+    {
+      "path": "results/trio_volumes.csv",
+      "bytes": 1270,
+      "sha256": "cde3c48698b1bd5d"
+    }
+  ]
+}
