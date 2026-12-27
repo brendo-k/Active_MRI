@@ -33,27 +33,29 @@ def unmasked_density(sampler, pred, observed, sampled):
     return density / density.max()
 
 
-def turned_density(density, sampled, centre, angle):
-    if angle:
-        density = turn_centred_maps(density.masked_fill(centre, 0), torch.tensor([angle]))
-    return density * (1 - sampled)
+def turn_with_empty_centre(density, centre, angle):
+    return turn_centred_maps(density.masked_fill(centre, 0), torch.tensor([angle]))
+
+
+def turned_density(density, sampled, centre, angle, turn=turn_with_empty_centre):
+    return (turn(density, centre, angle) if angle else density) * (1 - sampled)
 
 
 @torch.no_grad()
-def turned_rollout(model, kspace, u, angle):
+def turned_rollout(model, kspace, u, angle, turn=turn_with_empty_centre):
     """One slice (1HW2), densities turned by `angle` degrees. Returns recon (HW) and final mask (HW)."""
     centre = corner_square(model.shape, model.preselect_num, kspace.device)
     sampled = centre[None].float()
     reconstruct = lambda: model.reconstructor(zero_filled_image(kspace * sampled[..., None]))
     if isinstance(model, LOUPE):
-        density = turned_density(model.prob_map()[..., 0], sampled, centre, angle)
+        density = turned_density(model.prob_map()[..., 0], sampled, centre, angle, turn)
         sampled = sampled + draw(rescale_prob_map(density, model.sparsity), u[0])
         return reconstruct().norm(dim=1)[0], sampled[0]
     step_sparsity = model.budget / model.num_step / (model.shape[0] * model.shape[1])
     recon = reconstruct()
     for t in range(model.num_step):
         density = unmasked_density(model.mask_net, real_image_kspace(recon), kspace * sampled[..., None], sampled[None])
-        density = turned_density(density, sampled, centre, angle)
+        density = turned_density(density, sampled, centre, angle, turn)
         sampled = torch.clamp(sampled + draw(rescale_prob_map(density, step_sparsity), u[t]), 0, 1)
         recon = reconstruct()
     return recon[0, 0], sampled[0]

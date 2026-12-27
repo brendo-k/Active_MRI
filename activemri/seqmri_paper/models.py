@@ -173,9 +173,10 @@ class ThresholdRandomMaskSigmoidV1(Function):
 binarize = ThresholdRandomMaskSigmoidV1.apply
 
 
-def turn_centred_maps(maps, angles):
+def turn_centred_maps(maps, angles, mode='bilinear'):
     """Turn ifftshifted maps NHW by degrees (N,), as scipy.ndimage.rotate(centred map, angle, reshape=False, order=1,
-    mode='nearest') turns them: bilinear, about the array centre, edges repeated. Differentiable in `maps`."""
+    mode='nearest') turns them: bilinear, about the array centre, edges repeated. Differentiable in `maps`.
+    mode='nearest' copies the nearest value instead, which does not blur."""
     n, h, w = maps.shape
     rad = torch.deg2rad(angles.to(maps))
     y, x = torch.meshgrid(torch.arange(h, device=maps.device) - (h - 1) / 2,
@@ -183,7 +184,7 @@ def turn_centred_maps(maps, angles):
     cos, sin = torch.cos(rad)[:, None, None], torch.sin(rad)[:, None, None]
     source_y, source_x = cos * y + sin * x, -sin * y + cos * x
     grid = torch.stack([source_x * 2 / (w - 1), source_y * 2 / (h - 1)], dim=-1)
-    turned = F.grid_sample(fftshift(maps, (1, 2))[:, None], grid, mode='bilinear', padding_mode='border',
+    turned = F.grid_sample(fftshift(maps, (1, 2))[:, None], grid, mode=mode, padding_mode='border',
                            align_corners=True)
     return ifftshift(turned[:, 0], (1, 2))
 
