@@ -1,0 +1,25 @@
+{
+  "pairs": {
+    "parent_average_vs_average_now": {
+      "tensors": 482,
+      "tensors_differing": 0,
+      "val_loss": [
+        0.16991174310445786,
+        0.16991174310445786
+      ]
+    },
+    "average_now_vs_greedy_blue": {
+      "tensors": 482,
+      "tensors_differing": 481,
+      "val_loss": [
+        0.16991174310445786,
+        0.17005835413932802
+      ]
+    }
+  },
+  "verdict": {
+    "average_reproduced_bit_for_bit": true,
+    "greedy_blue_trains_differently": true,
+    "passed": true
+  }
+}
