@@ -18,10 +18,11 @@ RUN_DIR="$EXP_DIR/runs/$NAME"
 [[ ! -e "$RUN_DIR/model.pt" ]] || { echo "$RUN_DIR already holds a run; move it aside" >&2; exit 1; }
 cd "$ORIG"
 mkdir -p datasets && ln -sfn "$KNEE" datasets/knee
+mkdir -p "$EXP_DIR/runs" && ln -sfn "$EXP_DIR/runs" checkpoints  # their tester only accepts a relative run path
 export PYTHONPATH="$ORIG"
-python3.8 examples/loupe/train_loupe.py --exp-dir "$RUN_DIR" --dataset-name real-knee --accelerations 8 --model LOUPE \
+python3.8 examples/loupe/train_loupe.py --exp-dir "checkpoints/$NAME" --dataset-name real-knee --accelerations 8 --model LOUPE \
     --input_chans 2 --line-constrained 0 --batch-size 16 --noise-type gaussian --loss_type ssim --save-model True \
     --preselect 1 --preselect_num 16 --lr 1e-3 --lr-step-size 10 --lr-gamma 0.5 --resolution 128 128 \
     --random_rotate 0 --device cuda:0 --random_baseline 0 --poisson 0 --spectrum 0 --equispaced 0 --num-epochs "$EPOCHS"
-python3.8 "$EXP_DIR/code/scripts/seqmri_original/score.py" --run "$RUN_DIR" --data "$KNEE" --out "$EXP_DIR/results/$NAME.npz"
+python3.8 "$EXP_DIR/code/scripts/seqmri_original/score.py" --run "checkpoints/$NAME" --data "$KNEE" --out "$EXP_DIR/results/$NAME.npz"
 echo "done $(date -Is)"
