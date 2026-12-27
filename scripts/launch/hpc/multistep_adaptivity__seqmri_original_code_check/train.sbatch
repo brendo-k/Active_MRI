@@ -10,7 +10,8 @@
 
 set -eo pipefail
 source "${EXP_DIR:-$HOME/scratch/multistep_adaptivity__seqmri_original_code_check}/code/scripts/launch/hpc/multistep_adaptivity__seqmri_original_code_check/common.sh"
-start_job "$ORIG_ENV"
+start_job orig
+python3.8 "$EXP_DIR/code/scripts/seqmri_original/check_gpu.py"
 EPOCHS="${EPOCHS:-50}"
 NAME="orig_L_s42_up$([[ "$EPOCHS" == 50 ]] || echo "_smoke$SLURM_JOB_ID")"
 RUN_DIR="$EXP_DIR/runs/$NAME"
@@ -18,9 +19,9 @@ RUN_DIR="$EXP_DIR/runs/$NAME"
 cd "$ORIG"
 mkdir -p datasets && ln -sfn "$KNEE" datasets/knee
 export PYTHONPATH="$ORIG"
-python examples/loupe/train_loupe.py --exp-dir "$RUN_DIR" --dataset-name real-knee --accelerations 8 --model LOUPE \
+python3.8 examples/loupe/train_loupe.py --exp-dir "$RUN_DIR" --dataset-name real-knee --accelerations 8 --model LOUPE \
     --input_chans 2 --line-constrained 0 --batch-size 16 --noise-type gaussian --loss_type ssim --save-model True \
     --preselect 1 --preselect_num 16 --lr 1e-3 --lr-step-size 10 --lr-gamma 0.5 --resolution 128 128 \
     --random_rotate 0 --device cuda:0 --random_baseline 0 --poisson 0 --spectrum 0 --equispaced 0 --num-epochs "$EPOCHS"
-python "$EXP_DIR/code/scripts/seqmri_original/score.py" --run "$RUN_DIR" --data "$KNEE" --out "$EXP_DIR/results/$NAME.npz"
+python3.8 "$EXP_DIR/code/scripts/seqmri_original/score.py" --run "$RUN_DIR" --data "$KNEE" --out "$EXP_DIR/results/$NAME.npz"
 echo "done $(date -Is)"
