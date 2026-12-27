@@ -81,8 +81,7 @@ class ESCKnee(Dataset):
         files = sorted(p.stem for p in self.root.glob('*.npy'))
         if volumes is not None:
             files = files[:volumes]
-        self.blocks = [np.load(self.root / f'{f}.npy', mmap_mode='r') for f in files]
-        self.examples = [(vi, s) for vi, b in enumerate(self.blocks) for s in range(b.shape[0])]
+        self.examples = [(vi, s) for vi, f in enumerate(files) for s in range(self._volume(f).shape[0])]
         self.files = files
         self.norm = float(norm)
         if angles is not None:
@@ -91,6 +90,11 @@ class ESCKnee(Dataset):
             self.angles = paper_angles(len(self.examples))
         else:
             self.angles = np.zeros(len(self.examples))
+
+    def _volume(self, file):
+        """Opened per read: holding all 973 memmaps exceeds a 1,024 open-file limit, and pickling them to spawned
+        loader workers copies the whole set."""
+        return np.load(self.root / f'{file}.npy', mmap_mode='r')
 
     def __len__(self):
         return len(self.examples)
@@ -101,7 +105,7 @@ class ESCKnee(Dataset):
 
     def __getitem__(self, i):
         vi, s = self.examples[i]
-        block = np.asarray(self.blocks[vi][s])
+        block = np.asarray(self._volume(self.files[vi])[s])
         if self.angles[i] != 0:
             block = rotate_kspace(block, self.angles[i])
         k = centre_block(block, IMAGE)
