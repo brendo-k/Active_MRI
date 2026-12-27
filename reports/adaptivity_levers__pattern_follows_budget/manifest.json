@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-27T21:41:51+00:00",
+  "code": {
+    "produced_at": "271c286aa561b0dfeb4f2083b5787da5ae9b6052",
+    "produced_at_subject": "adaptivity_levers__pattern_follows_budget: scripts for the early stop's figures and a post-hoc mask swap, run.sh",
+    "head": "271c286aa561b0dfeb4f2083b5787da5ae9b6052",
+    "branch": "exp/adaptivity_levers__pattern_follows_budget",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "scripts/eval/analyze_pattern_follows_budget.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/adaptivity_levers__pattern_follows_budget/analysis/swap_masks.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/adaptivity_levers__pattern_follows_budget/analysis/figures.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/skyra_t2/manifest.csv",
+      "roots": {
+        "local_batch2": "~/scratch/data/fastmri/knee/data",
+        "hpc": "~/scratch/data/fastmri/{anatomy}/data"
+      },
+      "train_tier": "S",
+      "limit_volumes": 1,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": 0.2,
+      "val_half": "all",
+      "train_slice_stride": 1,
+      "condition_classes": [
+        "brain"
+      ],
+      "classes": [
+        "T2"
+      ],
+      "anatomy": [
+        "brain"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "Skyra 3T brain T2 (configs/datasets/skyra_t2): 200 predictor scans, 3,076 slices, for the early stop; the 11 of them on the lab server, 172 slices, for the mask swap. No test scan was scored."
+  },
+  "runs": [
+    {
+      "name": "T2_follow_s42",
+      "path": "checkpoints/T2_follow_s42",
+      "config_sha256": "7161be04ec39590d",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=skyra_t2",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=60",
+        "training.lr_step_size=54",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=T2_follow_s42",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "sampler.acceleration_range=[4,16]",
+        "sampler.budget_patterns=[4,16]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_limit_volumes=0.2",
+        "output.out_dir=/home/remote/bkadota/scratch/adaptivity_levers__pattern_follows_budget/runs/T2_follow_s42"
+      ],
+      "wandb_run_id": "gh5vs19g",
+      "trained_at_commit": "a6ae72141e8396b9700a9c7b55d5bd263b945ed6",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 125045861,
+          "modified": "2026-12-27T21:41:06+00:00"
+        }
+      }
+    },
+    {
+      "name": "T2_range_s42",
+      "path": "checkpoints/T2_range_s42",
+      "config_sha256": "af0fa75f9f6766db",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=skyra_t2",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=60",
+        "training.lr_step_size=54",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=T2_range_s42",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "sampler.acceleration_range=[4,16]",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_limit_volumes=0.2",
+        "output.out_dir=/home/remote/bkadota/scratch/adaptivity_levers__skyra_t2_first_look_budget/runs/T2_range_s42"
+      ],
+      "wandb_run_id": "ysonv1dt",
+      "trained_at_commit": "392e57b74fcdc7872c3c12e0eaeff94cddc6a68b",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123817061,
+          "modified": "2026-12-26T12:01:23+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "python -B scripts/eval/analyze_pattern_follows_budget.py early-stop",
+    "python -B reports/adaptivity_levers__pattern_follows_budget/analysis/swap_masks.py",
+    "python -B reports/adaptivity_levers__pattern_follows_budget/analysis/figures.py"
+  ],
+  "results": [
+    {
+      "path": "amendment_2026-12-24_start_rule.md",
+      "bytes": 1494,
+      "sha256": "b4dfc3844ddc8e46"
+    },
+    {
+      "path": "amendment_2026-12-26_first_look_budgets.md",
+      "bytes": 3210,
+      "sha256": "a555c8af57723034"
+    },
+    {
+      "path": "analysis/figures.py",
+      "bytes": 9739,
+      "sha256": "bd38dac0426c2cf7"
+    },
+    {
+      "path": "analysis/swap_masks.py",
+      "bytes": 7135,
+      "sha256": "3c10117401403e3f"
+    },
+    {
+      "path": "figures/gain_by_budget.png",
+      "bytes": 79551,
+      "sha256": "5480244b9ac4843e"
+    },
+    {
+      "path": "figures/masks.png",
+      "bytes": 276094,
+      "sha256": "b7624d38493c4b11"
+    },
+    {
+      "path": "figures/swap_masks.png",
+      "bytes": 85469,
+      "sha256": "c968347d1b9baf4b"
+    },
+    {
+      "path": "figures/training_curves.png",
+      "bytes": 78424,
+      "sha256": "54eb9374ee082978"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 6358,
+      "sha256": "bb0e348743572caa"
+    },
+    {
+      "path": "results/criteria_early_stop.json",
+      "bytes": 693,
+      "sha256": "c16051482cca32a1"
+    },
+    {
+      "path": "results/gain_by_budget_early_stop.csv",
+      "bytes": 2205,
+      "sha256": "212c8f89b021f2d0"
+    },
+    {
+      "path": "results/mask_stats.csv",
+      "bytes": 1143,
+      "sha256": "32466aae413c8372"
+    },
+    {
+      "path": "results/masks.npz",
+      "bytes": 322911,
+      "sha256": "8e3f0d45121a5d22"
+    },
+    {
+      "path": "results/policies_early_stop.csv",
+      "bytes": 487,
+      "sha256": "10fc426410c3859d"
+    },
+    {
+      "path": "results/scans_per_budget.csv",
+      "bytes": 155,
+      "sha256": "6141bb36d53fa218"
+    },
+    {
+      "path": "results/swap_masks.csv",
+      "bytes": 2652,
+      "sha256": "8366d6cab1df13fe"
+    },
+    {
+      "path": "results/training_curves.csv",
+      "bytes": 4000,
+      "sha256": "6925b59ba70a7320"
+    }
+  ]
+}
