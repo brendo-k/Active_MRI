@@ -1,0 +1,78 @@
+{
+ "passed": {
+  "settings": true,
+  "slices_and_kernels": true,
+  "scorer": true
+ },
+ "settings": {
+  "differing": {
+   "width_1.0px_s42": [
+    "datasets.roots.hpc",
+    "datasets.roots.local_batch2",
+    "output.out_dir",
+    "output.run_name",
+    "sampler.spacing_kernels"
+   ],
+   "width_1.0px_s43": [
+    "datasets.roots.hpc",
+    "datasets.roots.local_batch2",
+    "output.out_dir",
+    "output.run_name",
+    "sampler.spacing_kernels"
+   ],
+   "width_1.0px_s44": [
+    "datasets.roots.hpc",
+    "datasets.roots.local_batch2",
+    "output.out_dir",
+    "output.run_name",
+    "sampler.spacing_kernels"
+   ],
+   "width_1.5px_s42": [
+    "datasets.roots.hpc",
+    "datasets.roots.local_batch2",
+    "output.out_dir",
+    "output.run_name",
+    "sampler.spacing_kernels"
+   ],
+   "width_1.5px_s43": [
+    "datasets.roots.hpc",
+    "datasets.roots.local_batch2",
+    "output.out_dir",
+    "output.run_name",
+    "sampler.spacing_kernels"
+   ],
+   "width_1.5px_s44": [
+    "datasets.roots.hpc",
+    "datasets.roots.local_batch2",
+    "output.out_dir",
+    "output.run_name",
+    "sampler.spacing_kernels"
+   ]
+  }
+ },
+ "slices_and_kernels": {
+  "slices": {
+   "train": 772,
+   "val": 1938,
+   "val_as_stored": true
+  },
+  "kernels": {
+   "weight_one_pixel_away": {
+    "1.0px": 0.6065306663513184,
+    "1.5px": 0.8007373809814453
+   },
+   "missing": {
+    "1.0px": 0,
+    "1.5px": 0
+   },
+   "one_kernel_each": true,
+   "width_1.5px_is_greedy_blue": true
+  }
+ },
+ "scorer": {
+  "slices": 16,
+  "mean_difference_db": 0.0026737780456540516,
+  "largest_difference_db": 0.010147344726561869,
+  "same_sample_counts": true
+ }
+}
