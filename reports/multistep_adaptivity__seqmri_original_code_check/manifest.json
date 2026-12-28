@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-28T23:41:57+00:00",
+  "code": {
+    "produced_at": "be4e5dbf0d869b06e7c6f8a85dfa6ab156cd02d8",
+    "produced_at_subject": "run state 5: rescoring, curves, summary and figures (analysis only)",
+    "head": "be4e5dbf0d869b06e7c6f8a85dfa6ab156cd02d8",
+    "branch": "exp/multistep_adaptivity__seqmri_original_code_check",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "scripts/seqmri_original/curves.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/seqmri_original/rescore.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "scripts/seqmri_original/summarize.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "full_image",
+    "definition": "no mask: the whole image, as the SeqMRI paper scores single-coil knee (skimage SSIM / PSNR, data range = target max); not comparable to apodized- or legacy-mask numbers"
+  },
+  "data": {
+    "config": null,
+    "note": "emulated single-coil knee, test split upright: 49 volumes, 1,851 slices (PD 24, PDFS 25 volumes; all 3T)"
+  },
+  "runs": [
+    {
+      "name": "orig_L_s42_up",
+      "path": "/export/scratch/bkadota/seqmri_original_code_check/runs/orig_L_s42_up",
+      "trained_at_commit": null,
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 160914232,
+          "modified": "2026-12-28T23:17:19+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_s42_up",
+      "path": "/home/bkadota/data/seqmri_checkpoints/seqmri_paper_replication/L_s42_up",
+      "wandb_run_id": "0i28zzmv",
+      "trained_at_commit": "5245ab3b0b1caf023e4a1cad52e32e861cc3b003",
+      "checkpoints": {
+        "best_model.pt": {
+          "bytes": 53642658,
+          "modified": "2026-12-18T20:19:57+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "\"$EXP_DIR/env/bin/python3.8\" scripts/seqmri_original/curves.py --run \"$EXP_DIR/runs/orig_L_s42_up\" --out $REPORT/results/curves.json",
+    "$PY scripts/seqmri_original/rescore.py --port \"$PORT\" --data-root \"$ESC\" --authors \"$EXP_DIR/runs/orig_L_s42_up/best_model.pt\" --ours \"$PORT_RUN/best_model.pt\" --out $REPORT/results/rescore.npz",
+    "$PY scripts/seqmri_original/summarize.py --port \"$PORT\" --port-run \"$PORT_RUN\" --report $REPORT"
+  ],
+  "results": [
+    {
+      "path": "figures/recons.png",
+      "bytes": 1467838,
+      "sha256": "2042cd478977d53c"
+    },
+    {
+      "path": "figures/sampling_maps.png",
+      "bytes": 252312,
+      "sha256": "dc38e0ce80c3abde"
+    },
+    {
+      "path": "figures/training_curves.png",
+      "bytes": 71621,
+      "sha256": "78dad456acbf8a55"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 2783,
+      "sha256": "34f997805cc7a2b2"
+    },
+    {
+      "path": "results/curves.json",
+      "bytes": 12061,
+      "sha256": "2eb956b43c923c18"
+    },
+    {
+      "path": "results/orig_L_s42_up.npz",
+      "bytes": 28727,
+      "sha256": "4931f8ba7ffa0ffe"
+    },
+    {
+      "path": "results/rescore.npz",
+      "bytes": 883257,
+      "sha256": "a14ff6215bb424ac"
+    },
+    {
+      "path": "summary/summary.json",
+      "bytes": 12652,
+      "sha256": "a51a6c59029a42d5"
+    },
+    {
+      "path": "summary/summary.md",
+      "bytes": 4419,
+      "sha256": "2bf69e9854b9305d"
+    }
+  ]
+}
