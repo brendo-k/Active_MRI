@@ -13,7 +13,6 @@ A report lives in `reports/<name>/`:
 """
 import argparse
 import datetime
-import fnmatch
 import hashlib
 import json
 import subprocess
@@ -30,6 +29,8 @@ REQUIRED_HEADINGS = ('Question', 'Runs compared', 'Methods', 'Results', 'Conclus
 METRIC_MASKS = {
     'apodized': 'k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20',
     'legacy': 'legacy mask, target > 0.1 * max of the RSS target; not comparable to apodized-mask numbers',
+    'full_image': 'no mask: the whole image, as the SeqMRI paper scores single-coil knee (skimage SSIM / PSNR, data '
+                  'range = target max); not comparable to apodized- or legacy-mask numbers',
 }
 
 
@@ -63,7 +64,8 @@ def metric_mask_description(version):
 def describe_run(run_dir, hash_checkpoints):
     hydra_dir = run_dir / '.hydra'
     config_path = hydra_dir / 'config.yaml'
-    entry = {'name': run_dir.name, 'path': str(run_dir.relative_to(ROOT))}
+    entry = {'name': run_dir.name,
+             'path': str(run_dir.relative_to(ROOT) if run_dir.is_relative_to(ROOT) else run_dir)}
     if config_path.exists():
         entry['config_sha256'] = sha256(config_path)[:16]
     overrides = hydra_dir / 'overrides.yaml'
@@ -103,8 +105,9 @@ def write(args):
     report_dir = (ROOT / args.report_dir).resolve() if not Path(args.report_dir).is_absolute() else Path(args.report_dir)
     report_dir.mkdir(parents=True, exist_ok=True)
     produced_at = git('rev-parse', args.produced_at)
-    run_dirs = sorted(path for path in (CHECKPOINT_ROOT.iterdir() if CHECKPOINT_ROOT.is_dir() else [])
-                      if path.is_dir() and any(fnmatch.fnmatch(path.name, pattern) for pattern in args.runs))
+    root = Path(args.checkpoint_root).expanduser() if args.checkpoint_root else CHECKPOINT_ROOT
+    run_dirs = sorted({path for pattern in args.runs for path in root.glob(pattern) if path.is_dir()}
+                      if root.is_dir() else [])
     changed_since = set(git('diff', '--name-only', produced_at, 'HEAD').split())
     manifest = {
         'schema': 1,
@@ -213,6 +216,8 @@ def main():
     writer.add_argument('report_dir')
     writer.add_argument('--metric-mask', choices=sorted(METRIC_MASKS), required=True)
     writer.add_argument('--runs', nargs='+', default=[], help='checkpoint directory names or globs the report uses')
+    writer.add_argument('--checkpoint-root', default=None,
+                        help='where --runs are looked up (default: checkpoints/ in the repo root)')
     writer.add_argument('--script', nargs='+', default=[], help='scripts that produced the results')
     writer.add_argument('--command', action='append', default=[], help='a command run.sh executes (repeatable)')
     writer.add_argument('--produced-at', default='HEAD', help='commit whose code produced the results')
