@@ -72,6 +72,7 @@ class Sequential_Trainer:
         self.val_mask_generator = torch.Generator(device=device)
         self.model.sampler.eval_generator = self.val_mask_generator
         self.metric_mask_cache = {}  # (anatomy, fname, slice_id) -> [1, H, W] bool, filled by _metric_mask
+        self.spacing_kernels = _spacing_kernels(options)
         self._check_flat_mask_options(options)
         self.flat_mask_generator = torch.Generator().manual_seed(FLAT_MASK_SEED + (options.seed or 0))
 
@@ -837,8 +838,11 @@ class Sequential_Trainer:
         return _unwrapped(self.model).reconstruct_acquired(kspace, inputs['sense_maps'], inputs.get('kspace_support'))
 
     def _model_inputs(self, batch):
-        """Keyword inputs the model takes beyond the k-space: anatomy labels, and the sense maps and k-space support if the data ships them."""
+        """Keyword inputs the model takes beyond the k-space: anatomy labels, the slices' spacing kernels if the run draws
+        with them, and the sense maps and k-space support if the data ships them."""
         inputs = {'anatomy_labels': self._anatomy_labels(batch), **batch_echo_inputs(_unwrapped(self.model), batch)}
+        if self.spacing_kernels is not None:
+            inputs['spacing_kernels'] = self.spacing_kernels.batch(batch['fname'], batch['slice_id'])
         if 'sense_maps' in batch:
             inputs['sense_maps'] = batch['sense_maps'].to(self.device)
         if 'kspace_support' in batch:
@@ -1142,6 +1146,19 @@ class NonRLTester:
         self.logger.info(metrics_str)
         torch.save(val_loss, self.exp_dir / 'loss.pt')
         wandb.finish()
+
+
+def _spacing_kernels(options):
+    """The SpacingKernels of a kernel_halftone run, else None; the two settings need each other."""
+    path = getattr(options, 'spacing_kernels', None)
+    selection = getattr(options, 'selection', 'bernoulli')
+    if (selection == 'kernel_halftone') != (path is not None):
+        raise ValueError(f"selection='kernel_halftone' and spacing_kernels go together, got {selection!r}, {path!r}")
+    if path is None:
+        return None
+    from activemri.utils.kernel_halftone import SpacingKernels  # needs numba, which other runs do not
+
+    return SpacingKernels(path)
 
 
 def select_visual_examples(dataset):

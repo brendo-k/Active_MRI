@@ -25,6 +25,13 @@ blue-noise draws (`sampler.selection=blue_noise`). Build arms with `selection_ar
 `scripts/launch/hpc/multistep_adaptivity__spaced_deterministic_draw/common.sh`. The config default stays `bernoulli`,
 because blue noise works only with straight-through `loupe_2d` and `seqmri_2d`.
 
+One-shot LOUPE baseline (since 2026-12-28): `loupe_2d` whose masks are drawn one sample at a time, each sample pushing later
+ones away by a plain Gaussian of sigma 0.87 px (`sampler.selection=kernel_halftone`), in training and at inference. Build arms
+with `arm_args greedy_sharp_s<seed>` in `scripts/launch/local/sense_mask__sharp_greedy_draw_r8/common.sh`. Its kernel file lists
+only the local v1 slices and a run stops at any other slice; make one for other data with
+`scripts/data/build_blue_noise_kernel.py --sigma 0.87`. This does not touch the SeqMRI-line baseline or its LOUPE control:
+`seqmri_2d` cannot use this draw yet.
+
 ## Layout
 
 - `train.py` — single entry point: `python train.py --model {loupe,conv,reinforce,ppo,dqn,sequential} --recon {varnet,unet} --dataset ... --acceleration 8`. Trailing `key=value` are Hydra overrides; `--print-config` shows the resolved config.

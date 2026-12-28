@@ -29,7 +29,7 @@ SAMPLER_TYPES = ("conv_2d", "conv_1d", "loupe_2d", "loupe_1d", "caipi_2d", "pois
 CONTEXT_SAMPLERS = ("seq_adapt_2d", "seqmri_2d")  # samplers that read a StepContext
 MASK_TRAIN_MODES = ("straight_through", "reinforce", "random")
 FLAT_PROBABILITY = 0.5  # any constant below 1 rescales to the same uniform map; 1 makes RescaleProbMap divide by zero
-SELECTIONS = ("bernoulli", "dcm", "blue_noise", "capped", "capped_pair")
+SELECTIONS = ("bernoulli", "dcm", "blue_noise", "capped", "capped_pair", "kernel_halftone")
 CAPPED_SELECTIONS = ("capped", "capped_pair")
 SPACED_SELECTION_SAMPLERS = ("loupe_2d", "seqmri_2d")
 
@@ -183,6 +183,10 @@ class Sampler(nn.Module):
                 sampler_type not in SPACED_SELECTION_SAMPLERS or mask_train_mode != "straight_through" or mask_draws > 1):
             raise ValueError(f"selection={selection!r} replaces the straight-through draw of {SPACED_SELECTION_SAMPLERS}, "
                              f"got {sampler_type!r}, {mask_train_mode!r}, mask_draws={mask_draws}")
+        if selection == "kernel_halftone" and (
+                sampler_type != "loupe_2d" or mask_train_mode != "straight_through" or mask_draws > 1):
+            raise ValueError("selection='kernel_halftone' replaces the draw of a straight-through loupe_2d mask, "
+                             f"got {sampler_type!r}, {mask_train_mode!r}, mask_draws={mask_draws}")
         if selection == "capped_pair" and (pair_kernel_size % 2 == 0 or pair_rounds < 1):
             raise ValueError(f"capped_pair needs an odd kernel and >= 1 round, got {pair_kernel_size}, {pair_rounds}")
         if reinforce_eval not in REINFORCE_EVAL_MODES:
@@ -307,6 +311,13 @@ class Sampler(nn.Module):
             self.register_buffer("dcm_acceptance", variable_density_prior(shape, dcm_vd_power), persistent=False)
         if selection == "blue_noise":
             self.register_buffer("blue_noise", blue_noise_thresholds(shape), persistent=False)
+        # kernel_halftone: the next draw's spacing kernels [B, side, side], set by the model's forward and used up by the
+        # draw, so no batch can be drawn with another batch's kernels.
+        self.next_spacing_kernels: torch.Tensor | None = None
+        if selection == "kernel_halftone":
+            from activemri.utils.kernel_halftone import evaluation_jitter  # needs numba, which other runs do not
+
+            self.register_buffer("evaluation_jitter", evaluation_jitter(shape), persistent=False)
         # capped / capped_pair: the trainer anneals the temperature per epoch; a checkpoint keeps its last value. In
         # evaluation they take the top-k (the temperature -> 0 limit) unless `draw_at_eval` asks for coin flips from p.
         self.draw_at_eval = False
@@ -327,6 +338,28 @@ class Sampler(nn.Module):
         else:
             shifts = torch.zeros(batch, 2, dtype=torch.long)
         return shifted(self.blue_noise, shifts).to(device)
+
+    def _kernel_halftone_thresholds(self, probabilities, budget, available):
+        """[B, 1, H, W] thresholds whose comparison with `probabilities` gives the greedy halftone of round(budget) new
+        locations, spaced by each slice's own kernel (activemri.utils.kernel_halftone)."""
+        from activemri.utils.kernel_halftone import FIELD_JITTER, greedy_halftone, thresholds_given_draw
+
+        kernels, self.next_spacing_kernels = self.next_spacing_kernels, None
+        if kernels is None or len(kernels) != len(probabilities):
+            raise ValueError(f"kernel_halftone needs one spacing kernel per slice for every draw: {len(probabilities)} slices, "
+                             f"{0 if kernels is None else len(kernels)} kernels (pass spacing_kernels to the forward)")
+        p = probabilities.detach()[:, 0]
+        if self.training:
+            jitter = FIELD_JITTER * torch.rand(p.shape)
+            uniform = torch.rand_like(probabilities)
+        else:
+            jitter, uniform = self.evaluation_jitter, torch.full_like(probabilities, 0.5)
+        counts = torch.as_tensor(budget, dtype=torch.float64).round().expand(len(p))
+        taken = greedy_halftone(kernels, p, available.expand_as(probabilities)[:, 0], counts, jitter)
+        threshold = thresholds_given_draw(probabilities, taken[:, None], uniform)
+        if not torch.equal(probabilities.detach() > threshold, taken[:, None]):
+            raise RuntimeError("kernel_halftone: the thresholds do not reproduce the drawn mask")
+        return threshold
 
     def interaction(self, taken):
         """capped_pair: the learned kernel applied to the locations taken so far, subtracted from the scores (positive
@@ -592,7 +625,7 @@ class Sampler(nn.Module):
         if valid_mask is not None:
             available = available * valid_mask
 
-        if threshold is not None and (self.selection == "dcm" or self.exact_budget):
+        if threshold is not None and (self.selection in ("dcm", "kernel_halftone") or self.exact_budget):
             raise ValueError("a threshold replaces a Bernoulli draw's noise; this sampler selects deterministically")
         if self.selection == "dcm":
             return self._decoupled_comparison(samp_prob_unscaled, old_mask, single_budget(budget, "selection='dcm'"),
@@ -606,6 +639,8 @@ class Sampler(nn.Module):
         if self.selection == "blue_noise":
             scale = count_matching_scale(samp_prob, threshold, budget, available)
             samp_prob = (samp_prob * scale.view(-1, *[1] * (samp_prob.dim() - 1))).clamp(max=1)
+        if self.selection == "kernel_halftone":
+            threshold = self._kernel_halftone_thresholds(samp_prob, budget, available)
         if self.exact_budget:
             binary_mask = topk_straight_through(samp_prob, int(round(single_budget(budget, self.sampler_type))), available)
         else:

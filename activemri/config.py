@@ -65,7 +65,8 @@ class TrainConfig:
     mask_grad_floor: float = 0.0  # straight_through only: floor on the mask sigmoid's derivative (LOUPE and conv samplers), as a fraction of its peak
     ste_grad_floor: float = 0.0  # straight_through only: floor on the STE surrogate's derivative, as a fraction of its peak
     mask_draws: int = 1  # straight_through only: K stratified (rotated-threshold) mask draws per slice, their losses averaged; the batch is tiled K times, so memory scales by K
-    selection: str = 'bernoulli'  # loupe_2d straight_through: 'bernoulli' draws, or 'dcm' = deterministic top-M of a VD prior minus the learned map (Sun et al., TCI 2024); loupe_2d / seqmri_2d: 'blue_noise' = rescale + blue-noise thresholds, 'capped' = no rescale, budget by a shifted sigmoid, top-k in eval, 'capped_pair' = capped in rounds with a learned interaction kernel (multistep_adaptivity__spaced_deterministic_draw)
+    selection: str = 'bernoulli'  # loupe_2d straight_through: 'bernoulli' draws, or 'dcm' = deterministic top-M of a VD prior minus the learned map (Sun et al., TCI 2024); loupe_2d / seqmri_2d: 'blue_noise' = rescale + blue-noise thresholds, 'capped' = no rescale, budget by a shifted sigmoid, top-k in eval, 'capped_pair' = capped in rounds with a learned interaction kernel (multistep_adaptivity__spaced_deterministic_draw); loupe_2d: 'kernel_halftone' = greedy draw spaced by each slice's kernel in spacing_kernels (sense_mask__support_spacing_joint_r8)
+    spacing_kernels: Optional[str] = None  # selection=kernel_halftone: .npz of each slice's spacing kernel (scripts/data/build_spacing_kernels.py)
     dcm_vd_power: float = 4.0  # selection=dcm: exponent p of the acceptance prior ((D - r) / D)^p
     dcm_tau: float = 5.0  # selection=dcm: softmax temperature of the straight-through backward
     capped_tau_start: float = 1.0  # selection=capped/capped_pair: temperature of p = sigmoid((logit - lam) / tau) at epoch 0

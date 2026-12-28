@@ -77,6 +77,7 @@ def build_train_config(cfg: DictConfig) -> TrainConfig:
         ste_grad_floor=cfg.sampler.get('ste_grad_floor', 0.0),
         mask_draws=cfg.sampler.get('mask_draws', 1),
         selection=cfg.sampler.get('selection', 'bernoulli'),
+        spacing_kernels=cfg.sampler.get('spacing_kernels', None),
         dcm_vd_power=cfg.sampler.get('dcm_vd_power', 4.0),
         dcm_tau=cfg.sampler.get('dcm_tau', 5.0),
         capped_tau_start=cfg.sampler.get('capped_tau_start', 1.0),

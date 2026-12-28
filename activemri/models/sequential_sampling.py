@@ -335,6 +335,8 @@ class SequentialSampling(nn.Module):
             self.mask_policy = FileMaskPolicy(fixed_mask_path, shape, centre=self._init_mask(torch.zeros(1))[0, 0])
         else:
             self.mask_policy = None
+        if selection == 'kernel_halftone' and num_step != 1:
+            raise ValueError(f"kernel_halftone draws the whole mask at once, so it needs num_step=1, got {num_step}")
         if self.mask_policy is not None and num_step != 1:
             raise ValueError(f"a mask policy produces the whole mask at once, so it needs num_step=1, got {num_step}")
 
@@ -833,8 +835,8 @@ class SequentialSampling(nn.Module):
             old_mask = old_mask * valid_mask
         return old_mask, valid_mask
 
-    def propose_mask(self, full_kspace, anatomy_labels=None):
-        """The single-step sampler's mask for `full_kspace`, with no reconstruction.
+    def propose_mask(self, full_kspace, anatomy_labels=None, spacing_kernels=None):
+        """The single-step sampler's mask for `full_kspace`, with no reconstruction. `spacing_kernels` as in forward.
 
         Differentiable in the sampler's weights, so it also serves training the sampler on labels.
 
@@ -851,6 +853,7 @@ class SequentialSampling(nn.Module):
         observed_kspace = full_kspace * old_mask.unsqueeze(-1)
         combined = self._sampler_image(torch.view_as_complex(observed_kspace.contiguous()), sense_maps)
         header = self._step_header(full_kspace, old_mask) if self.sampler.reads_context else None
+        self.sampler.next_spacing_kernels = spacing_kernels
         unscaled, _, _ = self.sampler.unscaled_probabilities(
             torch.view_as_real(torch_fft2(combined)), old_mask, anatomy_labels=anatomy_labels,
             context=self._step_context(header, observed_kspace, 0, full_kspace, old_mask, anatomy_labels))
@@ -859,7 +862,7 @@ class SequentialSampling(nn.Module):
         return {'old_mask': old_mask, 'valid_mask': valid_mask, 'unscaled': unscaled, 'rescaled': rescaled, 'mask': mask}
 
     def forward(self, target, full_kspace, idx=None, anatomy_labels=None, sense_maps=None, kspace_support=None, fixed_mask=None,  # noqa: ARG002
-                thresholds=None, echo_contrasts=None, echo_slices=None):
+                thresholds=None, echo_contrasts=None, echo_slices=None, spacing_kernels=None):
         """Run full sequential sampling pipeline.
 
         Args:
@@ -879,6 +882,8 @@ class SequentialSampling(nn.Module):
                 model simulates echo trains
             echo_slices: Optional (file name, slice index) per slice: fixes its simulated thermal noise in validation
                 (training draws fresh noise) and looks up cached FSL brain tissue maps (required for those)
+            spacing_kernels: Each slice's spacing kernel [B, side, side], required by selection='kernel_halftone'
+                (activemri.utils.kernel_halftone) and unused otherwise
 
         Returns:
             Dict with final reconstruction, intermediate results, masks, sense maps, and the echo-train acquisition
@@ -900,6 +905,7 @@ class SequentialSampling(nn.Module):
         if fixed_mask is None and self.mask_policy is not None:
             fixed_mask = self.mask_policy(full_kspace)
 
+        self.sampler.next_spacing_kernels = None if fixed_mask is not None else spacing_kernels
         steps = self._sample_steps(full_kspace, old_mask, valid_mask, sense_maps, step_budget, anatomy_labels,
                                    fixed_mask, thresholds, uncertainty_map,
                                    visuals=(target, sense_mask) if self.store_visuals else None,

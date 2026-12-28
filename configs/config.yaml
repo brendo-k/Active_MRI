@@ -65,6 +65,7 @@ sampler:
   ste_grad_floor: 0.0   # straight_through only: same, for the straight-through surrogate sigmoid(5 * (p - u))
   mask_draws: 1  # straight_through only: K draws per slice with stratified thresholds (u + k/K mod 1), losses averaged; batch is tiled K times, so memory is K x
   selection: bernoulli  # loupe_2d straight_through: bernoulli draws, or dcm = deterministic top-M of a VD prior minus the learned map (Sun et al., TCI 2024); loupe_2d/seqmri_2d: blue_noise = rescale + blue-noise thresholds (random shift in training, zero in eval) | capped = no multiply-down rescale, budget by a shifted sigmoid, top-k in eval | capped_pair = capped in rounds with a learned interaction kernel
+  spacing_kernels: null  # selection=kernel_halftone (loupe_2d): .npz of each slice's spacing kernel; the greedy draw keeps LOUPE's density and spaces the samples by that kernel (activemri/utils/kernel_halftone.py)
   dcm_vd_power: 4.0  # selection=dcm: exponent p of the acceptance prior ((D - r) / D)^p
   dcm_tau: 5.0  # selection=dcm: softmax temperature of the straight-through backward
   capped_tau_start: 1.0  # selection=capped/capped_pair: temperature of p = sigmoid((logit - lam) / tau), lam set so p sums to the budget
