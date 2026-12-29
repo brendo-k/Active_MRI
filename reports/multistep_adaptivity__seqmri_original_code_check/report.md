@@ -11,6 +11,7 @@
 
 Training commits, by hand: the authors' code is `cf503ae`, launched by run state 4 `da6a682`; the port trained at `5245ab3`.
 
+- **Status:** merged on 2026-12-28 (user verdict: merge).
 - **Branch:** `exp/multistep_adaptivity__seqmri_original_code_check`. Proposal `a0433c3` (frozen). Run states: 1 `d483339`,
   2 `adf5aee`, 3 `06f45a8` (converter, environment and scorer for CoreHPC; the training jobs never started there),
   4 `da6a682` (the training), 5 `be4e5db` (analysis only).
