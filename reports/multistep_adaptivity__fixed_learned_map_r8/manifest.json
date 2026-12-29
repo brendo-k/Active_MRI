@@ -1,0 +1,1783 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-29T17:38:09+00:00",
+  "code": {
+    "produced_at": "ca18ef089e481f688a4e434ee5a99d4fb22d4ae7",
+    "produced_at_subject": "multistep_adaptivity__fixed_learned_map_r8: run state 4, analysis only: the better draw against the narrow one, and SeqMRI's lead with each",
+    "head": "ca18ef089e481f688a4e434ee5a99d4fb22d4ae7",
+    "branch": "exp/multistep_adaptivity__fixed_learned_map_r8",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "scripts/eval/eval_multistep_adaptivity.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/start_check.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/summarise.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/epochs.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/parts.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/draw_comparison.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/better_draw.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/masks.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/value_by_state.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/gradient_check.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__fixed_learned_map_r8/analysis/figures.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/fastmri_local_v1/manifest.csv",
+      "roots": {
+        "local_batch2": "/export/scratch/bkadota/fastmri_knee/batch2",
+        "hpc": "/export/scratch/bkadota/fastmri_raw/{anatomy}"
+      },
+      "train_tier": "S",
+      "limit_volumes": 1,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": null,
+      "val_half": "dev",
+      "train_slice_stride": 1,
+      "condition_classes": [
+        "brain"
+      ],
+      "classes": [
+        "FLAIR"
+      ],
+      "anatomy": [
+        "brain"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "FLAIR: fine-tuning on 80 local training volumes (1,211 slices); scores on the validation dev half, 20 volumes, 307 slices; signal checks on training volumes only"
+  },
+  "runs": [
+    {
+      "name": "F_blue_s42",
+      "path": "checkpoints/F_blue_s42",
+      "config_sha256": "28114f8d85a3a209",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_blue_s42",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/F_blue_s42"
+      ],
+      "wandb_run_id": "yqbtmlf3",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 283331865,
+          "modified": "2026-12-12T13:57:12+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_fixed_r1",
+      "path": "checkpoints/F_fixed_r1",
+      "config_sha256": "34a208ec6e273d56",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=142",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_fixed_r1",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[]",
+        "datasets.train_tier=S",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/F_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "sampler.blue_noise_map=fixed",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_fixed_r1"
+      ],
+      "wandb_run_id": "q5w4mfmw",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 283331584,
+          "modified": "2026-12-29T00:25:10+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_fixed_r2",
+      "path": "checkpoints/F_fixed_r2",
+      "config_sha256": "0f808c4ae35dd1f6",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=143",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_fixed_r2",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[]",
+        "datasets.train_tier=S",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/F_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "sampler.blue_noise_map=fixed",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_fixed_r2"
+      ],
+      "wandb_run_id": "gkw3xeo9",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 283331584,
+          "modified": "2026-12-29T03:00:54+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_learned_r1",
+      "path": "checkpoints/F_learned_r1",
+      "config_sha256": "cf58fa3b1bf99020",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=142",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_learned_r1",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[]",
+        "datasets.train_tier=S",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/F_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "sampler.blue_noise_map=learned",
+        "sampler.blue_noise_leave_out=0.1",
+        "sampler.blue_noise_neighbourhood=6",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_learned_r1"
+      ],
+      "wandb_run_id": "1d1rqvpz",
+      "trained_at_commit": "7bdd5dd1d8b2170f2b1e469fbfb160c110037ce4",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 284561876,
+          "modified": "2026-12-29T00:44:50+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_learned_r2",
+      "path": "checkpoints/F_learned_r2",
+      "config_sha256": "d0ff498c8b40129e",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=143",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_learned_r2",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[]",
+        "datasets.train_tier=S",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/F_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "sampler.blue_noise_map=learned",
+        "sampler.blue_noise_leave_out=0.1",
+        "sampler.blue_noise_neighbourhood=6",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_learned_r2"
+      ],
+      "wandb_run_id": "ltvf39xf",
+      "trained_at_commit": "7bdd5dd1d8b2170f2b1e469fbfb160c110037ce4",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 284561876,
+          "modified": "2026-12-29T01:40:33+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_shifted_r1",
+      "path": "checkpoints/F_shifted_r1",
+      "config_sha256": "33aee392f24383b6",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=142",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_shifted_r1",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[]",
+        "datasets.train_tier=S",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/F_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "sampler.blue_noise_map=shifted",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_shifted_r1"
+      ],
+      "wandb_run_id": "pkg5o2re",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 283331584,
+          "modified": "2026-12-28T22:45:22+00:00"
+        }
+      }
+    },
+    {
+      "name": "F_shifted_r2",
+      "path": "checkpoints/F_shifted_r2",
+      "config_sha256": "2777d11780a9e996",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=143",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_shifted_r2",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[]",
+        "datasets.train_tier=S",
+        "sampler.lr=1e-5",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/F_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "sampler.blue_noise_map=shifted",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_shifted_r2"
+      ],
+      "wandb_run_id": "cydfoz49",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 283331584,
+          "modified": "2026-12-29T02:00:39+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_blue_s42",
+      "path": "checkpoints/L_blue_s42",
+      "config_sha256": "59b02c889ad175c7",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_blue_s42",
+        "datasets.train_tier=F",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_blue_s42"
+      ],
+      "wandb_run_id": "dq5ngpni",
+      "trained_at_commit": "e47b7a7b35bfd5d6bd1732ed15a97c3ae3b8d07a",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-11T23:14:58+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_blue_s43",
+      "path": "checkpoints/L_blue_s43",
+      "config_sha256": "7a3ecf4e8a148192",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=43",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_blue_s43",
+        "datasets.train_tier=F",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_blue_s43"
+      ],
+      "trained_at_commit": "0f4bea00a63371f2026ff5e6523714e9171a1307",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-15T21:07:41+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_blue_s44",
+      "path": "checkpoints/L_blue_s44",
+      "config_sha256": "10efe397ea0df569",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=44",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_blue_s44",
+        "datasets.train_tier=F",
+        "sampler.selection=blue_noise",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__spaced_deterministic_draw/runs/L_blue_s44"
+      ],
+      "trained_at_commit": "0f4bea00a63371f2026ff5e6523714e9171a1307",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816933,
+          "modified": "2026-12-15T21:06:04+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_fixed_s42",
+      "path": "checkpoints/L_fixed_s42",
+      "config_sha256": "5ffaaa84854d15fc",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=142",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_fixed_s42",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=1e-3",
+        "sampler.blue_noise_map=fixed",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_fixed_s42"
+      ],
+      "wandb_run_id": "r1273128",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-28T20:33:01+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_fixed_s43",
+      "path": "checkpoints/L_fixed_s43",
+      "config_sha256": "d571838aad45e3a2",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=143",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_fixed_s43",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s43/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=1e-3",
+        "sampler.blue_noise_map=fixed",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_fixed_s43"
+      ],
+      "wandb_run_id": "c1hxjf5o",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-28T21:09:33+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_fixed_s44",
+      "path": "checkpoints/L_fixed_s44",
+      "config_sha256": "4f51106d77ea5842",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=144",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_fixed_s44",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s44/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=1e-3",
+        "sampler.blue_noise_map=fixed",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_fixed_s44"
+      ],
+      "wandb_run_id": "y5mzne2o",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-28T22:29:22+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_learned_s42",
+      "path": "checkpoints/L_learned_s42",
+      "config_sha256": "3fb2850013dd057e",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=142",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_learned_s42",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=0.0",
+        "sampler.blue_noise_map=learned",
+        "sampler.blue_noise_leave_out=0.1",
+        "sampler.blue_noise_neighbourhood=6",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_learned_s42"
+      ],
+      "wandb_run_id": "uthvuuge",
+      "trained_at_commit": "7bdd5dd1d8b2170f2b1e469fbfb160c110037ce4",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 125047136,
+          "modified": "2026-12-28T22:49:33+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_learned_s43",
+      "path": "checkpoints/L_learned_s43",
+      "config_sha256": "8c4464529a8c60e8",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=143",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_learned_s43",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s43/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=0.0",
+        "sampler.blue_noise_map=learned",
+        "sampler.blue_noise_leave_out=0.1",
+        "sampler.blue_noise_neighbourhood=6",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_learned_s43"
+      ],
+      "wandb_run_id": "edv0anb9",
+      "trained_at_commit": "7bdd5dd1d8b2170f2b1e469fbfb160c110037ce4",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 125047136,
+          "modified": "2026-12-28T23:09:56+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_learned_s44",
+      "path": "checkpoints/L_learned_s44",
+      "config_sha256": "873e1e38882b8f7d",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=144",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_learned_s44",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s44/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=0.0",
+        "sampler.blue_noise_map=learned",
+        "sampler.blue_noise_leave_out=0.1",
+        "sampler.blue_noise_neighbourhood=6",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_learned_s44"
+      ],
+      "wandb_run_id": "wls3b6gp",
+      "trained_at_commit": "7bdd5dd1d8b2170f2b1e469fbfb160c110037ce4",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 125047136,
+          "modified": "2026-12-28T23:29:49+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_shifted_s42",
+      "path": "checkpoints/L_shifted_s42",
+      "config_sha256": "666f527d1fc18504",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=142",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_shifted_s42",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s42/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=1e-3",
+        "sampler.blue_noise_map=shifted",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_shifted_s42"
+      ],
+      "wandb_run_id": "e9hbzv0b",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-28T20:48:29+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_shifted_s43",
+      "path": "checkpoints/L_shifted_s43",
+      "config_sha256": "2edaa6b4c2314219",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=143",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_shifted_s43",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s43/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=1e-3",
+        "sampler.blue_noise_map=shifted",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_shifted_s43"
+      ],
+      "wandb_run_id": "zuksseox",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-28T21:30:39+00:00"
+        }
+      }
+    },
+    {
+      "name": "L_shifted_s44",
+      "path": "checkpoints/L_shifted_s44",
+      "config_sha256": "5665146b840be956",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=144",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=10",
+        "training.lr_step_size=8",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_shifted_s44",
+        "datasets.train_tier=S",
+        "sampler.selection=blue_noise",
+        "output.init_checkpoint=/export/scratch/bkadota/sdd_sync/runs/L_blue_s44/last_model.pt",
+        "training.lr=1e-4",
+        "training.save_epochs=[]",
+        "sampler.lr=1e-3",
+        "sampler.blue_noise_map=shifted",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.val_half=dev",
+        "output.out_dir=/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_shifted_s44"
+      ],
+      "wandb_run_id": "47083oci",
+      "trained_at_commit": "0f00637407a71e9aa4bec6ed9f98adf1dbefa934",
+      "checkpoints": {
+        "last_model.pt": {
+          "bytes": 123816844,
+          "modified": "2026-12-28T21:30:34+00:00"
+        }
+      }
+    }
+  ],
+  "commands": [
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/start_check.py",
+    "$PY scripts/eval/eval_multistep_adaptivity.py score --run \"$RUNS/$run\" --name $run --out $REPORT/scores --draw-seeds 0 --no-swap --no-sensitivity",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/summarise.py --scores $REPORT/scores --starts \"$STARTS/scores\" --out $REPORT/contrasts_dev",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/epochs.py --runs \"$RUNS\" --out $REPORT/epochs",
+    "$PY scripts/eval/eval_multistep_adaptivity.py cross \"${pairs[@]}\" --name cross_${repeat/:/_} --out $REPORT/scores/cross --reference $REPORT/scores --draw-seeds 0 --no-swap",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/better_draw.py --run \"$RUNS/$run\" --name $run --out $REPORT/scores/better_draw",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/parts.py --scores $REPORT/scores --out $REPORT/parts",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/draw_comparison.py --scores $REPORT/scores --out $REPORT/draw_comparison",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/value_by_state.py",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/gradient_check.py --sampler LOUPE --cases shifted fixed exact missing10 missing25 local10",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/gradient_check.py --sampler SeqMRI --cases missing10 local10",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/masks.py --runs \"$RUNS\" --out $REPORT/masks --examples \"$EXAMPLES\"",
+    "$PY reports/multistep_adaptivity__fixed_learned_map_r8/analysis/figures.py --runs \"$RUNS\" --examples \"$EXAMPLES\""
+  ],
+  "results": [
+    {
+      "path": "addendum_2026-12-28_learning_signal.md",
+      "bytes": 3770,
+      "sha256": "84471ce0d2271926"
+    },
+    {
+      "path": "analysis/better_draw.py",
+      "bytes": 9498,
+      "sha256": "67036ae9e8b11d09"
+    },
+    {
+      "path": "analysis/draw_comparison.py",
+      "bytes": 3998,
+      "sha256": "a467326385be5b45"
+    },
+    {
+      "path": "analysis/epochs.py",
+      "bytes": 4053,
+      "sha256": "8607f4eca1918ff1"
+    },
+    {
+      "path": "analysis/figures.py",
+      "bytes": 13286,
+      "sha256": "fa334562b389e6fa"
+    },
+    {
+      "path": "analysis/gradient_check.py",
+      "bytes": 8831,
+      "sha256": "0f060e85a511fb68"
+    },
+    {
+      "path": "analysis/masks.py",
+      "bytes": 9159,
+      "sha256": "389282d306e7bc4e"
+    },
+    {
+      "path": "analysis/parts.py",
+      "bytes": 5593,
+      "sha256": "3abf12104504aec8"
+    },
+    {
+      "path": "analysis/start_check.py",
+      "bytes": 4283,
+      "sha256": "018b832089a31385"
+    },
+    {
+      "path": "analysis/summarise.py",
+      "bytes": 10369,
+      "sha256": "54c286b2f876a429"
+    },
+    {
+      "path": "analysis/value_by_state.py",
+      "bytes": 5989,
+      "sha256": "c00fac0ceaea9bf2"
+    },
+    {
+      "path": "contrasts_dev.json",
+      "bytes": 56732,
+      "sha256": "1f24e33971d2aec1"
+    },
+    {
+      "path": "contrasts_dev.md",
+      "bytes": 9674,
+      "sha256": "f7482875be1450b7"
+    },
+    {
+      "path": "draw_comparison.json",
+      "bytes": 3996,
+      "sha256": "72be521814eed879"
+    },
+    {
+      "path": "draw_comparison.md",
+      "bytes": 1087,
+      "sha256": "e76c1326e4553885"
+    },
+    {
+      "path": "epochs.json",
+      "bytes": 6563,
+      "sha256": "c559613d29d5de06"
+    },
+    {
+      "path": "epochs.md",
+      "bytes": 2015,
+      "sha256": "723b71927c80701f"
+    },
+    {
+      "path": "figures/contrasts.png",
+      "bytes": 112751,
+      "sha256": "2dbe005a25f87d83"
+    },
+    {
+      "path": "figures/curves.png",
+      "bytes": 412114,
+      "sha256": "1095ba3f5485ca01"
+    },
+    {
+      "path": "figures/learned_maps.png",
+      "bytes": 1214076,
+      "sha256": "3a5fd0adc47a4e3d"
+    },
+    {
+      "path": "figures/learning_signal.png",
+      "bytes": 132785,
+      "sha256": "ca8a3f50d4306a3b"
+    },
+    {
+      "path": "figures/masks.png",
+      "bytes": 210646,
+      "sha256": "934287be3f7db2e8"
+    },
+    {
+      "path": "figures/recon_0.png",
+      "bytes": 783963,
+      "sha256": "909e9ab3444fa4a7"
+    },
+    {
+      "path": "figures/recon_1.png",
+      "bytes": 1568843,
+      "sha256": "cfe3763f84f21562"
+    },
+    {
+      "path": "gradient_check.json",
+      "bytes": 16677,
+      "sha256": "6ff29b045c58856d"
+    },
+    {
+      "path": "masks.json",
+      "bytes": 16280,
+      "sha256": "95b4a7286e67debd"
+    },
+    {
+      "path": "measured_spacing_kernel.npy",
+      "bytes": 6852,
+      "sha256": "4378b74197dc7ace"
+    },
+    {
+      "path": "parts.json",
+      "bytes": 3754,
+      "sha256": "e5102fc02e17eb08"
+    },
+    {
+      "path": "parts.md",
+      "bytes": 1314,
+      "sha256": "505a6774620fa376"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 8457,
+      "sha256": "4146114a419f1015"
+    },
+    {
+      "path": "scores/F_fixed_r1.json",
+      "bytes": 5986,
+      "sha256": "a22e30d69c13e89b"
+    },
+    {
+      "path": "scores/F_fixed_r1.npz",
+      "bytes": 11354,
+      "sha256": "e20d1f85d0ce0355"
+    },
+    {
+      "path": "scores/F_fixed_r2.json",
+      "bytes": 5983,
+      "sha256": "f7f69665b1884cff"
+    },
+    {
+      "path": "scores/F_fixed_r2.npz",
+      "bytes": 11345,
+      "sha256": "a429d22b1ed194db"
+    },
+    {
+      "path": "scores/F_learned_r1.json",
+      "bytes": 6082,
+      "sha256": "1b193a0a653c1e9b"
+    },
+    {
+      "path": "scores/F_learned_r1.npz",
+      "bytes": 11363,
+      "sha256": "d1398fcc39c800bb"
+    },
+    {
+      "path": "scores/F_learned_r2.json",
+      "bytes": 6079,
+      "sha256": "4430bc162b24a034"
+    },
+    {
+      "path": "scores/F_learned_r2.npz",
+      "bytes": 11360,
+      "sha256": "2f98db863bdfcee2"
+    },
+    {
+      "path": "scores/F_shifted_r1.json",
+      "bytes": 5998,
+      "sha256": "16db217fcdd486db"
+    },
+    {
+      "path": "scores/F_shifted_r1.npz",
+      "bytes": 11372,
+      "sha256": "d850fd9b175e6735"
+    },
+    {
+      "path": "scores/F_shifted_r2.json",
+      "bytes": 5998,
+      "sha256": "7e31f430766d4c9f"
+    },
+    {
+      "path": "scores/F_shifted_r2.npz",
+      "bytes": 11366,
+      "sha256": "a0cb175e33b69c13"
+    },
+    {
+      "path": "scores/L_fixed_s42.json",
+      "bytes": 5641,
+      "sha256": "9564aa280caee7fc"
+    },
+    {
+      "path": "scores/L_fixed_s42.npz",
+      "bytes": 11164,
+      "sha256": "e785dc4208144af5"
+    },
+    {
+      "path": "scores/L_fixed_s43.json",
+      "bytes": 5645,
+      "sha256": "ffa3f31ac6c44e08"
+    },
+    {
+      "path": "scores/L_fixed_s43.npz",
+      "bytes": 11182,
+      "sha256": "5677edc6b193a873"
+    },
+    {
+      "path": "scores/L_fixed_s44.json",
+      "bytes": 5645,
+      "sha256": "4d3a305ab19cafc3"
+    },
+    {
+      "path": "scores/L_fixed_s44.npz",
+      "bytes": 11177,
+      "sha256": "ddb26d740615c57c"
+    },
+    {
+      "path": "scores/L_learned_s42.json",
+      "bytes": 5710,
+      "sha256": "4e5d32c79d6fc236"
+    },
+    {
+      "path": "scores/L_learned_s42.npz",
+      "bytes": 11153,
+      "sha256": "9d65ee9082bb807b"
+    },
+    {
+      "path": "scores/L_learned_s43.json",
+      "bytes": 5712,
+      "sha256": "4e9fac1c3c3c1c17"
+    },
+    {
+      "path": "scores/L_learned_s43.npz",
+      "bytes": 11157,
+      "sha256": "da2d1fdfb43fb8d4"
+    },
+    {
+      "path": "scores/L_learned_s44.json",
+      "bytes": 5712,
+      "sha256": "63f0ee2f5516853d"
+    },
+    {
+      "path": "scores/L_learned_s44.npz",
+      "bytes": 11177,
+      "sha256": "4dcd65c441f90426"
+    },
+    {
+      "path": "scores/L_shifted_s42.json",
+      "bytes": 5625,
+      "sha256": "1aae49c92e63d1b8"
+    },
+    {
+      "path": "scores/L_shifted_s42.npz",
+      "bytes": 11151,
+      "sha256": "07f99ee562e6344d"
+    },
+    {
+      "path": "scores/L_shifted_s43.json",
+      "bytes": 5629,
+      "sha256": "9469e613d254b0c6"
+    },
+    {
+      "path": "scores/L_shifted_s43.npz",
+      "bytes": 11159,
+      "sha256": "05bef13a23b7607e"
+    },
+    {
+      "path": "scores/L_shifted_s44.json",
+      "bytes": 5627,
+      "sha256": "533d340d7a8b6d86"
+    },
+    {
+      "path": "scores/L_shifted_s44.npz",
+      "bytes": 11153,
+      "sha256": "8fc069528aef4619"
+    },
+    {
+      "path": "scores/better_draw/F_shifted_r1.json",
+      "bytes": 263,
+      "sha256": "41b168a445b3feee"
+    },
+    {
+      "path": "scores/better_draw/F_shifted_r1.npz",
+      "bytes": 6594,
+      "sha256": "2a58faaf83faa75b"
+    },
+    {
+      "path": "scores/better_draw/F_shifted_r2.json",
+      "bytes": 264,
+      "sha256": "62ce548ddce59b9b"
+    },
+    {
+      "path": "scores/better_draw/F_shifted_r2.npz",
+      "bytes": 6594,
+      "sha256": "8aaeb4382224ecb8"
+    },
+    {
+      "path": "scores/better_draw/L_shifted_s42.json",
+      "bytes": 265,
+      "sha256": "138a3446bb09915d"
+    },
+    {
+      "path": "scores/better_draw/L_shifted_s42.npz",
+      "bytes": 6594,
+      "sha256": "6429add13ee1d832"
+    },
+    {
+      "path": "scores/better_draw/L_shifted_s43.json",
+      "bytes": 264,
+      "sha256": "034940cefdadf43e"
+    },
+    {
+      "path": "scores/better_draw/L_shifted_s43.npz",
+      "bytes": 6576,
+      "sha256": "81d39ee07ef5c455"
+    },
+    {
+      "path": "scores/better_draw/L_shifted_s44.json",
+      "bytes": 264,
+      "sha256": "9b7c03e8945f7d73"
+    },
+    {
+      "path": "scores/better_draw/L_shifted_s44.npz",
+      "bytes": 6574,
+      "sha256": "686fe77395df6dcb"
+    },
+    {
+      "path": "scores/cross/F_fixed_r1__via__F_fixed_r1.json",
+      "bytes": 1491,
+      "sha256": "ca9b614d653987ab"
+    },
+    {
+      "path": "scores/cross/F_fixed_r1__via__F_fixed_r1.npz",
+      "bytes": 9339,
+      "sha256": "f6f9d3ce395bbfc7"
+    },
+    {
+      "path": "scores/cross/F_fixed_r1__via__F_learned_r1.json",
+      "bytes": 1497,
+      "sha256": "46153b8a0b7ab68b"
+    },
+    {
+      "path": "scores/cross/F_fixed_r1__via__F_learned_r1.npz",
+      "bytes": 9345,
+      "sha256": "772a48edc8e72a98"
+    },
+    {
+      "path": "scores/cross/F_fixed_r1__via__F_shifted_r1.json",
+      "bytes": 1497,
+      "sha256": "f5ff313fe2ac9c40"
+    },
+    {
+      "path": "scores/cross/F_fixed_r1__via__F_shifted_r1.npz",
+      "bytes": 9350,
+      "sha256": "b609d1e808f93980"
+    },
+    {
+      "path": "scores/cross/F_fixed_r2__via__F_fixed_r2.json",
+      "bytes": 1489,
+      "sha256": "368a8e0289582f1a"
+    },
+    {
+      "path": "scores/cross/F_fixed_r2__via__F_fixed_r2.npz",
+      "bytes": 9330,
+      "sha256": "e3c5e87180e7263c"
+    },
+    {
+      "path": "scores/cross/F_fixed_r2__via__F_learned_r2.json",
+      "bytes": 1497,
+      "sha256": "5ed5c17dbd29cd9b"
+    },
+    {
+      "path": "scores/cross/F_fixed_r2__via__F_learned_r2.npz",
+      "bytes": 9346,
+      "sha256": "b01a179d51f4ac48"
+    },
+    {
+      "path": "scores/cross/F_fixed_r2__via__F_shifted_r2.json",
+      "bytes": 1497,
+      "sha256": "c38f4dffc773d571"
+    },
+    {
+      "path": "scores/cross/F_fixed_r2__via__F_shifted_r2.npz",
+      "bytes": 9350,
+      "sha256": "0aa40b5637c67098"
+    },
+    {
+      "path": "scores/cross/F_learned_r1__via__F_fixed_r1.json",
+      "bytes": 1497,
+      "sha256": "41b634cc2f873595"
+    },
+    {
+      "path": "scores/cross/F_learned_r1__via__F_fixed_r1.npz",
+      "bytes": 9345,
+      "sha256": "7d5b62606fbe79b7"
+    },
+    {
+      "path": "scores/cross/F_learned_r1__via__F_learned_r1.json",
+      "bytes": 1503,
+      "sha256": "de20b3ff057d726d"
+    },
+    {
+      "path": "scores/cross/F_learned_r1__via__F_learned_r1.npz",
+      "bytes": 9348,
+      "sha256": "b5841190637886d5"
+    },
+    {
+      "path": "scores/cross/F_learned_r1__via__F_shifted_r1.json",
+      "bytes": 1503,
+      "sha256": "928e426a8b47db62"
+    },
+    {
+      "path": "scores/cross/F_learned_r1__via__F_shifted_r1.npz",
+      "bytes": 9339,
+      "sha256": "2878be105259ef2f"
+    },
+    {
+      "path": "scores/cross/F_learned_r2__via__F_fixed_r2.json",
+      "bytes": 1499,
+      "sha256": "30656be7caeaa794"
+    },
+    {
+      "path": "scores/cross/F_learned_r2__via__F_fixed_r2.npz",
+      "bytes": 9339,
+      "sha256": "7de0bb03764bfab4"
+    },
+    {
+      "path": "scores/cross/F_learned_r2__via__F_learned_r2.json",
+      "bytes": 1501,
+      "sha256": "83eb65d2c7bba915"
+    },
+    {
+      "path": "scores/cross/F_learned_r2__via__F_learned_r2.npz",
+      "bytes": 9345,
+      "sha256": "c865f0e00ceeedea"
+    },
+    {
+      "path": "scores/cross/F_learned_r2__via__F_shifted_r2.json",
+      "bytes": 1505,
+      "sha256": "d57650f5dc03ac12"
+    },
+    {
+      "path": "scores/cross/F_learned_r2__via__F_shifted_r2.npz",
+      "bytes": 9356,
+      "sha256": "59e8e6cfb276fc9a"
+    },
+    {
+      "path": "scores/cross/F_shifted_r1__via__F_fixed_r1.json",
+      "bytes": 1499,
+      "sha256": "888452793ff87217"
+    },
+    {
+      "path": "scores/cross/F_shifted_r1__via__F_fixed_r1.npz",
+      "bytes": 9334,
+      "sha256": "b0329cb74d39518f"
+    },
+    {
+      "path": "scores/cross/F_shifted_r1__via__F_learned_r1.json",
+      "bytes": 1505,
+      "sha256": "5500b141d0b701fe"
+    },
+    {
+      "path": "scores/cross/F_shifted_r1__via__F_learned_r1.npz",
+      "bytes": 9348,
+      "sha256": "d53e4f8e6287ca69"
+    },
+    {
+      "path": "scores/cross/F_shifted_r1__via__F_shifted_r1.json",
+      "bytes": 1505,
+      "sha256": "3798e4b7d387ab36"
+    },
+    {
+      "path": "scores/cross/F_shifted_r1__via__F_shifted_r1.npz",
+      "bytes": 9357,
+      "sha256": "5c393158bcec3dc8"
+    },
+    {
+      "path": "scores/cross/F_shifted_r2__via__F_fixed_r2.json",
+      "bytes": 1497,
+      "sha256": "be57460f5d8554e5"
+    },
+    {
+      "path": "scores/cross/F_shifted_r2__via__F_fixed_r2.npz",
+      "bytes": 9341,
+      "sha256": "bcbf3feface353dd"
+    },
+    {
+      "path": "scores/cross/F_shifted_r2__via__F_learned_r2.json",
+      "bytes": 1505,
+      "sha256": "076258fe68179a48"
+    },
+    {
+      "path": "scores/cross/F_shifted_r2__via__F_learned_r2.npz",
+      "bytes": 9336,
+      "sha256": "d3c117c692387be3"
+    },
+    {
+      "path": "scores/cross/F_shifted_r2__via__F_shifted_r2.json",
+      "bytes": 1505,
+      "sha256": "41531b8704292843"
+    },
+    {
+      "path": "scores/cross/F_shifted_r2__via__F_shifted_r2.npz",
+      "bytes": 9351,
+      "sha256": "ce2e7458a9be7f7e"
+    },
+    {
+      "path": "scores/cross/L_fixed_s42__via__L_fixed_s42.json",
+      "bytes": 1521,
+      "sha256": "be255e3a2f087995"
+    },
+    {
+      "path": "scores/cross/L_fixed_s42__via__L_fixed_s42.npz",
+      "bytes": 9348,
+      "sha256": "f7fc783cedca8f2a"
+    },
+    {
+      "path": "scores/cross/L_fixed_s42__via__L_learned_s42.json",
+      "bytes": 1525,
+      "sha256": "508443b451060bf5"
+    },
+    {
+      "path": "scores/cross/L_fixed_s42__via__L_learned_s42.npz",
+      "bytes": 9341,
+      "sha256": "01178e8380086f6a"
+    },
+    {
+      "path": "scores/cross/L_fixed_s42__via__L_shifted_s42.json",
+      "bytes": 1527,
+      "sha256": "b6d72a3bdef7f9d9"
+    },
+    {
+      "path": "scores/cross/L_fixed_s42__via__L_shifted_s42.npz",
+      "bytes": 9360,
+      "sha256": "f8116bcb19b26607"
+    },
+    {
+      "path": "scores/cross/L_fixed_s43__via__L_fixed_s43.json",
+      "bytes": 1525,
+      "sha256": "b360ab2b6f5cb8c4"
+    },
+    {
+      "path": "scores/cross/L_fixed_s43__via__L_fixed_s43.npz",
+      "bytes": 9366,
+      "sha256": "e4e7e1957c89b363"
+    },
+    {
+      "path": "scores/cross/L_fixed_s43__via__L_learned_s43.json",
+      "bytes": 1533,
+      "sha256": "5c8480e9b9deb260"
+    },
+    {
+      "path": "scores/cross/L_fixed_s43__via__L_learned_s43.npz",
+      "bytes": 9357,
+      "sha256": "5034b2e31fff55ca"
+    },
+    {
+      "path": "scores/cross/L_fixed_s43__via__L_shifted_s43.json",
+      "bytes": 1531,
+      "sha256": "966ac010e4f01cbe"
+    },
+    {
+      "path": "scores/cross/L_fixed_s43__via__L_shifted_s43.npz",
+      "bytes": 9358,
+      "sha256": "b0509d85eed71d4d"
+    },
+    {
+      "path": "scores/cross/L_fixed_s44__via__L_fixed_s44.json",
+      "bytes": 1525,
+      "sha256": "f4841e3e317bbfdf"
+    },
+    {
+      "path": "scores/cross/L_fixed_s44__via__L_fixed_s44.npz",
+      "bytes": 9364,
+      "sha256": "d0ee3b52a5f7055f"
+    },
+    {
+      "path": "scores/cross/L_fixed_s44__via__L_learned_s44.json",
+      "bytes": 1531,
+      "sha256": "fbe775060ac4cfe7"
+    },
+    {
+      "path": "scores/cross/L_fixed_s44__via__L_learned_s44.npz",
+      "bytes": 9376,
+      "sha256": "b9a6fa3ab45b833d"
+    },
+    {
+      "path": "scores/cross/L_fixed_s44__via__L_shifted_s44.json",
+      "bytes": 1531,
+      "sha256": "74d328003566204a"
+    },
+    {
+      "path": "scores/cross/L_fixed_s44__via__L_shifted_s44.npz",
+      "bytes": 9359,
+      "sha256": "7f36cd7b65834e09"
+    },
+    {
+      "path": "scores/cross/L_learned_s42__via__L_fixed_s42.json",
+      "bytes": 1503,
+      "sha256": "57efe7d0f19aa241"
+    },
+    {
+      "path": "scores/cross/L_learned_s42__via__L_fixed_s42.npz",
+      "bytes": 9351,
+      "sha256": "b02165ad112eeaa1"
+    },
+    {
+      "path": "scores/cross/L_learned_s42__via__L_learned_s42.json",
+      "bytes": 1507,
+      "sha256": "57697826aa7f346e"
+    },
+    {
+      "path": "scores/cross/L_learned_s42__via__L_learned_s42.npz",
+      "bytes": 9340,
+      "sha256": "9cf816aa82c0454b"
+    },
+    {
+      "path": "scores/cross/L_learned_s42__via__L_shifted_s42.json",
+      "bytes": 1509,
+      "sha256": "f8aacb974b2f871f"
+    },
+    {
+      "path": "scores/cross/L_learned_s42__via__L_shifted_s42.npz",
+      "bytes": 9333,
+      "sha256": "d8df38f8d4a0e15e"
+    },
+    {
+      "path": "scores/cross/L_learned_s43__via__L_fixed_s43.json",
+      "bytes": 1503,
+      "sha256": "0650fe7a3eeb391a"
+    },
+    {
+      "path": "scores/cross/L_learned_s43__via__L_fixed_s43.npz",
+      "bytes": 9349,
+      "sha256": "8f508251a2424c15"
+    },
+    {
+      "path": "scores/cross/L_learned_s43__via__L_learned_s43.json",
+      "bytes": 1509,
+      "sha256": "10b17c5c4499fa72"
+    },
+    {
+      "path": "scores/cross/L_learned_s43__via__L_learned_s43.npz",
+      "bytes": 9344,
+      "sha256": "bac9d635be309936"
+    },
+    {
+      "path": "scores/cross/L_learned_s43__via__L_shifted_s43.json",
+      "bytes": 1509,
+      "sha256": "c2fdcbe9696532f2"
+    },
+    {
+      "path": "scores/cross/L_learned_s43__via__L_shifted_s43.npz",
+      "bytes": 9350,
+      "sha256": "a9d9dc030d194a58"
+    },
+    {
+      "path": "scores/cross/L_learned_s44__via__L_fixed_s44.json",
+      "bytes": 1503,
+      "sha256": "8aca95ad0dd4ccfc"
+    },
+    {
+      "path": "scores/cross/L_learned_s44__via__L_fixed_s44.npz",
+      "bytes": 9347,
+      "sha256": "20485e03dd928bd9"
+    },
+    {
+      "path": "scores/cross/L_learned_s44__via__L_learned_s44.json",
+      "bytes": 1509,
+      "sha256": "d2ad95f69e549c91"
+    },
+    {
+      "path": "scores/cross/L_learned_s44__via__L_learned_s44.npz",
+      "bytes": 9364,
+      "sha256": "c7ef76892de7d502"
+    },
+    {
+      "path": "scores/cross/L_learned_s44__via__L_shifted_s44.json",
+      "bytes": 1509,
+      "sha256": "8cf62146076ca47d"
+    },
+    {
+      "path": "scores/cross/L_learned_s44__via__L_shifted_s44.npz",
+      "bytes": 9345,
+      "sha256": "fd1910abad577308"
+    },
+    {
+      "path": "scores/cross/L_shifted_s42__via__L_fixed_s42.json",
+      "bytes": 1505,
+      "sha256": "e942b69d472a0b3d"
+    },
+    {
+      "path": "scores/cross/L_shifted_s42__via__L_fixed_s42.npz",
+      "bytes": 9352,
+      "sha256": "2f2e9f6e53d32851"
+    },
+    {
+      "path": "scores/cross/L_shifted_s42__via__L_learned_s42.json",
+      "bytes": 1511,
+      "sha256": "00a3caa34bc96db4"
+    },
+    {
+      "path": "scores/cross/L_shifted_s42__via__L_learned_s42.npz",
+      "bytes": 9335,
+      "sha256": "f8d412fa0dffa0d6"
+    },
+    {
+      "path": "scores/cross/L_shifted_s42__via__L_shifted_s42.json",
+      "bytes": 1507,
+      "sha256": "033dbac73ea94858"
+    },
+    {
+      "path": "scores/cross/L_shifted_s42__via__L_shifted_s42.npz",
+      "bytes": 9338,
+      "sha256": "60db6fb2affcf9af"
+    },
+    {
+      "path": "scores/cross/L_shifted_s43__via__L_fixed_s43.json",
+      "bytes": 1503,
+      "sha256": "0492e64cbc96b827"
+    },
+    {
+      "path": "scores/cross/L_shifted_s43__via__L_fixed_s43.npz",
+      "bytes": 9365,
+      "sha256": "cad044e971cc924e"
+    },
+    {
+      "path": "scores/cross/L_shifted_s43__via__L_learned_s43.json",
+      "bytes": 1511,
+      "sha256": "bab4669b6c938b3b"
+    },
+    {
+      "path": "scores/cross/L_shifted_s43__via__L_learned_s43.npz",
+      "bytes": 9342,
+      "sha256": "83712ab60706f3f8"
+    },
+    {
+      "path": "scores/cross/L_shifted_s43__via__L_shifted_s43.json",
+      "bytes": 1511,
+      "sha256": "bc1affb36fa36704"
+    },
+    {
+      "path": "scores/cross/L_shifted_s43__via__L_shifted_s43.npz",
+      "bytes": 9346,
+      "sha256": "5d89230ab5324181"
+    },
+    {
+      "path": "scores/cross/L_shifted_s44__via__L_fixed_s44.json",
+      "bytes": 1505,
+      "sha256": "2855211d26a19c55"
+    },
+    {
+      "path": "scores/cross/L_shifted_s44__via__L_fixed_s44.npz",
+      "bytes": 9357,
+      "sha256": "65053f50a9e3490e"
+    },
+    {
+      "path": "scores/cross/L_shifted_s44__via__L_learned_s44.json",
+      "bytes": 1509,
+      "sha256": "c12f2a6fb8c4bb9a"
+    },
+    {
+      "path": "scores/cross/L_shifted_s44__via__L_learned_s44.npz",
+      "bytes": 9345,
+      "sha256": "3220d389f07249af"
+    },
+    {
+      "path": "scores/cross/L_shifted_s44__via__L_shifted_s44.json",
+      "bytes": 1509,
+      "sha256": "c4b73a593bdbf46f"
+    },
+    {
+      "path": "scores/cross/L_shifted_s44__via__L_shifted_s44.npz",
+      "bytes": 9340,
+      "sha256": "70e477b848e82ec6"
+    },
+    {
+      "path": "scores/cross/cross_F_r1_summary.json",
+      "bytes": 6096,
+      "sha256": "0f5e8a00c39ac818"
+    },
+    {
+      "path": "scores/cross/cross_F_r2_summary.json",
+      "bytes": 6094,
+      "sha256": "73a40a73331ba876"
+    },
+    {
+      "path": "scores/cross/cross_L_s42_summary.json",
+      "bytes": 6194,
+      "sha256": "e7729691f45e1f3d"
+    },
+    {
+      "path": "scores/cross/cross_L_s43_summary.json",
+      "bytes": 6214,
+      "sha256": "b03cf70af211d78d"
+    },
+    {
+      "path": "scores/cross/cross_L_s44_summary.json",
+      "bytes": 6210,
+      "sha256": "c366ee962407210b"
+    },
+    {
+      "path": "scores/narrow_draw/F_shifted_r1.npz",
+      "bytes": 11352,
+      "sha256": "1e445e220db9766e"
+    },
+    {
+      "path": "scores/narrow_draw/F_shifted_r2.npz",
+      "bytes": 11350,
+      "sha256": "78a99aba994f26db"
+    },
+    {
+      "path": "scores/narrow_draw/L_shifted_s42.npz",
+      "bytes": 11150,
+      "sha256": "08c3906eb78770cc"
+    },
+    {
+      "path": "scores/narrow_draw/L_shifted_s43.npz",
+      "bytes": 11150,
+      "sha256": "f99e5117e34f4270"
+    },
+    {
+      "path": "scores/narrow_draw/L_shifted_s44.npz",
+      "bytes": 11148,
+      "sha256": "075207e0beacee56"
+    },
+    {
+      "path": "start_check.json",
+      "bytes": 1030,
+      "sha256": "f408e0a277a1ea42"
+    },
+    {
+      "path": "value_by_state.json",
+      "bytes": 1820,
+      "sha256": "75445a9fb2024bf4"
+    }
+  ]
+}

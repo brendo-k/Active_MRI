@@ -1,0 +1,63 @@
+{
+  "name": "F_fixed_r2__via__F_learned_r2",
+  "check": "cross_F_r2",
+  "checkpoint": "last_model.pt",
+  "platform": {
+    "device": "NVIDIA RTX A6000",
+    "torch": "2.6.0+cu124"
+  },
+  "masks": {
+    "name": "F_fixed_r2",
+    "run": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_fixed_r2",
+    "epoch": 9
+  },
+  "decoder": {
+    "name": "F_learned_r2",
+    "run": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/F_learned_r2",
+    "epoch": 9
+  },
+  "eval_code": {
+    "commit": "7bdd5dd1d8b2170f2b1e469fbfb160c110037ce4",
+    "branch": "",
+    "dirty_tracked_files": [
+      "M reports/multistep_adaptivity__fixed_learned_map_r8/gradient_check.json",
+      " M reports/multistep_adaptivity__fixed_learned_map_r8/value_by_state.json"
+    ]
+  },
+  "options": {
+    "sampler_type": "seqmri_2d",
+    "num_step": 4,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 143,
+    "sampler_input": "measured"
+  },
+  "draw_seeds": [
+    0
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "means": {
+    "psnr": {
+      "brain": 33.61824391641524,
+      "all": 33.61824391641524
+    },
+    "ssim": {
+      "brain": 0.8982746867036473,
+      "all": 0.8982746867036473
+    },
+    "nmse": {
+      "brain": 0.004228521387186811,
+      "all": 0.004228521387186811
+    },
+    "realised_fraction": {
+      "brain": 0.125,
+      "all": 0.125
+    }
+  }
+}

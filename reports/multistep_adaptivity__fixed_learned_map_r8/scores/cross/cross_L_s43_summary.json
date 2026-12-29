@@ -1,0 +1,234 @@
+{
+  "name": "cross_L_s43",
+  "platform": {
+    "device": "NVIDIA RTX A6000",
+    "torch": "2.6.0+cu124"
+  },
+  "eval_code": {
+    "commit": "7bdd5dd1d8b2170f2b1e469fbfb160c110037ce4",
+    "branch": "",
+    "dirty_tracked_files": [
+      "M reports/multistep_adaptivity__fixed_learned_map_r8/gradient_check.json",
+      " M reports/multistep_adaptivity__fixed_learned_map_r8/value_by_state.json"
+    ]
+  },
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "draw_seeds": [
+    0
+  ],
+  "echo_world": null,
+  "masks": {
+    "L_shifted_s43": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_shifted_s43",
+    "L_fixed_s43": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_fixed_s43",
+    "L_learned_s43": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_learned_s43"
+  },
+  "decoders": {
+    "L_shifted_s43": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_shifted_s43",
+    "L_fixed_s43": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_fixed_s43",
+    "L_learned_s43": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/runs/L_learned_s43"
+  },
+  "reference": "/export/scratch/bkadota/multistep_adaptivity__fixed_learned_map_r8/scores",
+  "diagonal_tolerance_db": 0.01,
+  "diagonal": {
+    "L_shifted_s43": {
+      "pooled_psnr_difference": 0.0,
+      "largest_slice_psnr_difference": 0.0,
+      "within_tolerance": true
+    },
+    "L_fixed_s43": {
+      "pooled_psnr_difference": 0.0,
+      "largest_slice_psnr_difference": 0.0,
+      "within_tolerance": true
+    },
+    "L_learned_s43": {
+      "pooled_psnr_difference": 0.0,
+      "largest_slice_psnr_difference": 0.0,
+      "within_tolerance": true
+    }
+  },
+  "pairs": {
+    "L_shifted_s43__via__L_shifted_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.492904793556036,
+          "all": 33.492904793556036
+        },
+        "ssim": {
+          "brain": 0.8929200793998479,
+          "all": 0.8929200793998479
+        },
+        "nmse": {
+          "brain": 0.004464140891079284,
+          "all": 0.004464140891079284
+        },
+        "realised_fraction": {
+          "brain": 0.125,
+          "all": 0.125
+        }
+      }
+    },
+    "L_shifted_s43__via__L_fixed_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.46361867302016,
+          "all": 33.46361867302016
+        },
+        "ssim": {
+          "brain": 0.8930335069082006,
+          "all": 0.8930335069082006
+        },
+        "nmse": {
+          "brain": 0.004489015291842362,
+          "all": 0.004489015291842362
+        },
+        "realised_fraction": {
+          "brain": 0.125,
+          "all": 0.125
+        }
+      }
+    },
+    "L_shifted_s43__via__L_learned_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.475916654356915,
+          "all": 33.475916654356915
+        },
+        "ssim": {
+          "brain": 0.8930446137301914,
+          "all": 0.8930446137301914
+        },
+        "nmse": {
+          "brain": 0.004485530103784333,
+          "all": 0.004485530103784333
+        },
+        "realised_fraction": {
+          "brain": 0.125,
+          "all": 0.125
+        }
+      }
+    },
+    "L_fixed_s43__via__L_shifted_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.21967902168001,
+          "all": 33.21967902168001
+        },
+        "ssim": {
+          "brain": 0.8884877304032147,
+          "all": 0.8884877304032147
+        },
+        "nmse": {
+          "brain": 0.004701159859958927,
+          "all": 0.004701159859958927
+        },
+        "realised_fraction": {
+          "brain": 0.12502254623349404,
+          "all": 0.12502254623349404
+        }
+      }
+    },
+    "L_fixed_s43__via__L_fixed_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.28312037589107,
+          "all": 33.28312037589107
+        },
+        "ssim": {
+          "brain": 0.8896575771579017,
+          "all": 0.8896575771579017
+        },
+        "nmse": {
+          "brain": 0.004655933280244882,
+          "all": 0.004655933280244882
+        },
+        "realised_fraction": {
+          "brain": 0.12502254623349404,
+          "all": 0.12502254623349404
+        }
+      }
+    },
+    "L_fixed_s43__via__L_learned_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.217118663974226,
+          "all": 33.217118663974226
+        },
+        "ssim": {
+          "brain": 0.8887033438297669,
+          "all": 0.8887033438297669
+        },
+        "nmse": {
+          "brain": 0.004713106699475976,
+          "all": 0.004713106699475976
+        },
+        "realised_fraction": {
+          "brain": 0.12502254623349404,
+          "all": 0.12502254623349404
+        }
+      }
+    },
+    "L_learned_s43__via__L_shifted_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.54398301214659,
+          "all": 33.54398301214659
+        },
+        "ssim": {
+          "brain": 0.8938728598092771,
+          "all": 0.8938728598092771
+        },
+        "nmse": {
+          "brain": 0.004423705016108115,
+          "all": 0.004423705016108115
+        },
+        "realised_fraction": {
+          "brain": 0.125,
+          "all": 0.125
+        }
+      }
+    },
+    "L_learned_s43__via__L_fixed_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.50963604955021,
+          "all": 33.50963604955021
+        },
+        "ssim": {
+          "brain": 0.8940362767773485,
+          "all": 0.8940362767773485
+        },
+        "nmse": {
+          "brain": 0.004449326108158218,
+          "all": 0.004449326108158218
+        },
+        "realised_fraction": {
+          "brain": 0.125,
+          "all": 0.125
+        }
+      }
+    },
+    "L_learned_s43__via__L_learned_s43": {
+      "means": {
+        "psnr": {
+          "brain": 33.54015302502759,
+          "all": 33.54015302502759
+        },
+        "ssim": {
+          "brain": 0.8941457166755163,
+          "all": 0.8941457166755163
+        },
+        "nmse": {
+          "brain": 0.004431392375610356,
+          "all": 0.004431392375610356
+        },
+        "realised_fraction": {
+          "brain": 0.125,
+          "all": 0.125
+        }
+      }
+    }
+  }
+}
