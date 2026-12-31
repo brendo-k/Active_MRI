@@ -1,0 +1,101 @@
+{
+  "name": "F_4_s42_lrs_tF",
+  "run": "/export/scratch/bkadota/lrb_r8_sync/runs/F_4_s42_lrs_tF",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": null,
+  "eval_code": {
+    "commit": "70ab8a75af51f425b15535b3d0d8013a8de7b72a",
+    "branch": "exp/multistep_adaptivity__d4_augmentation",
+    "dirty_tracked_files": [
+      "M scripts/eval/eval_multistep_adaptivity.py"
+    ]
+  },
+  "options": {
+    "sampler_type": "seqmri_2d",
+    "num_step": 4,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "l1"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "means": {
+    "psnr": {
+      "brain": 33.51919188794562,
+      "all": 33.51919188794562
+    },
+    "ssim": {
+      "brain": 0.8969443711981998,
+      "all": 0.8969443711981998
+    },
+    "nmse": {
+      "brain": 0.004304198737230443,
+      "all": 0.004304198737230443
+    },
+    "realised_fraction": {
+      "brain": 0.12500471098755003,
+      "all": 0.12500471098755003
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        1965.2231270358307,
+        1964.042345276873,
+        1964.013029315961,
+        1964.726384364821
+      ],
+      "all": [
+        1965.2231270358307,
+        1964.042345276873,
+        1964.013029315961,
+        1964.726384364821
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ],
+      "all": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ]
+    }
+  },
+  "donors": {
+    "matched": 245,
+    "unmatched": {
+      "brain": 62
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.8969443711981998,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  }
+}

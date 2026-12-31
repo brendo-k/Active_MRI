@@ -1,0 +1,1004 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-03T00:01:54+00:00",
+  "code": {
+    "produced_at": "d7f5d8de5003f0e849e6d50ce08d777bac6c2c55",
+    "produced_at_subject": "multistep_adaptivity__d4_augmentation: readout-b analysis script and the 48 transformed-data score files",
+    "head": "d7f5d8de5003f0e849e6d50ce08d777bac6c2c55",
+    "branch": "exp/multistep_adaptivity__d4_augmentation",
+    "dirty_tracked_files": [],
+    "scripts": [
+      {
+        "path": "reports/multistep_adaptivity__d4_augmentation/analysis/upright.py",
+        "changed_since_produced_at": false
+      },
+      {
+        "path": "reports/multistep_adaptivity__d4_augmentation/analysis/transformed.py",
+        "changed_since_produced_at": false
+      }
+    ]
+  },
+  "metric_mask": {
+    "version": "apodized",
+    "definition": "k-space-apodized per-anatomy mask (activemri/utils/metric_mask.py), the trainer metric since 2026-10-20",
+    "apodization_sigma": 16,
+    "params": {
+      "brain": {
+        "fraction": 0.15,
+        "radius": 6
+      },
+      "knee": {
+        "fraction": 0.06,
+        "radius": 12
+      }
+    }
+  },
+  "data": {
+    "config": {
+      "loader": "fastmri_manifest",
+      "manifest": "configs/datasets/fastmri_local_v1/manifest.csv",
+      "roots": {
+        "local_batch2": "~/scratch/data/fastmri/knee/data",
+        "hpc": "~/scratch/data/fastmri/{anatomy}/data"
+      },
+      "train_tier": "F",
+      "limit_volumes": 1,
+      "train_anatomies": [],
+      "val_anatomies": [],
+      "val_limit_volumes": null,
+      "val_half": "dev",
+      "train_slice_stride": 1,
+      "d4_augment": true,
+      "condition_classes": [
+        "brain"
+      ],
+      "classes": [
+        "FLAIR"
+      ],
+      "anatomy": [
+        "brain"
+      ],
+      "num_coils": 20,
+      "num_workers": 8
+    },
+    "note": "FLAIR dev half: 20 volumes, 307 slices, upright (readout a) and under each of the 8 D4 elements (readout b, 8 x 307); training tier F, 339 volumes"
+  },
+  "runs": [
+    {
+      "name": "F_4_s42_d4_tF",
+      "path": "checkpoints/F_4_s42_d4_tF",
+      "config_sha256": "839e7a3b6a766583",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_4_s42_d4_tF",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-4",
+        "datasets.d4_augment=true",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__d4_augmentation/runs/F_4_s42_d4_tF"
+      ],
+      "wandb_run_id": "ts914i4a",
+      "trained_at_commit": "39b555cecb636bcd7b483db3a14cf3542aaf77ca",
+      "checkpoints": {}
+    },
+    {
+      "name": "F_4_s42_lrs_tF",
+      "path": "checkpoints/F_4_s42_lrs_tF",
+      "config_sha256": "07c544b11ba09214",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=F_4_s42_lrs_tF",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-4",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_lr_bias_r8/runs/F_4_s42_lrs_tF"
+      ],
+      "wandb_run_id": "6a9ji8s0",
+      "trained_at_commit": "49be6990c3905a5e25bb89146e7b467398650439",
+      "checkpoints": {}
+    },
+    {
+      "name": "Fb_4_s42_d4_tF",
+      "path": "checkpoints/Fb_4_s42_d4_tF",
+      "config_sha256": "bffa40657e2a871f",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=Fb_4_s42_d4_tF",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "sampler.data_blind=true",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-4",
+        "datasets.d4_augment=true",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__d4_augmentation/runs/Fb_4_s42_d4_tF"
+      ],
+      "wandb_run_id": "0ilhk3z5",
+      "trained_at_commit": "39b555cecb636bcd7b483db3a14cf3542aaf77ca",
+      "checkpoints": {}
+    },
+    {
+      "name": "Fb_4_s42_lrs_tF",
+      "path": "checkpoints/Fb_4_s42_lrs_tF",
+      "config_sha256": "39bd88cafd0699aa",
+      "overrides": [
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=4",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=Fb_4_s42_lrs_tF",
+        "sampler.sampler_type=seqmri_2d",
+        "sampler.seqmri_input_scale=signed_log",
+        "sampler.data_blind=true",
+        "training.save_epochs=[10]",
+        "datasets.train_tier=F",
+        "sampler.lr=1e-4",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_lr_bias_r8/runs/Fb_4_s42_lrs_tF"
+      ],
+      "wandb_run_id": "urzf6vmo",
+      "trained_at_commit": "49be6990c3905a5e25bb89146e7b467398650439",
+      "checkpoints": {}
+    },
+    {
+      "name": "L_1_s42_d4_tF",
+      "path": "checkpoints/L_1_s42_d4_tF",
+      "config_sha256": "872f7d852801bc01",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_1_s42_d4_tF",
+        "datasets.train_tier=F",
+        "datasets.d4_augment=true",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__d4_augmentation/runs/L_1_s42_d4_tF"
+      ],
+      "wandb_run_id": "eqzuejv4",
+      "trained_at_commit": "39b555cecb636bcd7b483db3a14cf3542aaf77ca",
+      "checkpoints": {}
+    },
+    {
+      "name": "L_1_s42_fscr1_tF",
+      "path": "checkpoints/L_1_s42_fscr1_tF",
+      "config_sha256": "a5c9adf044e547ad",
+      "overrides": [
+        "sampler.sampler_type=loupe_2d",
+        "recon=varnet",
+        "datasets=fastmri_local_v1_flair",
+        "training.batch_size=16",
+        "training.seed=42",
+        "sampler.accelerations=[8.0]",
+        "training.num_step=1",
+        "training.num_epochs=100",
+        "training.lr_step_size=90",
+        "recon.num_cascades=6",
+        "recon.chans=18",
+        "recon.checkpoint_cascades=true",
+        "sampler.preselect_num=10",
+        "sampler.anatomy_conditioning=false",
+        "output.run_name=L_1_s42_fscr1_tF",
+        "datasets.train_tier=F",
+        "misc.resolution=[320,320]",
+        "sampler.budget_over=acquired",
+        "datasets.limit_volumes=1",
+        "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+        "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+        "datasets.val_half=dev",
+        "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity/runs/L_1_s42_fscr1_tF"
+      ],
+      "wandb_run_id": "wrmr5kvu",
+      "trained_at_commit": "d58087f50aa3a327fd02402061708ab953f5836a",
+      "checkpoints": {}
+    }
+  ],
+  "commands": [
+    "python reports/multistep_adaptivity__d4_augmentation/analysis/upright.py all ${SCORER_FIGURES:+--scorer-figures \"$SCORER_FIGURES\"}",
+    "python reports/multistep_adaptivity__d4_augmentation/analysis/transformed.py"
+  ],
+  "results": [
+    {
+      "path": "addendum_2026-12-01_long.md",
+      "bytes": 1803,
+      "sha256": "9006823c23d11bb4"
+    },
+    {
+      "path": "analysis/transformed.py",
+      "bytes": 9020,
+      "sha256": "bcdcd4cda723a16a"
+    },
+    {
+      "path": "analysis/upright.py",
+      "bytes": 10867,
+      "sha256": "120da79efdcb1668"
+    },
+    {
+      "path": "control_rescore/F_4_s42_lrs_tF.json",
+      "bytes": 2262,
+      "sha256": "eb90585ea9dc6bdf"
+    },
+    {
+      "path": "control_rescore/F_4_s42_lrs_tF.log",
+      "bytes": 1609,
+      "sha256": "961b0d1527918f3c"
+    },
+    {
+      "path": "control_rescore/F_4_s42_lrs_tF.npz",
+      "bytes": 22220,
+      "sha256": "ab2e2c661113de33"
+    },
+    {
+      "path": "control_rescore/Fb_4_s42_lrs_tF.json",
+      "bytes": 2269,
+      "sha256": "b1f722b8295f7904"
+    },
+    {
+      "path": "control_rescore/Fb_4_s42_lrs_tF.log",
+      "bytes": 1610,
+      "sha256": "5e7dcd166e28a6cc"
+    },
+    {
+      "path": "control_rescore/Fb_4_s42_lrs_tF.npz",
+      "bytes": 22135,
+      "sha256": "049314e5faf9c52d"
+    },
+    {
+      "path": "control_rescore/L_1_s42_fscr1_tF.json",
+      "bytes": 3182,
+      "sha256": "21b2efde42d6c7a6"
+    },
+    {
+      "path": "control_rescore/L_1_s42_fscr1_tF.log",
+      "bytes": 1677,
+      "sha256": "a8032509b7528bd1"
+    },
+    {
+      "path": "control_rescore/L_1_s42_fscr1_tF.npz",
+      "bytes": 18897,
+      "sha256": "25610cc35d2fb2cf"
+    },
+    {
+      "path": "convergence.json",
+      "bytes": 2942,
+      "sha256": "a16dbae15c3a2bbb"
+    },
+    {
+      "path": "convergence.txt",
+      "bytes": 885,
+      "sha256": "5b3376846c50664f"
+    },
+    {
+      "path": "curves.json",
+      "bytes": 58531,
+      "sha256": "4614a3e489199fb0"
+    },
+    {
+      "path": "figures/curves.png",
+      "bytes": 315909,
+      "sha256": "d119994956da78fb"
+    },
+    {
+      "path": "figures/per_element.png",
+      "bytes": 137665,
+      "sha256": "45be7b513e6642dc"
+    },
+    {
+      "path": "figures/scorer/F_4_s42_d4_tF_q50.png",
+      "bytes": 1147918,
+      "sha256": "4abcc68a2f02d967"
+    },
+    {
+      "path": "figures/scorer/F_4_s42_lrs_tF_q50.png",
+      "bytes": 329327,
+      "sha256": "17158cf656cebd56"
+    },
+    {
+      "path": "figures/scorer/Fb_4_s42_d4_tF_q50.png",
+      "bytes": 1059381,
+      "sha256": "242e10025cbf074a"
+    },
+    {
+      "path": "figures/scorer/Fb_4_s42_lrs_tF_q50.png",
+      "bytes": 283954,
+      "sha256": "1e1429c01e6ea26d"
+    },
+    {
+      "path": "figures/scorer/L_1_s42_d4_tF_q50.png",
+      "bytes": 361630,
+      "sha256": "1a752e547e3707f0"
+    },
+    {
+      "path": "figures/scorer/L_1_s42_fscr1_tF_q50.png",
+      "bytes": 97597,
+      "sha256": "5782d16df8d9c001"
+    },
+    {
+      "path": "jobs.txt",
+      "bytes": 461,
+      "sha256": "0e26121e201ece88"
+    },
+    {
+      "path": "logs/F_4_s42_d4_tF.train.log",
+      "bytes": 61445,
+      "sha256": "c60ad4dd9b1dff74"
+    },
+    {
+      "path": "logs/F_4_s42_lrs_tF.train.log",
+      "bytes": 61467,
+      "sha256": "8e0941a203048ecb"
+    },
+    {
+      "path": "logs/Fb_4_s42_d4_tF.train.log",
+      "bytes": 61342,
+      "sha256": "90953dd61c264c27"
+    },
+    {
+      "path": "logs/Fb_4_s42_lrs_tF.train.log",
+      "bytes": 61375,
+      "sha256": "9bc7fda79f5898d0"
+    },
+    {
+      "path": "logs/L_1_s42_d4_tF.train.log",
+      "bytes": 56152,
+      "sha256": "cd455e7dc0805714"
+    },
+    {
+      "path": "logs/L_1_s42_fscr1_tF.train.log",
+      "bytes": 54315,
+      "sha256": "99ffc6cbb4755f42"
+    },
+    {
+      "path": "proposal.md",
+      "bytes": 9778,
+      "sha256": "d83f6526b92d5e41"
+    },
+    {
+      "path": "scores/F_4_s42_d4_tF.json",
+      "bytes": 5877,
+      "sha256": "550e40b08b774c1a"
+    },
+    {
+      "path": "scores/F_4_s42_d4_tF.npz",
+      "bytes": 61944,
+      "sha256": "de7dac42739b7cb6"
+    },
+    {
+      "path": "scores/F_4_s42_lrs_tF.json",
+      "bytes": 5830,
+      "sha256": "d333bd7336d80321"
+    },
+    {
+      "path": "scores/F_4_s42_lrs_tF.npz",
+      "bytes": 61888,
+      "sha256": "55585b19d13bc939"
+    },
+    {
+      "path": "scores/Fb_4_s42_d4_tF.json",
+      "bytes": 5161,
+      "sha256": "43e16f68f9a7bed4"
+    },
+    {
+      "path": "scores/Fb_4_s42_d4_tF.npz",
+      "bytes": 29704,
+      "sha256": "6a7447e86502f78c"
+    },
+    {
+      "path": "scores/Fb_4_s42_lrs_tF.json",
+      "bytes": 5116,
+      "sha256": "e1ca4067481de69a"
+    },
+    {
+      "path": "scores/Fb_4_s42_lrs_tF.npz",
+      "bytes": 29792,
+      "sha256": "3499303ae49f65be"
+    },
+    {
+      "path": "scores/L_1_s42_d4_tF.json",
+      "bytes": 4423,
+      "sha256": "da59f458d46fd8b0"
+    },
+    {
+      "path": "scores/L_1_s42_d4_tF.npz",
+      "bytes": 26539,
+      "sha256": "e0b830b877625024"
+    },
+    {
+      "path": "scores/L_1_s42_fscr1_tF.json",
+      "bytes": 4316,
+      "sha256": "8575016c3f9548d6"
+    },
+    {
+      "path": "scores/L_1_s42_fscr1_tF.npz",
+      "bytes": 26457,
+      "sha256": "426b28f757086c00"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g0.json",
+      "bytes": 5881,
+      "sha256": "dee1647b61b09cf3"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g0.npz",
+      "bytes": 61944,
+      "sha256": "de7dac42739b7cb6"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g1.json",
+      "bytes": 5871,
+      "sha256": "533bdbfa52f13e3c"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g1.npz",
+      "bytes": 62044,
+      "sha256": "6924413e8aa63a78"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g2.json",
+      "bytes": 5883,
+      "sha256": "b3c53d981018c12e"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g2.npz",
+      "bytes": 61882,
+      "sha256": "53cc31a60653bcbd"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g3.json",
+      "bytes": 5871,
+      "sha256": "f212103df3cc470e"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g3.npz",
+      "bytes": 62132,
+      "sha256": "b75b98e4197e3dd1"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g4.json",
+      "bytes": 5871,
+      "sha256": "35944753c58c93b1"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g4.npz",
+      "bytes": 61923,
+      "sha256": "8893225f212113ff"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g5.json",
+      "bytes": 5875,
+      "sha256": "3075ba918ad95e97"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g5.npz",
+      "bytes": 62120,
+      "sha256": "28139e2f141e90d2"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g6.json",
+      "bytes": 5881,
+      "sha256": "6b1f248105aec9f8"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g6.npz",
+      "bytes": 62022,
+      "sha256": "e3252292584bb040"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g7.json",
+      "bytes": 5885,
+      "sha256": "c4cd806712ed54f0"
+    },
+    {
+      "path": "scores_d4/F_4_s42_d4_tF__g7.npz",
+      "bytes": 61929,
+      "sha256": "768158f34640d634"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g0.json",
+      "bytes": 5851,
+      "sha256": "958da7b6e17d5a0a"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g0.npz",
+      "bytes": 61888,
+      "sha256": "55585b19d13bc939"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g1.json",
+      "bytes": 5850,
+      "sha256": "a096e2d8dbedd3e4"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g1.npz",
+      "bytes": 62185,
+      "sha256": "99b8d9ee9f523594"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g2.json",
+      "bytes": 5859,
+      "sha256": "6a31c13b41a00806"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g2.npz",
+      "bytes": 61998,
+      "sha256": "92a05a287ef282c5"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g3.json",
+      "bytes": 5850,
+      "sha256": "4206e3dd3eab97e3"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g3.npz",
+      "bytes": 62139,
+      "sha256": "9c212710769e074d"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g4.json",
+      "bytes": 5861,
+      "sha256": "6611c5830095f797"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g4.npz",
+      "bytes": 62014,
+      "sha256": "c5dbfd2b8f95e033"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g5.json",
+      "bytes": 5852,
+      "sha256": "7c8970dfd99a2e9b"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g5.npz",
+      "bytes": 62101,
+      "sha256": "0d3e9d014e4ae717"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g6.json",
+      "bytes": 5861,
+      "sha256": "f3a06067c4f32d26"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g6.npz",
+      "bytes": 62105,
+      "sha256": "def03bfaa6412230"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g7.json",
+      "bytes": 5850,
+      "sha256": "38f558b608c643cf"
+    },
+    {
+      "path": "scores_d4/F_4_s42_lrs_tF__g7.npz",
+      "bytes": 62130,
+      "sha256": "2ac8d8b2e4f35fa6"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g0.json",
+      "bytes": 5165,
+      "sha256": "cb165a046a2399b3"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g0.npz",
+      "bytes": 29704,
+      "sha256": "6a7447e86502f78c"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g1.json",
+      "bytes": 5169,
+      "sha256": "3d328a9acf0f68d6"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g1.npz",
+      "bytes": 29719,
+      "sha256": "f8fbaf10549a808d"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g2.json",
+      "bytes": 5163,
+      "sha256": "990f18323a553c12"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g2.npz",
+      "bytes": 29768,
+      "sha256": "74703d286681f42b"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g3.json",
+      "bytes": 5162,
+      "sha256": "a5861dab992c3143"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g3.npz",
+      "bytes": 29822,
+      "sha256": "c6f63dfc8320a6f3"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g4.json",
+      "bytes": 5167,
+      "sha256": "d505fb7bf711438a"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g4.npz",
+      "bytes": 29708,
+      "sha256": "1057688e042b07ee"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g5.json",
+      "bytes": 5159,
+      "sha256": "3a736d563e20c223"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g5.npz",
+      "bytes": 29807,
+      "sha256": "4b263c7f2a996c79"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g6.json",
+      "bytes": 5165,
+      "sha256": "05edcf4ca3b948f1"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g6.npz",
+      "bytes": 29733,
+      "sha256": "338394d9d7ccc741"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g7.json",
+      "bytes": 5167,
+      "sha256": "97af1fd17c75c8ae"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_d4_tF__g7.npz",
+      "bytes": 29713,
+      "sha256": "a53ff887c8dd0e47"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g0.json",
+      "bytes": 5137,
+      "sha256": "bd2e2f6c18d0224d"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g0.npz",
+      "bytes": 29792,
+      "sha256": "3499303ae49f65be"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g1.json",
+      "bytes": 5144,
+      "sha256": "7f4dfccef4932065"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g1.npz",
+      "bytes": 30039,
+      "sha256": "ef1fcef9d43a43b6"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g2.json",
+      "bytes": 5137,
+      "sha256": "630b3a05fa118805"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g2.npz",
+      "bytes": 29735,
+      "sha256": "95ff2c3c47f52bcf"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g3.json",
+      "bytes": 5144,
+      "sha256": "2ecb4a39528b452b"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g3.npz",
+      "bytes": 30101,
+      "sha256": "e85608e3bef59fcf"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g4.json",
+      "bytes": 5141,
+      "sha256": "798ad21e9e390780"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g4.npz",
+      "bytes": 29736,
+      "sha256": "0826658e83fb2866"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g5.json",
+      "bytes": 5138,
+      "sha256": "722d6c0d4468dea9"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g5.npz",
+      "bytes": 30074,
+      "sha256": "faff96ac21027903"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g6.json",
+      "bytes": 5139,
+      "sha256": "7f0c85539ecf06ec"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g6.npz",
+      "bytes": 29757,
+      "sha256": "37ff03cb4dcaaed0"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g7.json",
+      "bytes": 5142,
+      "sha256": "1cd0335e46fc4797"
+    },
+    {
+      "path": "scores_d4/Fb_4_s42_lrs_tF__g7.npz",
+      "bytes": 30037,
+      "sha256": "9cc59f78c76a694e"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g0.json",
+      "bytes": 4427,
+      "sha256": "b2515f3cb55fdc08"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g0.npz",
+      "bytes": 26539,
+      "sha256": "e0b830b877625024"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g1.json",
+      "bytes": 4427,
+      "sha256": "975cfd97cfc0857e"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g1.npz",
+      "bytes": 26552,
+      "sha256": "98781a558c79c780"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g2.json",
+      "bytes": 4429,
+      "sha256": "1fcf32c5393e3187"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g2.npz",
+      "bytes": 26532,
+      "sha256": "75afb7e4b1716038"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g3.json",
+      "bytes": 4431,
+      "sha256": "13a4b0df75f2ec4b"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g3.npz",
+      "bytes": 26502,
+      "sha256": "e8e2dd4153326f50"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g4.json",
+      "bytes": 4427,
+      "sha256": "cfd7dfc5150b1dfb"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g4.npz",
+      "bytes": 26557,
+      "sha256": "2d6ea45cd89f1be6"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g5.json",
+      "bytes": 4427,
+      "sha256": "78cd7813870cf6ac"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g5.npz",
+      "bytes": 26482,
+      "sha256": "0072622103e25630"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g6.json",
+      "bytes": 4427,
+      "sha256": "ac2becb041f2450f"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g6.npz",
+      "bytes": 26535,
+      "sha256": "f980d68120cd6573"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g7.json",
+      "bytes": 4427,
+      "sha256": "f97dcc0ede02b876"
+    },
+    {
+      "path": "scores_d4/L_1_s42_d4_tF__g7.npz",
+      "bytes": 26537,
+      "sha256": "26cbb4ed38b6040d"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g0.json",
+      "bytes": 4356,
+      "sha256": "f78b3600fa0742ad"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g0.npz",
+      "bytes": 26457,
+      "sha256": "426b28f757086c00"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g1.json",
+      "bytes": 5317,
+      "sha256": "81893175342eeb3c"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g1.npz",
+      "bytes": 26951,
+      "sha256": "0211fa798564476d"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g2.json",
+      "bytes": 4356,
+      "sha256": "5bb358b4a5f00996"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g2.npz",
+      "bytes": 26398,
+      "sha256": "42d75ac085efd2b9"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g3.json",
+      "bytes": 4999,
+      "sha256": "e09f303d4a3ed4a2"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g3.npz",
+      "bytes": 26976,
+      "sha256": "051b98ed6a079ad3"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g4.json",
+      "bytes": 4350,
+      "sha256": "3fa99b77ac2f9a33"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g4.npz",
+      "bytes": 26484,
+      "sha256": "7425adf6e7061892"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g5.json",
+      "bytes": 5321,
+      "sha256": "e8c1b6f5581d3b5e"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g5.npz",
+      "bytes": 26968,
+      "sha256": "a1cbfbdf0fb5d5c3"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g6.json",
+      "bytes": 4351,
+      "sha256": "d84e3d55e459446b"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g6.npz",
+      "bytes": 26474,
+      "sha256": "df1bfe6d57c969c5"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g7.json",
+      "bytes": 5151,
+      "sha256": "160368ef099067d7"
+    },
+    {
+      "path": "scores_d4/L_1_s42_fscr1_tF__g7.npz",
+      "bytes": 26988,
+      "sha256": "18a40dd9a495ebdb"
+    },
+    {
+      "path": "transformed.json",
+      "bytes": 38872,
+      "sha256": "248f46a87c5333c0"
+    },
+    {
+      "path": "transformed.txt",
+      "bytes": 2696,
+      "sha256": "225a01227c3f707a"
+    },
+    {
+      "path": "upright.json",
+      "bytes": 7843,
+      "sha256": "bf266a55ceb803c1"
+    },
+    {
+      "path": "upright.txt",
+      "bytes": 1178,
+      "sha256": "72781749cd3e00c3"
+    }
+  ]
+}
