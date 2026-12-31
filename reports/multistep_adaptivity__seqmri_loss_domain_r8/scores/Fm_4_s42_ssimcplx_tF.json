@@ -1,0 +1,240 @@
+{
+  "name": "Fm_4_s42_ssimcplx_tF",
+  "run": "/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_loss_domain_r8/runs/Fm_4_s42_ssimcplx_tF",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": {
+    "commit": "19b2a63dac9265dfffe84d6b518bc4761ed5b3ab",
+    "branch": "",
+    "dirty_tracked_files": [],
+    "started_at": "2026-11-26T17:21:19+00:00",
+    "argv": [
+      "train.py",
+      "hydra.job.name=train_sequential",
+      "recon=varnet",
+      "datasets=fastmri_local_v1_flair",
+      "training.batch_size=16",
+      "training.seed=42",
+      "sampler.accelerations=[8.0]",
+      "training.num_step=4",
+      "training.num_epochs=100",
+      "training.lr_step_size=90",
+      "recon.num_cascades=6",
+      "recon.chans=18",
+      "recon.checkpoint_cascades=true",
+      "sampler.preselect_num=10",
+      "sampler.anatomy_conditioning=false",
+      "output.run_name=Fm_4_s42_ssimcplx_tF",
+      "sampler.sampler_type=seqmri_2d",
+      "sampler.seqmri_input_scale=signed_log",
+      "training.save_epochs=[10]",
+      "datasets.train_tier=F",
+      "sampler.lr=1e-4",
+      "sampler.flat_mask_fraction=0.3",
+      "sampler.flat_mask_decay_epochs=30",
+      "loss.loss_type=complex_ssim",
+      "misc.resolution=[320,320]",
+      "sampler.budget_over=acquired",
+      "datasets.limit_volumes=1",
+      "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+      "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+      "datasets.val_half=dev",
+      "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_loss_domain_r8/runs/Fm_4_s42_ssimcplx_tF"
+    ]
+  },
+  "eval_code": {
+    "commit": "19b2a63dac9265dfffe84d6b518bc4761ed5b3ab",
+    "branch": "",
+    "dirty_tracked_files": []
+  },
+  "options": {
+    "sampler_type": "seqmri_2d",
+    "num_step": 4,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "complex_ssim"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "means": {
+    "psnr": {
+      "brain": 31.088047999900795,
+      "all": 31.088047999900795
+    },
+    "ssim": {
+      "brain": 0.8749412556352865,
+      "all": 0.8749412556352865
+    },
+    "nmse": {
+      "brain": 0.00865261794840735,
+      "all": 0.00865261794840735
+    },
+    "realised_fraction": {
+      "brain": 0.12502074509810548,
+      "all": 0.12502074509810548
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        1962.871335504886,
+        1964.0374592833875,
+        1965.6612377850163,
+        1966.055374592834
+      ],
+      "all": [
+        1962.871335504886,
+        1964.0374592833875,
+        1965.6612377850163,
+        1966.055374592834
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ],
+      "all": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ]
+    }
+  },
+  "donors": {
+    "matched": 245,
+    "unmatched": {
+      "brain": 62
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.8749412556352865,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  },
+  "swap_cost": {
+    "psnr": {
+      "brain": {
+        "mean": 0.11519530160086495,
+        "ci95": [
+          0.08286308543784877,
+          0.14922044723715128
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": 0.11519530160086495,
+        "ci95": [
+          0.08286308543784877,
+          0.14922044723715128
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    },
+    "ssim": {
+      "brain": {
+        "mean": 0.0020087498186014646,
+        "ci95": [
+          0.0012737643032810267,
+          0.002667455734431646
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": 0.0020087498186014646,
+        "ci95": [
+          0.0012737643032810267,
+          0.002667455734431646
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    },
+    "nmse": {
+      "brain": {
+        "mean": -0.00012714756362862428,
+        "ci95": [
+          -0.00015793018514450064,
+          -9.596956565449211e-05
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": -0.00012714756362862428,
+        "ci95": [
+          -0.00015793018514450064,
+          -9.596956565449211e-05
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    }
+  },
+  "swap_null": {
+    "donor_final_mask_equals_own": 0.0,
+    "must_be_1_for_a_data_blind_twin": false
+  },
+  "counterfactual_with_own_data_reproduces_every_step": true,
+  "data_swap": {
+    "moved_by_step": {
+      "brain": [
+        0.4935806950256402,
+        0.4035215644062427,
+        0.4046869703079719,
+        0.24210909692076654
+      ],
+      "all": [
+        0.4935806950256402,
+        0.4035215644062427,
+        0.4046869703079719,
+        0.24210909692076654
+      ]
+    },
+    "zero_data_moved_by_step": {
+      "brain": [
+        0.5837675355302671,
+        0.6579913049207062,
+        0.761648434234613,
+        0.8439596195904331
+      ],
+      "all": [
+        0.5837675355302671,
+        0.6579913049207062,
+        0.761648434234613,
+        0.8439596195904331
+      ]
+    }
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "name": "Fm_4_s42_l1coil_tF",
+  "run": "/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_loss_domain_r8/runs/Fm_4_s42_l1coil_tF",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": {
+    "commit": "19b2a63dac9265dfffe84d6b518bc4761ed5b3ab",
+    "branch": "",
+    "dirty_tracked_files": [],
+    "started_at": "2026-11-27T12:03:03+00:00",
+    "argv": [
+      "train.py",
+      "hydra.job.name=train_sequential",
+      "recon=varnet",
+      "datasets=fastmri_local_v1_flair",
+      "training.batch_size=16",
+      "training.seed=42",
+      "sampler.accelerations=[8.0]",
+      "training.num_step=4",
+      "training.num_epochs=100",
+      "training.lr_step_size=90",
+      "recon.num_cascades=6",
+      "recon.chans=18",
+      "recon.checkpoint_cascades=true",
+      "sampler.preselect_num=10",
+      "sampler.anatomy_conditioning=false",
+      "output.run_name=Fm_4_s42_l1coil_tF",
+      "sampler.sampler_type=seqmri_2d",
+      "sampler.seqmri_input_scale=signed_log",
+      "training.save_epochs=[10]",
+      "datasets.train_tier=F",
+      "sampler.lr=1e-4",
+      "sampler.flat_mask_fraction=0.3",
+      "sampler.flat_mask_decay_epochs=30",
+      "loss.loss_type=coil_l1",
+      "misc.resolution=[320,320]",
+      "sampler.budget_over=acquired",
+      "datasets.limit_volumes=1",
+      "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+      "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+      "datasets.val_half=dev",
+      "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_loss_domain_r8/runs/Fm_4_s42_l1coil_tF"
+    ]
+  },
+  "eval_code": {
+    "commit": "19b2a63dac9265dfffe84d6b518bc4761ed5b3ab",
+    "branch": "",
+    "dirty_tracked_files": []
+  },
+  "options": {
+    "sampler_type": "seqmri_2d",
+    "num_step": 4,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "coil_l1"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "means": {
+    "psnr": {
+      "brain": 31.64672907478258,
+      "all": 31.64672907478258
+    },
+    "ssim": {
+      "brain": 0.8869214220673021,
+      "all": 0.8869214220673021
+    },
+    "nmse": {
+      "brain": 0.008362737937423884,
+      "all": 0.008362737937423884
+    },
+    "realised_fraction": {
+      "brain": 0.12501061671331573,
+      "all": 0.12501061671331573
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        1964.8550488599349,
+        1965.4397394136809,
+        1965.3355048859935,
+        1962.0895765472312
+      ],
+      "all": [
+        1964.8550488599349,
+        1965.4397394136809,
+        1965.3355048859935,
+        1962.0895765472312
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ],
+      "all": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ]
+    }
+  },
+  "donors": {
+    "matched": 245,
+    "unmatched": {
+      "brain": 62
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.8869214220673021,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": [
+      {
+        "volume": "file_brain_AXFLAIR_202_6000450.h5",
+        "slice_id": 14,
+        "condition": "brain",
+        "psnr": 19.697712898254395
+      }
+    ]
+  },
+  "swap_cost": {
+    "psnr": {
+      "brain": {
+        "mean": 0.1294932307029257,
+        "ci95": [
+          0.08607720462103524,
+          0.1804354814799641
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": 0.1294932307029257,
+        "ci95": [
+          0.08607720462103524,
+          0.1804354814799641
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    },
+    "ssim": {
+      "brain": {
+        "mean": 0.001946161665775931,
+        "ci95": [
+          0.001185126944649741,
+          0.002724423696636897
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": 0.001946161665775931,
+        "ci95": [
+          0.001185126944649741,
+          0.002724423696636897
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    },
+    "nmse": {
+      "brain": {
+        "mean": -0.00014152954717413808,
+        "ci95": [
+          -0.0001730725091348138,
+          -0.00011083073796580272
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": -0.00014152954717413808,
+        "ci95": [
+          -0.0001730725091348138,
+          -0.00011083073796580272
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    }
+  },
+  "swap_null": {
+    "donor_final_mask_equals_own": 0.0,
+    "must_be_1_for_a_data_blind_twin": false
+  },
+  "counterfactual_with_own_data_reproduces_every_step": true,
+  "data_swap": {
+    "moved_by_step": {
+      "brain": [
+        0.26782210180698557,
+        0.26073399900060495,
+        0.32090249448602576,
+        0.361136349651865
+      ],
+      "all": [
+        0.26782210180698557,
+        0.26073399900060495,
+        0.32090249448602576,
+        0.361136349651865
+      ]
+    },
+    "zero_data_moved_by_step": {
+      "brain": [
+        0.5876386710566937,
+        0.674252398485109,
+        0.5513897397443899,
+        0.5057458568796015
+      ],
+      "all": [
+        0.5876386710566937,
+        0.674252398485109,
+        0.5513897397443899,
+        0.5057458568796015
+      ]
+    }
+  }
+}
