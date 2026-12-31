@@ -1,0 +1,240 @@
+{
+  "name": "Fm_4_s42_l1rss_tF",
+  "run": "/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_loss_domain_r8/runs/Fm_4_s42_l1rss_tF",
+  "checkpoint": "last_model.pt",
+  "epoch": 99,
+  "training_code": {
+    "commit": "19b2a63dac9265dfffe84d6b518bc4761ed5b3ab",
+    "branch": "",
+    "dirty_tracked_files": [],
+    "started_at": "2026-11-26T16:15:19+00:00",
+    "argv": [
+      "train.py",
+      "hydra.job.name=train_sequential",
+      "recon=varnet",
+      "datasets=fastmri_local_v1_flair",
+      "training.batch_size=16",
+      "training.seed=42",
+      "sampler.accelerations=[8.0]",
+      "training.num_step=4",
+      "training.num_epochs=100",
+      "training.lr_step_size=90",
+      "recon.num_cascades=6",
+      "recon.chans=18",
+      "recon.checkpoint_cascades=true",
+      "sampler.preselect_num=10",
+      "sampler.anatomy_conditioning=false",
+      "output.run_name=Fm_4_s42_l1rss_tF",
+      "sampler.sampler_type=seqmri_2d",
+      "sampler.seqmri_input_scale=signed_log",
+      "training.save_epochs=[10]",
+      "datasets.train_tier=F",
+      "sampler.lr=1e-4",
+      "sampler.flat_mask_fraction=0.3",
+      "sampler.flat_mask_decay_epochs=30",
+      "loss.loss_type=l1",
+      "misc.resolution=[320,320]",
+      "sampler.budget_over=acquired",
+      "datasets.limit_volumes=1",
+      "datasets.roots.hpc=\"~/scratch/data/fastmri/{anatomy}/data\"",
+      "datasets.roots.local_batch2=\"~/scratch/data/fastmri/knee/data\"",
+      "datasets.val_half=dev",
+      "output.out_dir=/home/remote/bkadota/scratch/multistep_adaptivity__seqmri_loss_domain_r8/runs/Fm_4_s42_l1rss_tF"
+    ]
+  },
+  "eval_code": {
+    "commit": "19b2a63dac9265dfffe84d6b518bc4761ed5b3ab",
+    "branch": "",
+    "dirty_tracked_files": []
+  },
+  "options": {
+    "sampler_type": "seqmri_2d",
+    "num_step": 4,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 42,
+    "residual_chans": 16,
+    "residual_depth": 4,
+    "residual_limit": 6.0,
+    "residual_lr": 0.0001,
+    "anatomy_conditioning": false,
+    "loss_type": "l1"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 307,
+    "hash": "1874f6fc07ee779c8d4570f7cb7a72f8107a1a5f"
+  },
+  "means": {
+    "psnr": {
+      "brain": 33.55381761855334,
+      "all": 33.55381761855334
+    },
+    "ssim": {
+      "brain": 0.8971024758289933,
+      "all": 0.8971024758289933
+    },
+    "nmse": {
+      "brain": 0.004267125681887535,
+      "all": 0.004267125681887535
+    },
+    "realised_fraction": {
+      "brain": 0.12497904485376728,
+      "all": 0.12497904485376728
+    }
+  },
+  "by_step": {
+    "step_new": {
+      "brain": [
+        1962.884364820847,
+        1963.001628664495,
+        1964.529315960912,
+        1965.6514657980456
+      ],
+      "all": [
+        1962.884364820847,
+        1963.001628664495,
+        1964.529315960912,
+        1965.6514657980456
+      ]
+    },
+    "step_budget": {
+      "brain": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ],
+      "all": [
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052,
+        1964.315960912052
+      ]
+    }
+  },
+  "donors": {
+    "matched": 245,
+    "unmatched": {
+      "brain": 62
+    }
+  },
+  "guards": {
+    "ssim_pooled": 0.8971024758289933,
+    "ssim_at_least_0.80": true,
+    "realised_fraction_target": 0.125,
+    "realised_fraction_within_0.002": true,
+    "most_draws_outside_the_acquired_region": 0,
+    "no_draws_outside_the_acquired_region": true,
+    "failed_reconstructions_below_20dB": []
+  },
+  "swap_cost": {
+    "psnr": {
+      "brain": {
+        "mean": 0.1598708911817901,
+        "ci95": [
+          0.11322393046916582,
+          0.20859779363882255
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": 0.1598708911817901,
+        "ci95": [
+          0.11322393046916582,
+          0.20859779363882255
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    },
+    "ssim": {
+      "brain": {
+        "mean": 0.00283577371826047,
+        "ci95": [
+          0.0021462634587099136,
+          0.003524204059923402
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": 0.00283577371826047,
+        "ci95": [
+          0.0021462634587099136,
+          0.003524204059923402
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    },
+    "nmse": {
+      "brain": {
+        "mean": -0.0001289157688674726,
+        "ci95": [
+          -0.00015917559884371014,
+          -0.00010130979359840282
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      },
+      "all": {
+        "mean": -0.0001289157688674726,
+        "ci95": [
+          -0.00015917559884371014,
+          -0.00010130979359840282
+        ],
+        "n_slices": 245,
+        "n_volumes": 16,
+        "n_left_out": 62
+      }
+    }
+  },
+  "swap_null": {
+    "donor_final_mask_equals_own": 0.0,
+    "must_be_1_for_a_data_blind_twin": false
+  },
+  "counterfactual_with_own_data_reproduces_every_step": true,
+  "data_swap": {
+    "moved_by_step": {
+      "brain": [
+        0.42905929506479784,
+        0.3252161919972109,
+        0.3386705231815795,
+        0.3969225119292991
+      ],
+      "all": [
+        0.42905929506479784,
+        0.3252161919972109,
+        0.3386705231815795,
+        0.3969225119292991
+      ]
+    },
+    "zero_data_moved_by_step": {
+      "brain": [
+        0.694833453056373,
+        0.44311560531081234,
+        0.46318075731220304,
+        0.5480999239170901
+      ],
+      "all": [
+        0.694833453056373,
+        0.44311560531081234,
+        0.46318075731220304,
+        0.5480999239170901
+      ]
+    }
+  }
+}
