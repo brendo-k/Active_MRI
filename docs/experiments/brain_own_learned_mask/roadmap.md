@@ -67,16 +67,15 @@ These can co-exist. Each item measures one share.
 
 Frozen arms add `sampler.anatomy_conditioning=true sampler.fixed_mask_checkpoints='{brain: <ckpt>, knee-PD: <ckpt>, knee-PDFS: <ckpt>}'`. The VarNet stays label-blind.
 
-## Awaiting verdict
+## Parked
 
-- [ ] **Brain-only VarNet: frozen shared mask vs LOUPE** — branch `exp/brain_own_learned_mask__brain_static_vs_loupe`
-  - Renamed from `exp/brain_static_vs_loupe` on 2026-11-20; its report still names the old branch.
+- [x] **Brain-only VarNet: frozen shared mask vs LOUPE** — branch `exp/brain_own_learned_mask__brain_static_vs_loupe` @ `3f354ed`, parked 2026-12-30
+  - Renamed from `exp/brain_static_vs_loupe` on 2026-11-20.
   - Question: why does a shared mask match per-anatomy masks on brain? A brain-only VarNet with the shared mask frozen,
     against LOUPE started from that mask and from uniform noise; 3 seeds, a quarter of local v1.
-  - Report: `reports/brain_static_vs_loupe/report.md`, on the branch. The follow-up and long-schedule results are not
-    committed yet.
+  - Report: `reports/brain_static_vs_loupe/report.md` on `main`, with the follow-up and long-schedule results.
   - Result: the arms tie because the effects offset (the mask is better, the VarNet worse). A fresh VarNet on the frozen
-    learned mask shows no effect, and the 130-epoch schedule is inconclusive. The recommendation at writing is park.
+    learned mask shows no effect, and the 130-epoch schedule is inconclusive. Parked by the user on 2026-12-30, as recommended.
 
 ## Next
 

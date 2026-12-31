@@ -19,7 +19,7 @@ line yet: `exp/final_dc`, `exp/brain_varnet_scaling`, `exp/brain_varnet_width`, 
 | [multistep_adaptivity](multistep_adaptivity/) | none | proposal A merged 2026-11-23; D4-augmentation follow-up being proposed |
 | [loss_domain](loss_domain/) | `exp/loss_domain__loupe_loss_partial_fourier` | in flight: run state 2 (24db7c7) queued on CoreHPC |
 | [loupe_training](loupe_training/) | `exp/loupe_training__loupe_mask_commitment_r8` | awaiting verdict |
-| [brain_own_learned_mask](brain_own_learned_mask/) | `exp/brain_own_learned_mask__brain_static_vs_loupe` | awaiting verdict |
+| [brain_own_learned_mask](brain_own_learned_mask/) | none | `exp/brain_own_learned_mask__brain_static_vs_loupe` parked 2026-12-30 |
 | [adaptivity_levers](adaptivity_levers/) | `report/adaptivity_levers__adaptivity_levers_r8` | awaiting verdict |
 | [rss_extent](rss_extent/) | none | draft |
 | [sense_mask](sense_mask/) | none | draft |
