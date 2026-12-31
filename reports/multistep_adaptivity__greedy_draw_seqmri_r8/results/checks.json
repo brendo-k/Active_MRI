@@ -1,0 +1,189 @@
+{
+  "stored_scores": {
+    "F_blue_s42": {
+      "psnr": 33.652573725299646,
+      "minus_stored_mean": -0.0005305846273316623,
+      "largest_slice_difference": 0.09003257751464844,
+      "ok": true
+    },
+    "L_blue_s42": {
+      "psnr": 33.516215259166806,
+      "minus_stored_mean": -0.00023637454750483509,
+      "largest_slice_difference": 0.01143646240234375,
+      "ok": true
+    },
+    "L_blue_s43": {
+      "psnr": 33.50899644162057,
+      "minus_stored_mean": 4.4428176134339375e-05,
+      "largest_slice_difference": 0.0079193115234375,
+      "ok": true
+    },
+    "L_blue_s44": {
+      "psnr": 33.48633282192367,
+      "minus_stored_mean": -7.324964293439536e-06,
+      "largest_slice_difference": 0.01111602783203125,
+      "ok": true
+    }
+  },
+  "pilot_rule": {
+    "F_blue_s42": {
+      "psnr": 33.70625822085899,
+      "minus_pilot_mean": -4.721153830860648e-05,
+      "largest_slice_difference": 0.014493942260742188,
+      "ok": true
+    },
+    "L_blue_s42": {
+      "psnr": 33.62434123781683,
+      "minus_pilot_mean": 0.0,
+      "largest_slice_difference": 0.0,
+      "ok": true
+    }
+  },
+  "runs": {
+    "F_greedy_r1": {
+      "differing_settings": [
+        "output.out_dir",
+        "output.run_name",
+        "sampler.blue_noise_map",
+        "sampler.blue_noise_map_lr",
+        "sampler.selection",
+        "sampler.spacing_sigma"
+      ],
+      "commits": {
+        "F_greedy_r1": "ec821f9",
+        "F_shifted_r1": "0f00637"
+      },
+      "dirty_files": {
+        "F_greedy_r1": [],
+        "F_shifted_r1": []
+      },
+      "epochs": {
+        "F_greedy_r1": 10,
+        "F_shifted_r1": 10
+      },
+      "guards": {
+        "F_greedy_r1": true,
+        "F_shifted_r1": true,
+        "F_shifted_r1__new_draw_at_test": true
+      },
+      "ssim_minus_control": 0.0016581924807337334,
+      "ok": true
+    },
+    "F_greedy_r2": {
+      "differing_settings": [
+        "output.out_dir",
+        "output.run_name",
+        "sampler.blue_noise_map",
+        "sampler.blue_noise_map_lr",
+        "sampler.selection",
+        "sampler.spacing_sigma"
+      ],
+      "commits": {
+        "F_greedy_r2": "ec821f9",
+        "F_shifted_r2": "0f00637"
+      },
+      "dirty_files": {
+        "F_greedy_r2": [],
+        "F_shifted_r2": []
+      },
+      "epochs": {
+        "F_greedy_r2": 10,
+        "F_shifted_r2": 10
+      },
+      "guards": {
+        "F_greedy_r2": true,
+        "F_shifted_r2": true,
+        "F_shifted_r2__new_draw_at_test": true
+      },
+      "ssim_minus_control": 0.0007577251011015029,
+      "ok": true
+    },
+    "L_greedy_s42": {
+      "differing_settings": [
+        "output.out_dir",
+        "output.run_name",
+        "sampler.blue_noise_map",
+        "sampler.blue_noise_map_lr",
+        "sampler.selection",
+        "sampler.spacing_sigma"
+      ],
+      "commits": {
+        "L_greedy_s42": "ec821f9",
+        "L_shifted_s42": "0f00637"
+      },
+      "dirty_files": {
+        "L_greedy_s42": [],
+        "L_shifted_s42": []
+      },
+      "epochs": {
+        "L_greedy_s42": 10,
+        "L_shifted_s42": 10
+      },
+      "guards": {
+        "L_greedy_s42": true,
+        "L_shifted_s42": true,
+        "L_shifted_s42__new_draw_at_test": true
+      },
+      "ssim_minus_control": 0.002185198650849207,
+      "ok": true
+    },
+    "L_greedy_s43": {
+      "differing_settings": [
+        "output.out_dir",
+        "output.run_name",
+        "sampler.blue_noise_map",
+        "sampler.blue_noise_map_lr",
+        "sampler.selection",
+        "sampler.spacing_sigma"
+      ],
+      "commits": {
+        "L_greedy_s43": "ec821f9",
+        "L_shifted_s43": "0f00637"
+      },
+      "dirty_files": {
+        "L_greedy_s43": [],
+        "L_shifted_s43": []
+      },
+      "epochs": {
+        "L_greedy_s43": 10,
+        "L_shifted_s43": 10
+      },
+      "guards": {
+        "L_greedy_s43": true,
+        "L_shifted_s43": true,
+        "L_shifted_s43__new_draw_at_test": true
+      },
+      "ssim_minus_control": 0.002117327774913469,
+      "ok": true
+    },
+    "L_greedy_s44": {
+      "differing_settings": [
+        "output.out_dir",
+        "output.run_name",
+        "sampler.blue_noise_map",
+        "sampler.blue_noise_map_lr",
+        "sampler.selection",
+        "sampler.spacing_sigma"
+      ],
+      "commits": {
+        "L_greedy_s44": "ec821f9",
+        "L_shifted_s44": "0f00637"
+      },
+      "dirty_files": {
+        "L_greedy_s44": [],
+        "L_shifted_s44": []
+      },
+      "epochs": {
+        "L_greedy_s44": 10,
+        "L_shifted_s44": 10
+      },
+      "guards": {
+        "L_greedy_s44": true,
+        "L_shifted_s44": true,
+        "L_shifted_s44__new_draw_at_test": true
+      },
+      "ssim_minus_control": 0.00210039101526438,
+      "ok": true
+    }
+  }
+}
