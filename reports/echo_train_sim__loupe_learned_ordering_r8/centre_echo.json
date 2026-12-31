@@ -1,0 +1,76 @@
+{
+ "readout": "Centre-echo readout of echo_train_sim__loupe_learned_ordering_r8 (frozen criterion, amendment 1): on every val slice,\nthe echo at which a run's ordering reads the samples of the centre column (ky = 0) outside the calibration block\n(median over those samples), minus the slice's matched centre echo (the echo whose WM-GM equivalent TE matches its\nheader TE). The mask is the run's own draw with the scorer's first draw seed; the echoes are the simulator's hard ones.",
+ "draw_seed": 1234,
+ "tolerance_echoes": 16,
+ "per_run": {
+  "G_s42": {
+   "median_offset_echoes": 2.0,
+   "median_centre_echo": 90.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 0.9932088285229203,
+   "slices_without_centre_samples": 0
+  },
+  "G_s43": {
+   "median_offset_echoes": 2.0,
+   "median_centre_echo": 90.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 0.9881154499151104,
+   "slices_without_centre_samples": 0
+  },
+  "G_s44": {
+   "median_offset_echoes": 1.0,
+   "median_centre_echo": 89.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 0.9711375212224108,
+   "slices_without_centre_samples": 0
+  },
+  "E_lin_s42": {
+   "median_offset_echoes": 1.0,
+   "median_centre_echo": 89.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 1.0,
+   "slices_without_centre_samples": 0
+  },
+  "E_lin_s43": {
+   "median_offset_echoes": 0.0,
+   "median_centre_echo": 88.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 0.9966044142614601,
+   "slices_without_centre_samples": 0
+  },
+  "E_lin_s44": {
+   "median_offset_echoes": 2.0,
+   "median_centre_echo": 90.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 1.0,
+   "slices_without_centre_samples": 0
+  },
+  "E_pin_s42": {
+   "median_offset_echoes": -1.0,
+   "median_centre_echo": 88.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 1.0,
+   "slices_without_centre_samples": 0
+  },
+  "E_pin_s43": {
+   "median_offset_echoes": -1.0,
+   "median_centre_echo": 88.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 1.0,
+   "slices_without_centre_samples": 0
+  },
+  "E_pin_s44": {
+   "median_offset_echoes": -1.0,
+   "median_centre_echo": 88.0,
+   "median_matched_echo": 88.0,
+   "share_within_tolerance": 1.0,
+   "slices_without_centre_samples": 0
+  }
+ },
+ "G_within_tolerance_every_seed": true,
+ "G_within_tolerance": {
+  "42": true,
+  "43": true,
+  "44": true
+ }
+}

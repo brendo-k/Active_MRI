@@ -1,0 +1,100 @@
+{
+  "name": "etlo_cross_s44",
+  "platform": {
+    "device": "NVIDIA RTX A6000",
+    "torch": "2.6.0+cu124"
+  },
+  "eval_code": {
+    "commit": "79c59f9ce7505c3a446912062e5b954169fab432",
+    "branch": "exp/echo_train_sim__loupe_learned_ordering_r8",
+    "dirty_tracked_files": []
+  },
+  "slices": {
+    "count": 589,
+    "hash": "80c98341bc83cf48235d4cbf02277ccdf1e9914a"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "echo_world": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/runs/G_s44",
+  "masks": {
+    "G_s44": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/runs/G_s44",
+    "E_lin_s44": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/runs/E_lin_s44",
+    "E_pin_s44": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/runs/E_pin_s44"
+  },
+  "decoders": {
+    "G_s44": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/runs/G_s44"
+  },
+  "reference": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/scores",
+  "diagonal_tolerance_db": 0.01,
+  "diagonal": {
+    "G_s44": {
+      "pooled_psnr_difference": 0.0,
+      "largest_slice_psnr_difference": 0.0,
+      "within_tolerance": true
+    }
+  },
+  "pairs": {
+    "G_s44__via__G_s44": {
+      "means": {
+        "psnr": {
+          "brain": 32.47455849186067,
+          "all": 32.47455849186067
+        },
+        "ssim": {
+          "brain": 0.8759166512423494,
+          "all": 0.8759166512423494
+        },
+        "nmse": {
+          "brain": 0.005376513768501377,
+          "all": 0.005376513768501377
+        },
+        "realised_fraction": {
+          "brain": 0.12502208890326966,
+          "all": 0.12502208890326966
+        }
+      }
+    },
+    "E_lin_s44__via__G_s44": {
+      "means": {
+        "psnr": {
+          "brain": 32.09057797074116,
+          "all": 32.09057797074116
+        },
+        "ssim": {
+          "brain": 0.8705647827491567,
+          "all": 0.8705647827491567
+        },
+        "nmse": {
+          "brain": 0.0057468379394891266,
+          "all": 0.0057468379394891266
+        },
+        "realised_fraction": {
+          "brain": 0.12503557912815608,
+          "all": 0.12503557912815608
+        }
+      }
+    },
+    "E_pin_s44__via__G_s44": {
+      "means": {
+        "psnr": {
+          "brain": 32.30645216826874,
+          "all": 32.30645216826874
+        },
+        "ssim": {
+          "brain": 0.8736245624817436,
+          "all": 0.8736245624817436
+        },
+        "nmse": {
+          "brain": 0.005553374402655893,
+          "all": 0.005553374402655893
+        },
+        "realised_fraction": {
+          "brain": 0.1250193375898035,
+          "all": 0.1250193375898035
+        }
+      }
+    }
+  }
+}

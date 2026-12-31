@@ -1,0 +1,61 @@
+{
+  "name": "E_lin_s44__via__G_s44",
+  "check": "etlo_cross_s44",
+  "checkpoint": "last_model.pt",
+  "platform": {
+    "device": "NVIDIA RTX A6000",
+    "torch": "2.6.0+cu124"
+  },
+  "masks": {
+    "name": "E_lin_s44",
+    "run": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/runs/E_lin_s44",
+    "epoch": 99
+  },
+  "decoder": {
+    "name": "G_s44",
+    "run": "/export/scratch/bkadota/echo_train_sim__loupe_learned_ordering_r8/runs/G_s44",
+    "epoch": 99
+  },
+  "eval_code": {
+    "commit": "79c59f9ce7505c3a446912062e5b954169fab432",
+    "branch": "exp/echo_train_sim__loupe_learned_ordering_r8",
+    "dirty_tracked_files": []
+  },
+  "options": {
+    "sampler_type": "loupe_2d",
+    "num_step": 1,
+    "data_blind": false,
+    "accelerations": [
+      8.0
+    ],
+    "budget_over": "acquired",
+    "seed": 44,
+    "sampler_input": "measured"
+  },
+  "draw_seeds": [
+    1234,
+    4321
+  ],
+  "slices": {
+    "count": 589,
+    "hash": "80c98341bc83cf48235d4cbf02277ccdf1e9914a"
+  },
+  "means": {
+    "psnr": {
+      "brain": 32.09057797074116,
+      "all": 32.09057797074116
+    },
+    "ssim": {
+      "brain": 0.8705647827491567,
+      "all": 0.8705647827491567
+    },
+    "nmse": {
+      "brain": 0.0057468379394891266,
+      "all": 0.0057468379394891266
+    },
+    "realised_fraction": {
+      "brain": 0.12503557912815608,
+      "all": 0.12503557912815608
+    }
+  }
+}
